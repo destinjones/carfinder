@@ -196,3 +196,20 @@ Financing promos are the usual discount vehicle: "taxa zero" (0 %) in 12–36 mo
 - Electricity: Enel SP 2026 tariff and tarifa branca (https://calculadoraenergia.com.br/tarifa/enel-sp); distributor ranking (https://comparesolar.com.br/ranking-tarifas-energia/)
 - Selic and loan rates: https://investalk.bb.com.br/noticias/economia/copom-setembro-2026 ; https://www.autodata.com.br/noticias/2026/02/25/taxa-de-juros-para-veiculos-sobe-para-o-maior-patamar-desde-abril/100159/ ; annual km (https://www.moneytimes.com.br/motoristas-brasileiros-rodam-129-mil-km-no-1o-ano-de-uso-do-veiculo-veja-comparacao-por-estado/)
 - Prices: Webmotors 0 km catalogue pages (https://www.webmotors.com.br/<marca>/<modelo>/2027 and /2026) for every brand; brand offer pages (BYD condições https://www.byd.com/br/condicoes ; Geely https://www.geelybrasil.com.br/ofertas ; Carrera Omoda/Jaecoo/GAC listings); launch/price articles cited in the row notes — Fiat Setembro Turbinado (Stellantis media), Onix 2027 (A Gazeta), Onix Plus 2027 and HB20 2027 (Autoo), Creta 2027 (BNews), i20 (Autopapo), T-Cross 2027 (Itatiaia), Tera 2027 (Vrum), Kwid 2027 (O Tempo), Kicks 2027 (Auto Show), Kait 2027 (Vrum/Autos Segredos), Avenger 2027 (Motor Show), Renegade 2027 (Autoo), Compass/Renegade promos (CNN Brasil), Peugeot 208/2008 2027 (Autoo), Corolla Cross 2027 (Itatiaia/car.blog.br), Corolla 2026 (O Tempo, March 2026), Hilux CNPJ tabela (Mundo do Automóvel para PCD, Aug 2026), Yaris Cross promo (idem, Sept 2026), Haval H6 (idem, 29 Sep 2026), Dolphin Mini 2027 (Autoo, 23 Sep 2026), BYD 2026 line (Vrum, 3 Sep 2026), Atto 2 (Canal VE), Sealion 7 (car.blog.br), Tiggo 7/8 PHEV 2027 (Terra), Leapmotor B10 REEV (Stellantis media, 28 Sep 2026), ID.4 2027 (Tribuna PR), Sonic 2027 (Autos Segredos), Ora 5 (Revista Cars), Zeekr 7X (AutoData), Denza (CNN Brasil), JAC restructuring (Mundo do Automóvel para PCD), Mercedes tabela PDF (imprensa.mercedes-benz.com.br).
+
+## Rules from 1 January 2027 (checked 23 December 2026)
+
+Where this section differs from the text above, this section is current.
+
+- IPVA is now charged 12/12, because the estimate assumes a January purchase (`BUY_MONTH` in `src/script.html`).
+- São Paulo flex hybrids pay 1% in 2027 (2% 2028, 3% 2029, 4% 2030). The R$261,154 cap is the 2026 figure; the 2027
+  cap was not published. https://www.seudinheiro.com/2026/financas-pessoais/ipva-2027-sp-divulga-tabela-de-valores-e-datas-para-pagamento-carro-hibrido-flex-perde-isencao-rmjk/ ,
+  https://benway.com.br/blog/ipva-2027-sp
+- Paraná EVs pay 1.9%: https://recarregados.com/ipva-carro-eletrico/pr ; motorcycles over 170 cc pay 1.9%, smaller ones
+  nothing: https://www.parana.pr.gov.br/aen/Noticia/Ratinho-Junior-sanciona-lei-que-reduz-IPVA-no-Parana-e-garante-menor-aliquota-do-Brasil
+- Pernambuco taxes EVs above R$150,000 at 1% for purchases from 1 April 2027: https://canalve.com.br/ipva-2027-fica-imposto-carros-eletricos-cada-estado/ ,
+  https://www.eletricos.app/noticias/ipva-carro-eletrico-hibrido-2027-estados-isencao-desconto
+- Pending: IPI ends on 1 January and the Imposto Seletivo starts on 2 February. Both sit inside the list price.
+  https://www.camara.leg.br/noticias/1328149-ajuste-fiscal-aprovado-pela-camara-incorpora-regulamentacao-do-imposto-seletivo ,
+  https://atlaspublico.com.br/analises/imposto-seletivo-2027-mp-1399
+- Known gap: São Paulo exempts motorcycles up to 180 cc and the app does not.

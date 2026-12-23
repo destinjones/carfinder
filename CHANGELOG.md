@@ -4,6 +4,16 @@ All notable changes to CarFinder. The format follows [Keep a Changelog](https://
 follow [Semantic Versioning](https://semver.org/) (data corrections are patches, new countries or verticals are minors,
 a schema change is a major).
 
+## [Unreleased]
+
+### Changed
+- Tax and fee rules in force on 1 January 2027: California local rates, Washington's rate and luxury tax, Quebec's
+  rebate, contribution and surcharge, Brazil's IPVA (a full year, and São Paulo flex hybrids at 1%), Spain's IVTM and
+  ended EV aid, Russian VAT and transport tax, Telangana's EV road tax. Sources are in `docs/tax-notes/`.
+- Exchange rates of 22 December 2026; aircraft outside the US re-converted.
+- 42 US car rows re-priced and 26 destination charges updated, listed with sources in `docs/PRICES.md`. All other
+  prices are still those of September and October.
+
 ## [1.4.0] - 2026-10-31
 
 One design for everything: the app, the website and every generated page now share a single system built around the

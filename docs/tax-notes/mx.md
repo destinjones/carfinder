@@ -189,3 +189,10 @@ Context: the market runs at about 1.45–1.5 million units a year (2025 record 1
 - Insurance costs 2026: https://miituo.com/blog/cuanto-cuesta-un-seguro-de-auto/
 - 50 % tariff on Chinese cars from Jan 2026: https://expansion.mx/empresas/2026/01/14/autos-chinos-en-mexico-se-encarecen ; https://www.motorpasion.com.mx/industria/aranceles-frenan-a-autos-chinos-mexico-lograron-abaratar-caro-no-tiene-que-ver-poco-que-cuesta-fabricarlos
 - Prices: Autocosmos catalog pages (https://www.autocosmos.com.mx/catalogo/vigente/<brand>/<model>), brand sites (nissan.com.mx, kia.com/mx, chirey.mx, byd.com/mx, tesla.com/es_mx), Autocosmos/Motorpasión México/El Universal launch articles cited in the row notes (Kait, Venue 2027, Seltos 2027, King 2027, Yuan Pro DM-i, Haval H7, Hilux 2027, RAV4 2026, Ranger 2027, Jetta 2027).
+
+## Rules from 1 January 2027 (checked 23 December 2026)
+
+Where this section differs from the text above, this section is current.
+
+- No change applied. The CDMX tenencia cap stays at $638,000 (https://www.jornada.com.mx/noticia/2026/12/16/capital/refrendo-de-tenencia);
+  the 2027 ISAN table and plate fees were not published yet.

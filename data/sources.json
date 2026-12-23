@@ -6,30 +6,26 @@
   "boat": "2026-10-10",
   "air": "2026-10-12"
  },
- "rulesAsOf": {
-  "car": "2026-09-29",
-  "moto": "2026-10-10",
-  "boat": "2026-10-10",
-  "air": "2026-10-12"
- },
+ "rulesAsOf": {"car": "2026-12-23", "moto": "2026-12-23", "boat": "2026-12-23", "air": "2026-12-23"},
  "fx": {
-  "date": "2026-10-14",
+  "date": "2026-12-22",
   "name": "ECB euro foreign exchange reference rates; rubles at the Bank of Russia official rate",
   "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
   "rubUrl": "https://www.cbr.ru/eng/currency_base/daily/",
-  "convertedAt": {"air": "2026-10-12"},
+  "convertedAt": {"air": "2026-12-22"},
   "compiledAt": {"car": "2026-09-29", "moto": "2026-10-09", "boat": "2026-10-09", "air": "2026-10-12"},
   "perEur": {
    "2026-09-29": {"USD": 1.1355, "GBP": 0.85718, "INR": 108.991, "CNY": 7.6117, "AUD": 1.6211, "MXN": 20.3222, "THB": 38.056, "BRL": 5.9177, "CAD": 1.6101},
    "2026-10-09": {"USD": 1.1206, "GBP": 0.84763, "INR": 108.3965, "CNY": 7.4992, "AUD": 1.6052, "MXN": 20.395, "THB": 37.574, "BRL": 5.6086, "CAD": 1.5942},
    "2026-10-12": {"USD": 1.1181, "GBP": 0.84478, "INR": 107.086, "CNY": 7.4832, "AUD": 1.6032, "MXN": 20.5081, "THB": 37.585, "BRL": 5.5819, "CAD": 1.5946},
-   "2026-10-14": {"USD": 1.1195, "GBP": 0.84385, "INR": 106.5283, "CNY": 7.4925, "AUD": 1.5971, "MXN": 20.56, "THB": 37.587, "BRL": 5.6246, "CAD": 1.5918}
+   "2026-10-14": {"USD": 1.1195, "GBP": 0.84385, "INR": 106.5283, "CNY": 7.4925, "AUD": 1.5971, "MXN": 20.56, "THB": 37.587, "BRL": 5.6246, "CAD": 1.5918},
+   "2026-12-22": {"USD": 1.0690, "GBP": 0.83609, "INR": 99.1975, "CNY": 7.1692, "AUD": 1.6458, "MXN": 21.4137, "THB": 36.448, "BRL": 6.0686, "CAD": 1.5345}
   },
-  "rubPerUsd": {"2026-09-29": 84.4075, "2026-10-09": 85.4173, "2026-10-12": 84.9048, "2026-10-14": 83.8675}
+  "rubPerUsd": {"2026-09-29": 84.4075, "2026-10-09": 85.4173, "2026-10-12": 84.9048, "2026-10-14": 83.8675, "2026-12-22": 83.2114}
  },
  "sets": {
   "car/US": {
-   "basis": "Manufacturer's suggested retail price (MSRP) by trim, 2026 model year",
+   "basis": "Manufacturer's suggested retail price (MSRP) by trim, 2026 or 2027 model year as each row says; rows compiled 29 September 2026, with the re-checks of 23 December listed in docs/PRICES.md",
    "sources": [
     [
      "Manufacturer build-and-price pages (the maker link on each row)",

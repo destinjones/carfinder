@@ -6,6 +6,7 @@ EV incentives, glossary terms and the sources used. When a rule changes, update 
 
 | Tab | Note | Encoded in |
 |---|---|---|
+| United States | [us.md](us.md) | `bdUS`, `data/us_local.json` |
 | China | [cn.md](cn.md) | `bdCN`, `REGIONS.CN` |
 | United Kingdom | [uk.md](uk.md) | `bdUK`, `ukVed1`, `ECG_MAKES` |
 | Australia | [au.md](au.md) | `bdAU`, `auDuty` |
@@ -18,3 +19,7 @@ EV incentives, glossary terms and the sources used. When a rule changes, update 
 
 The US and India rules are smaller and live in the data files: `data/states_us.json` (sales tax and typical doc fee by
 state) and `data/states_in.json` (RTO slabs by state and fuel), applied by `bdUS` and `bdIN`.
+
+India: the Telangana EV road-tax waiver ends on 31 December 2026 and no extension had been announced on 23 December
+(`data/states_in.json`; https://evelectree.com/article/telangana-ev-road-tax-waiver-ends-31-december-what-to-check-1439 ,
+https://thatsmyev.com/news/ev-road-tax-by-state-india-november-2026-telangana-karnataka-delhi-tamil-nadu ). Recheck before release.

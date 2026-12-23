@@ -213,3 +213,17 @@ Chinese-brand price pressure has not arrived yet (BYD stores open late 2026), bu
 - Insurance averages: https://wealthnorth.ca/insurance/car-insurance/average-car-insurance-by-province/
 - Market and incentives: DesRosiers August 2026 sales https://www.cp24.com/news/canada/2026/09/02/auto-sales-see-third-consecutive-month-of-gains-in-august-desrosiers/ ; Car Help Canada September 2026 deals https://www.carhelpcanada.com/best-new-car-deals-september-2026/ ; Bolt/EV discounts https://emptytank.ca/2026/05/05/2027-chevrolet-bolt-discounted-in-may/
 - Model status: Subaru Canada 2026 line-up https://www.guideautoweb.com/en/articles/80795/subaru-canada-clarifies-status-of-missing-2026-models/ ; Nissan Versa/Altima https://motorillustrated.com/the-nissan-altima-is-back-in-the-us-for-2026-but-not-in-canada/171085/ ; Kia K5/Soul axed https://www.guideautoweb.com/en/articles/73459/kia-k5-to-be-axed-in-canada/ ; Kia EV5 pricing https://electricautonomy.ca/automakers/passenger-electric-vehicles/2025-12-02/kia-ev5-canada-price/ ; Bolt pricing https://electricautonomy.ca/automakers/passenger-electric-vehicles/2025-10-16/chevy-bolt-returns-to-canada-pricing-starting-at-39999/ ; ID. Buzz https://thinkev.ca/blog/vw-id-buzz-canada-review-2026 ; VinFast closures https://www.auto123.com/en/news/vinfast-canada-closes-five-dealerships/72827/
+
+## Rules from 1 January 2027 (checked 23 December 2026)
+
+Where this section differs from the text above, this section is current.
+
+- EVAP keeps its 2026 amounts in 2027: https://www.newswire.ca/news-releases/federal-government-maintains-electric-vehicle-affordability-program-incentive-amounts-in-2027-827372901.html
+- Quebec: Roulez vert C$3,000 (EV under C$40,000), C$2,000 (C$40,000 to 50,000), C$1,000 (plug-in hybrid; the C$50,000
+  limit for these is an assumption); plug-in contribution C$125 / C$62.50; luxury registration surcharge from C$62,500
+  for every car; registration with transit tax C$395. https://www.finances.gouv.qc.ca/Budget_et_mise_a_jour/maj/documents/AUTFR_lepointDec2026.pdf ,
+  https://roulezelectrique.com/ce-qui-change-en-2027-pour-les-proprietaires-de-vehicules-electriques-au-quebec/ ,
+  https://annuelauto.ca/immatriculation-saaq-quebec-2027-nouveaux-tarifs/ ,
+  https://www.derniereheureqc.com/divertissement/vedette/la-saaq-devoile-la-hausse-des-prix-pour-l-immatriculation-en-2027
+- The federal luxury tax on boats and aircraft ended on 5 November 2025:
+  https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/ltn5/ltn5-luxury-tax-not-payable-subject-aircraft-and-vessels.html
