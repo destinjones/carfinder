@@ -1,10 +1,10 @@
 {
 "_": "Local (state + county + city + district) sales tax rates for states where the rate on a vehicle depends on where the buyer lives and registers it. One table per state, copied from the state's own publication on the date shown and checksummed against it. places: [label, combined rate %]. A state with no table here uses the average rate in data/states_us.json.",
 "CA": {
-"asof": "2026-10-01",
+"asof": "2027-01-01",
 "src": [
-"https://www.cdtfa.ca.gov/taxes-and-fees/rates.aspx",
-"CDTFA, California City and County Sales and Use Tax Rates (effective 1 October 2026)"
+"https://cdtfa.ca.gov/formspubs/l1048.pdf",
+"CDTFA, California City and County Sales and Use Tax Rates (1 October 2026 table with the L-1048 changes effective 1 January 2027)"
 ],
 "basis": "district taxes on a vehicle follow the address where it is registered, not where the dealer is",
 "places": [
@@ -146,7 +146,7 @@
 ],
 [
 "Bell (Los Angeles County)",
-10.25
+11.25
 ],
 [
 "Bell Gardens (Los Angeles County)",
@@ -1010,7 +1010,7 @@
 ],
 [
 "Lomita (Los Angeles County)",
-11
+11.25
 ],
 [
 "Lompoc (Santa Barbara County)",

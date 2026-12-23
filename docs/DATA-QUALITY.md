@@ -3,7 +3,7 @@
 Measured by `src/quality.js` at build time from the data files; `node src/build.js` rewrites this page and
 `test/quality.test.mjs` fails the build when a number drops below its floor in `data/quality-floor.json`.
 One row per release is kept in `data-quality-history.csv`, so the trajectory survives rebuilds.
-Data as of **12 Oct 2026** (the newest compile date); exchange rates of **14 Oct 2026**.
+Data as of **12 Oct 2026** (the newest compile date); exchange rates of **22 Dec 2026**.
 
 ## Four states
 
@@ -54,9 +54,9 @@ Raise a floor when a vertical improves; a change that lowers one is the regressi
 | Cars & trucks | 29 Sept 2026 | 29 Sept 2026 | 29 Sept 2026 | home-currency list, not converted |
 | Motorcycles | 10 Oct 2026 | 10 Oct 2026 | 9 Oct 2026 | home-currency list, not converted |
 | Boats | 10 Oct 2026 | 10 Oct 2026 | 9 Oct 2026 | home-currency list, not converted |
-| Aircraft | 12 Oct 2026 | 12 Oct 2026 | 12 Oct 2026 | 12 Oct 2026 (from the maker’s dollar or euro list) |
+| Aircraft | 12 Oct 2026 | 12 Oct 2026 | 12 Oct 2026 | 22 Dec 2026 (from the maker’s dollar or euro list) |
 
-The World tab converts at the ECB rates of 14 Oct 2026; the rate tables in `data/sources.json` hold 29 Sept 2026, 9 Oct 2026, 12 Oct 2026, 14 Oct 2026. There are no per-row verification dates yet: "compiled" is the date of the whole dataset.
+The World tab converts at the ECB rates of 22 Dec 2026; the rate tables in `data/sources.json` hold 29 Sept 2026, 9 Oct 2026, 12 Oct 2026, 14 Oct 2026, 22 Dec 2026. There are no per-row verification dates yet: "compiled" is the date of the whole dataset.
 
 ## Per dataset
 
