@@ -190,7 +190,7 @@ test('pricing engine: every bike, boat and aircraft in every region gets a finit
 
 test('pricing engine: known bike, boat and aircraft quotes land where dealers do', () => {
   const { X, DATA } = core();
-  const q = (vt, cc, mk, md, region) => { const c = DATA[vt][cc].find(x => x.make === mk && x.model === md); assert.ok(c, `${vt} ${cc} ${mk} ${md} exists`); return X.breakdown(cc, c, c.price, region, X.MONEY[cc]); };
+  const q = (vt, cc, mk, md, region) => { const c = DATA[vt][cc].find(x => x.make === mk && x.model === md); assert.ok(c, `${vt} ${cc} ${mk} ${md} exists`); return { ...X.breakdown(cc, c, c.price, region, X.MONEY[cc]), list: c.price }; };
   let o = q('moto', 'US', 'Honda', 'Grom', 'TX');            assert.ok(o.lo > 4100 && o.hi < 4900, `Grom Texas out-the-door ${o.lo}-${o.hi}`);
   o = q('moto', 'IN', 'Hero', 'Splendor+', 'DL');            assert.ok(o.lo > 80000 && o.hi < 92000, `Splendor Delhi on-road ${o.lo}-${o.hi}`);
   o = q('moto', 'IN', 'Royal Enfield', 'Classic 350', 'KA'); assert.ok(o.lo > 210000 && o.hi < 275000, `Classic 350 Karnataka on-road ${o.lo}-${o.hi}`);
@@ -199,8 +199,8 @@ test('pricing engine: known bike, boat and aircraft quotes land where dealers do
   o = q('moto', 'CA', 'Royal Enfield', 'Hunter 350', 'ON');  assert.ok(o.lo > 6500 && o.hi < 7800, `Hunter 350 Ontario all-in ${o.lo}-${o.hi}`);
   o = q('air', 'US', 'Cirrus', 'SR22 / SR22T (G7+)', 'TX');   assert.ok(o.lo > 950000 && o.hi < 1010000, `SR22 Texas delivered with 6.25% sales tax ${o.lo}-${o.hi}`);
   o = q('air', 'US', 'Cirrus', 'SR22 / SR22T (G7+)', 'OR');   assert.ok(o.lo > 900000 && o.hi < 945000, `SR22 Oregon, no sales tax ${o.lo}-${o.hi}`);
-  o = q('air', 'UK', 'Bombardier', 'Challenger 3500', 'GB');  assert.ok(o.lo / 20760000 > 1.13 && o.hi / 20760000 < 1.21, `Challenger 3500 UK with 20% VAT ${o.lo}-${o.hi}`);
-  o = q('air', 'IN', 'Robinson', 'R44 Raven I / II', 'MH');  assert.ok(o.lo / 43200000 > 1.25 && o.hi / 43200000 < 1.4, `R44 India with 3% duty and 28% GST ${o.lo}-${o.hi}`);
+  o = q('air', 'UK', 'Bombardier', 'Challenger 3500', 'GB');  assert.ok(o.lo / o.list > 1.13 && o.hi / o.list < 1.21, `Challenger 3500 UK with 20% VAT ${o.lo}-${o.hi}`);
+  o = q('air', 'IN', 'Robinson', 'R44 Raven I / II', 'MH');  assert.ok(o.lo / o.list > 1.25 && o.hi / o.list < 1.4, `R44 India with 3% duty and 28% GST ${o.lo}-${o.hi}`);
 });
 
 test('provenance: every dataset has a compile date and sources, and every vehicle resolves to a source, a date and a status', () => {

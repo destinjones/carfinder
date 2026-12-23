@@ -149,3 +149,15 @@ Moscow · Moscow Oblast · St Petersburg · Tatarstan (Kazan) · Krasnodar Krai 
 - Taxes/fees: https://5koleso.ru/articles/novosti/kakie-novye-mashiny-mozhno-kupit-so-skidkoj-ot-gosudarstva-aktualnyj-perechen-modelej-na-2026-god/ (2026 state-loan model list), https://content.renins.ru/osago/utilizatsionnyy-sbor-na-avtomobili-v-2026-godu/, https://ucsol.ru/information/utilizatsionnyj-sbor, https://lenta.ru/articles/2026/01/27/utilsbor-2026/, https://ucsol.ru/novosti/aktsizy-na-mototsikly-avtomobili-i-benzin-v-2026-godu (excise 2026), https://www.autonews.ru/news/69df5f499a7947b649fa5cbd (госпошлина), https://nalog-nalog.ru/transportnyj_nalog/transportnyj-nalog-v-moskve-v-2026-godu/, https://www.kommersant.ru/doc/7298681 (Moscow tax phase-in), https://www.kommersant.ru/doc/8213854 (Moscow Oblast), https://finance.mail.ru/article/v-ryade-regionov-vyros-transportnyy-nalog-skolko-teper-pridetsya-platit-68820156/, https://assistentus.ru/transportnyj-nalog/16-tatarstan/, https://www.tbank.ru/insurance/blog/transport/ (luxury coefficient), https://finuslugi.ru/navigator/kredity/stat_avtokredit-po-gosprogramme-2026-spisok-avtomobilej-i-kak-poluchit-skidku-do-35, https://www.vtb.ru/personal/avtokredity/gosprogramma-subsidirovaniya-avtokreditov-2026/
 - Insurance: https://www.ingos.ru/company/blog/2026/kak-rasschitat-stoimost-osago-v-2026-godu, https://avtocod.ru/koehfficienty-osago-po-regionam-i-v-moskve-rasshifrovka-i-tablicy, https://finance.mail.ru/article/srednyaya-premiya-po-godovym-polisam-osago-v-rossii-vyrosla-69225942/ (RSA average 7,698 ₽), https://www.zr.ru/content/news/985105-pochemu-tseny-na-osago-dlya-kitaj/, https://www.major-auto.ru/blog/191/ (Jolion ownership costs, KASKO)
 - Fuel, power, loans: https://www.petrolplus.ru/fuelindex/, https://www.mentoday.ru/life/news/29-09-2026/sotyi-perevalil-za-sotnyu-i-rvetsya-dalshe-chto-proishodit-s-benzinom-v-moskve-i-regionah-29-sentyabrya/, https://t-j.ru/msk-electroprices/, https://www.cbr.ru/press/keypr/, https://www.zr.ru/content/articles/986116-avtokredit-sentyabr-2026/
+
+## Rules from 1 January 2027 (checked 23 December 2026)
+
+Where this section differs from the text above, this section is current.
+
+- VAT is 22% (from 1 January 2026; seen in a search result only):
+  https://www.vatupdate.com/2025/11/29/russia-raises-vat-to-22-from-2026-introduces-new-tax-changes-and-benefits/
+- Transport tax: Moscow 15/34 and Moscow Oblast 15 rubles per hp in the lowest bands.
+  https://t-j.ru/transportnyi-nalog-msk/ ,
+  https://regions.ru/transport/voditeli-gotovtes-chto-izmenitsja-dlja-avtomobilistov-podmoskovja-v-2027-godu
+- Utilisation fee up 10% on 1 January: https://lenta.ru/articles/2026/12/02/utilsbor-v-rossii-v-2027-godu/
+- Registration duties unchanged: https://www.autonews.ru/news/69df5f499a7947b649fa5cbd

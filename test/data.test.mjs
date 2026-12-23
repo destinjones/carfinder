@@ -228,3 +228,27 @@ test('mpg and miles companions: every non-US efficiency string carries a US-unit
   const uk = DATA.UK.find(c => c.fuel === 'Petrol' && c.l100);
   assert.match(X.effShort(uk, 'UK'), /mpg UK \/ \d+ mpg US/);
 });
+
+test('rules in force on 1 January 2027: Washington luxury tax, Quebec, São Paulo flex hybrids, California local rates', () => {
+  const { X, DATA } = core();
+  const rav = DATA.US.find(x => x.make === 'Toyota' && x.model === 'RAV4');
+  const line = (cc, c, price, region, re, opts) => X.breakdown(cc, c, price, region, X.MONEY[cc], opts).lines.find(l => re.test(l.k));
+
+  const dear = { ...rav, price: 152000, top: 152000 };
+  assert.ok(line('US', dear, 152000, 'WA', /^Luxury motor vehicle tax/), 'Washington taxes the part above $102,000');
+  assert.ok(!line('US', rav, rav.price, 'WA', /^Luxury motor vehicle tax/), 'nothing on a RAV4');
+  assert.ok(!line('US', dear, 152000, 'TX', /^Luxury motor vehicle tax/), 'Washington only');
+
+  const ev = DATA.CA.find(x => x.fuel === 'EV' && x.price < 40000);
+  assert.ok(ev, 'an electric car under C$40,000 exists');
+  assert.equal(line('CA', ev, ev.price, 'QC', /^Quebec plug-in contribution/).v, X.MONEY.CA.money(125));
+  assert.ok(!line('CA', ev, ev.price, 'ON', /^Quebec plug-in contribution/));
+
+  const hybrid = DATA.BR.find(x => x.fuel === 'Hybrid' && x.price < 200000);
+  assert.match(line('BR', hybrid, hybrid.price, 'SP', /^IPVA/).sub, /^1% in/);
+
+  const L = load('data/us_local.json').CA.places;
+  const rate = n => L.find(p => p[0].startsWith(n + ' ('))[1];
+  assert.equal(rate('Bell'), 11.25);
+  assert.equal(rate('Lomita'), 11.25);
+});

@@ -157,3 +157,10 @@ CPCA's promotion index (weighted average discount) has run around 20–25% for I
 - Market/discount climate: https://www.ithome.com/1/000/312.htm (CPCA Aug 2026) ; https://news.qq.com/rain/a/20260910A03RAZ00 ; https://www.36kr.com/p/3982732902349573 ; https://news.qq.com/rain/a/20260908A08VH900
 - Loan rates: https://auto.sina.cn/2026-07-09/detail-inihfazc5403902.d.html
 - Insurance and vehicle-tax bands, consumption tax and super-luxury tax: standing national rules (交强险 base rates 2020 reform; 车船税法; 消费税 2025 No. 3 announcement lowering the super-luxury threshold to ¥900,000) — figures from prior knowledge, not re-fetched.
+
+## Rules from 1 January 2027 (checked 23 December 2026)
+
+Where this section differs from the text above, this section is current.
+
+- The 2026 trade-in programme covers cars invoiced by 31 December 2026. The 2027 terms were not published; the only
+  source found predicts them: https://www.sina.cn/weibo/detail/5375724242076971.html . Recheck before release.

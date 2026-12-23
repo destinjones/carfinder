@@ -134,3 +134,9 @@ Pre-registered/delivery-mileage cars (< 100 miles, registered by the dealer to h
 - Auto Express (Tesla Model 3/Model Y, Subaru, Nissan Ariya, Renault Clio price cut): https://www.autoexpress.co.uk/tesla/model-y ; https://www.autoexpress.co.uk/tesla/model-3 ; https://www.autoexpress.co.uk/nissan/ariya ; https://www.autoexpress.co.uk/renault/clio/368546/renault-clio-gets-ps1000-price-cut-wait-continues-its-all-new-successor
 - Brand sites: Toyota UK (Aygo X, RAV4): https://www.toyota.co.uk/new-cars/rav4 ; Ford UK (Puma Gen-E): https://www.ford.co.uk/cars/puma-gen-e ; Nissan UK (Ariya): https://www.nissan.co.uk/vehicles/new-vehicles/ariya.html ; Honda UK: https://www.honda.co.uk/cars.html ; MG UK: https://www.mg.co.uk/ ; KGM UK: https://www.kgm-motors.co.uk/ ; Subaru UK EV plans: https://subaru.co.uk/new-subaru-electric-models-coming-2026 ; Dacia Spring 2026 pricing (electrive): https://www.electrive.com/2025/12/17/enhanced-dacia-spring-priced-from-12240/
 - Xpeng X9 UK pricing (AM Online): https://www.am-online.com/news/xpeng-confirms-uk-launch-date-and-pricing-for-x9-mpv ; Autocar on G9 timing: https://www.autocar.co.uk/car-news/new-cars/xpeng-bring-seven-seat-x9-starship-and-g9-uk-2026
+
+## Rules from 1 January 2027 (checked 23 December 2026)
+
+Where this section differs from the text above, this section is current.
+
+- No change on 1 January: https://www.autotrader.co.uk/content/news/uk-autumn-budget-essential-information-for-drivers

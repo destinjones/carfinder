@@ -97,12 +97,13 @@ flowchart LR
 
 ## Accuracy
 Dealer prices are **bands by demand level**, not quotes: at or above sticker for waiting-list models, a few percent off
-for most, 10–35% off where a model is being cleared (the band and the reason are on every card). Taxes and fees follow
-the published rules on the compile date, **29 September 2026**. Motorcycle and boat prices were compiled on
+for most, 10–35% off where a model is being cleared (the band and the reason are on every card). Car prices were compiled on
+**29 September 2026**, and 42 US car rows were re-priced on 23 December ([list](docs/PRICES.md)). Taxes and fees follow
+the rules in force on **1 January 2027**, as published by 23 December 2026. Motorcycle and boat prices were compiled on
 **10 October 2026**; outside the US most are *estimated* until a published price list is found. Aircraft
 prices were compiled on **12 October 2026** from manufacturer price lists and the trade press; outside the US they are
-the maker's dollar or euro list converted at the ECB rates of that day and shown before VAT, GST and duty (the
-breakdown adds them), so every one of them is *converted*. The World tab converts at the ECB rates of **14 October
+the maker's dollar or euro list converted at the ECB rates of 22 December and shown before VAT, GST and duty (the
+breakdown adds them), so every one of them is *converted*. The World tab converts at the ECB rates of **22 December
 2026** (rubles at the Bank of Russia rate) and says how far a currency has moved since the row's list was compiled.
 Across all 5,700 rows, 2,517 are *listed* (the maker's published price on the compile date), 865 are *converted*
 (a published list in another currency at a dated rate) and 2,318 are *estimated*; none is *checked* by a person yet.

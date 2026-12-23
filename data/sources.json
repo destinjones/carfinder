@@ -6,12 +6,7 @@
   "boat": "2026-10-10",
   "air": "2026-10-12"
  },
- "rulesAsOf": {
-  "car": "2026-09-29",
-  "moto": "2026-10-10",
-  "boat": "2026-10-10",
-  "air": "2026-10-12"
- },
+ "rulesAsOf": {"car": "2026-12-23", "moto": "2026-12-23", "boat": "2026-12-23", "air": "2026-12-23"},
  "fx": {
   "date": "2026-12-22",
   "name": "ECB euro foreign exchange reference rates; rubles at the Bank of Russia official rate",
@@ -30,7 +25,7 @@
  },
  "sets": {
   "car/US": {
-   "basis": "Manufacturer's suggested retail price (MSRP) by trim, 2026 model year",
+   "basis": "Manufacturer's suggested retail price (MSRP) by trim, 2026 or 2027 model year as each row says; rows compiled 29 September 2026, with the re-checks of 23 December listed in docs/PRICES.md",
    "sources": [
     [
      "Manufacturer build-and-price pages (the maker link on each row)",
