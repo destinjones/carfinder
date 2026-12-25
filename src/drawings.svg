@@ -4,7 +4,7 @@
 
      Every drawing is a side view facing right on a 320 x 180 sheet: wheels stand on y=150, hulls float on y=134.
      Colour comes from the page, so one set serves paper and ink. The dr-* classes (CSS in src/head.html and
-     brand/site/site.css) read the --v-* tokens:
+     brand/site/graphics.css) read the --v-* tokens:
        body  tone  glass  tyre  rim  prop      outlined and filled
        shade  ink                              filled, no outline (shade is the lower-body tint)
        line  fine  ground  wave  ripple        strokes only (fine detail is left out at thumbnail size)

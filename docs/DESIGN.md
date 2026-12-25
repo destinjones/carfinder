@@ -34,6 +34,8 @@ automotive paperwork, not from app templates:
 | `--good` | `#2f6f4a` | `#5cc48a` | discounts, "listed" |
 | `--warn` | `#7e560f` | `#e0a83a` | "estimated", caution |
 | `--bad` | `#a8261b` | `#ff6b5b` | markup over sticker |
+| `--v-line`, `--v-body`, `--v-shade`, `--v-glass`, `--v-tire`, `--v-rim`, `--v-shadow` | ink on paper | pale line on ink | the vehicle drawings, nothing else |
+| `--q0` to `--q6` | pale to deep orange | deep to bright orange | the state map's price classes, cheap to dear (website only) |
 
 Type, three families only (all self-hosted in `brand/fonts/`):
 - **Display**: Big Shoulders Display 900. Page titles and the one hero line per page. Never for UI controls, never
@@ -48,9 +50,43 @@ Radius: 3 px on controls and tags, 6 px on cards and the sheet, 0 on tables and 
 icon buttons (close, theme).
 Elevation: none on cards (a hairline does it). The detail sheet and menus get one shadow:
 `0 1px 0 var(--line), 0 24px 48px -24px rgba(0,0,0,.35)`.
-Motion: 140 ms `cubic-bezier(.2,.7,.2,1)` for state changes, 220 ms for the sheet; nothing loops; everything stops
-under `prefers-reduced-motion`.
+Motion: see below.
 Focus: 2 px `--accent` outline, 2 px offset, on every interactive element.
+
+## Motion
+Movement explains a change: where a card went, which digit is different, that a sheet came from below. The durations are
+tokens, `--t-fast` 140 ms (hover, press, selection), `--t-sheet` 280 ms (sheets and dialogs) and `--t-move` 340 ms (cards,
+the sliding block of a segmented control), with `--ease` for state changes and `--ease-out` for things that arrive.
+- **The new content is there at once.** A figure that changes rolls like an odometer, but the text in the page is final on
+  the first frame; a hidden copy on top does the rolling. Tests, screen readers and quick thumbs never wait.
+- **What stays, stays.** Filtering and sorting keep a card's element and slide it to its new place. New cards fade up from
+  30%, never from nothing, so the list does not blink.
+- **Arrivals happen once.** A car drives in and stops, the map takes its ink from the cheapest state to the dearest, a
+  chart draws its steps: 900 to 1,500 ms, the first time it scrolls into view. Nothing loops and nothing moves by itself
+  afterwards.
+- **Nothing moves under `prefers-reduced-motion`**, in CSS or in script (`calm()` in the app), and every figure is
+  complete without its script.
+
+## Drawings
+31 vehicles in `src/drawings.svg`, one per body type across cars, motorcycles, boats and aircraft: side view, facing
+right, on one ground line, wheels round and to scale with the body. Line 1.5 px whatever the size (1 px for detail,
+1.1 px and no detail in small sizes), flat fills, no gradients. They are the stand-in wherever a photo is missing
+(marked "Drawing"), the pictures on the type filter, and the vehicle beside the title. Colours come only from the
+`--v-*` tokens, so they follow the theme. The landing page has one larger car of its own, with the window sticker in its
+rear window; it stands on a rule, never floats.
+
+## Figures
+Every chart is drawn from the app's own engine at build time (`src/graphics.js`, `src/home.js`), so no number in one is
+typed by hand.
+- **State map**: one tile per state, eleven columns, inked in seven $500 classes centred on the median state. Each tile
+  is a link and carries its code; from tablet width up, its price too. On a phone the tiles are 44 px tall. The scale
+  above it is the legend, and reads out the state under the pointer or the focus. One hue, light to dark (reversed in
+  the dark theme); the text on every class has at least 4.5:1.
+- **Trade-in map**: the same tiles for a rule, not an amount: paper where the trade-in comes off first, ink where the full
+  price is taxed, part ink where the credit is capped, dashed where there is no tax. No colour, because no state is
+  "good".
+- **State strip**: a tick per state on the price axis, this page's state in orange.
+- **Price steps** (landing page): list, dealer, drive-off on one axis, each starting where the last one ended.
 
 ## Components
 - **Header**: one bar. Wordmark left; vertical switch (Cars, Bikes, Boats, Aircraft) as a segmented control with
@@ -62,15 +98,20 @@ Focus: 2 px `--accent` outline, 2 px offset, on every interactive element.
   on its own row (existing behaviour).
 - **Filters**: body and fuel as a segmented list or checkbox-style toggles with counts, square-cornered; the sidebar
   reads like the left column of a form, with mono labels and hairlines between groups.
-- **Card**: photo (or silhouette) on top at 16:10; make in mono label, model in Barlow 600 at 20 px; then the sticker
-  block: two columns, "Sticker" (ink) and "Drive-off, <region>" (accent, mono, 24–28 px); one line of specs in mono
-  with middle dots; at most ONE status tag (estimate, or the demand band) — the rest moves to the sheet. Compare is a
-  quiet checkbox-style control, not a second button.
+- **Applied filters**: a row of square tags above the list, one per filter, each with a cross that takes it off.
+- **Card**: photo (or drawing) on top at 16:9; make in mono label, model in Barlow 600 at 20 px; then a receipt: the
+  sticker price on a dotted leader, a 2 px ink rule, and the drive-off range below it (accent, mono, 24 to 32 px); one line of
+  specs in mono with middle dots; at most ONE status tag (estimate, or the demand band) — the rest moves to the sheet.
+  Compare is a quiet checkbox-style control, not a second button.
 - **Compact row** (phones, the default there): 96 px thumbnail, make, model and year, the drive-off figure, then the
   sticker price, with the status tag and Compare underneath. A Rows/Photos toggle beside the list title switches back.
 - **Detail sheet**: a document. Header with make/model; whole photo, no taller than 32% of the viewport; the drive-off total in accent; the trim slider;
   the breakdown as a receipt (dotted leaders, mono amounts, a 2 px ink rule above the drive-off total, total in
-  accent); provenance as a definition list in small type at the end, like the fine print on a sticker.
+  accent); provenance as a definition list in small type at the end, like the fine print on a sticker. On a
+  desktop it is two columns, the vehicle left and the receipt right, so the total and what it is made of are on one screen. On a
+  phone it is a sheet with a handle: pull the head down to close it.
+- **Compare**: a drawing or photo per vehicle, then rows; the drive-off row has a bar from zero to the dearest of the set,
+  and the lowest cost in a row is tagged "lowest".
 - **Tags**: 3 px radius, 11 px mono, border only (no filled pastel blobs). Colour only for state (good/warn/bad).
 - **Buttons**: primary = accent fill, 3 px radius, Barlow 600 15 px; secondary = transparent with `--line-strong`
   border; tertiary = text link with underline offset 3 px. 44 px minimum height everywhere.

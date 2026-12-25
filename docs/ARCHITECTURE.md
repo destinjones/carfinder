@@ -1,11 +1,12 @@
 # Architecture
 
 CarFinder is one self-contained HTML page. There is no framework, no bundler and no runtime dependency; the only build
-step stitches three source files together and inlines the data.
+step stitches four source files together and inlines the data.
 
 ```
 src/head.html    markup + CSS                         ─┐
 src/script.html  all the JavaScript                   ─┼─ node src/build.js ─▶ carfinder.html
+src/drawings.svg the vehicle drawings                 ─┤
 data/*.json      cars, bikes, boats, aircraft, state  ─┘                     (dist/carfinder-artifact.html with --artifact)
                  tables, fee rules (vfees), photo index (images)
 ```
@@ -26,10 +27,17 @@ data/*.json      cars, bikes, boats, aircraft, state  ─┘                    
   budget, `S.mmax`, compares `payOf(c)`, the loan payment on the drive-off midpoint),
   `sortList()` orders the result, `render()` draws the first page of cards and `renderMore()` appends the next (also
   triggered by an IntersectionObserver up to 150 cards).
-- **Cards** (`cardHTML`) show the photo (`photoHTML`: the Wikimedia Commons rendition from `IMAGES`, or the body-type
-  silhouette `<symbol id="sil-…">` from `src/head.html`), the list price, the dealer band and the on-road range from
+- **Cards** (`cardHTML`) show the photo (`photoHTML`: the Wikimedia Commons rendition from `IMAGES`, or the body type's
+  drawing, `<symbol id="sil-…">` from `src/drawings.svg`, picked by `silKey()`), the list price, the dealer band and the on-road range from
   `bd(c, price)`, the specs line per vertical (`specsHTML`), the efficiency string from `effShort()`, and the market
   badge. The whole card opens the detail sheet.
+- **The grid is keyed** (`cardNode`, `paintGrid`): a card that is still in the list keeps its element, so its photo never
+  reloads and the card can slide to its new place. `refilter()` renders after a change the user made, with movement;
+  `render()` alone just paints. `applied()` lists the active filters for the tags above the list, each with the function
+  that takes it off.
+- **Movement** is in one block of `src/script.html` (`calm`, `roll`, `setArt`, `dragToClose`, `inkTheme`), on the Web
+  Animations API and view transitions, with no library. `calm()` is true under `prefers-reduced-motion` and in a hidden
+  tab; everything checks it. `roll(el, was)` never touches the text: it lays a hidden copy over it for half a second.
 - **Detail sheet** (`renderDetail`): tags, note, the trim slider, the window-sticker breakdown (`stickerHTML`), payment
   and fuel panels, the efficiency tiles (`effPanel`), the market explanation. Only the price-dependent parts are
   re-rendered while the slider moves (`updateDetailPrice`).
@@ -109,7 +117,7 @@ switches the efficiency unit (L/100 km, mpg, km/L) through `WORLD_UNITS`.
 fallbacks, then `imageinfo` for the author and licence) and inlined as `IMAGES`: `files` holds each Commons file once
 (`[name, host, md5 prefix, author, licence, "o" when the original is served]`) and `map['vt/cc']['make|model']` points
 at it with an approx flag. `thumbUrl()` builds the 960 px rendition URL (the width the API rendered; Commons refuses
-widths it has not rendered), the `<img>` falls back to the silhouette on error, and `creditHTML()` writes the credit
+widths it has not rendered), the `<img>` falls back to the drawing on error, and `creditHTML()` writes the credit
 line on the detail sheet. Nothing is copied into the repository.
 
 ## Adding a country
@@ -134,20 +142,27 @@ stamp (the page's content hash), so every deploy invalidates the old cache; `--c
 
 ## Generated pages
 `src/pages.js` writes the crawlable pages from the same engine: `tax/<state>/` and `trade-in-credit/<state>/` for every
-state and DC (the answer in the first paragraph, a worked example priced by `breakdown()`, the citations, FAQPage and
-BreadcrumbList JSON-LD), the hubs `tax/` and `trade-in-credit/`, `data/` (the dataset page with Dataset JSON-LD and the
+state and DC (the answer in the first paragraph, a worked example priced by `breakdown()`, the state's place among the
+rest, the citations, FAQPage and BreadcrumbList JSON-LD), the hubs `tax/` and `trade-in-credit/`, `data/` (the dataset page with Dataset JSON-LD and the
 DOI) and `sitemap.xml`. They are committed like `methodology.html`; `--check` fails when any is stale and
 `test/pages.test.mjs` checks every page. The app reads `#…&r=CA&loc=…` so a page links straight into a priced view.
 
 ## Styling
 The design system is `docs/DESIGN.md` with its tokens in `brand/tokens.css`. The app inlines the same values in
-`src/head.html` (it is one self-contained file); the website links `brand/site/site.css` and `brand/site/site.js`
-(theme toggle); methodology and every generated page link `brand/site/pages.css`, with nav, footer and head links built
-by `headLinks()`, `siteNav()` and `siteFoot()` in `src/pages.js`. All three store the theme choice as `cf_theme`.
+`src/head.html` (it is one self-contained file); the hand-written pages link `brand/site/site.css`; methodology and
+every generated page link `brand/site/pages.css`, with nav, footer and head links built by `headLinks()`, `siteNav()` and
+`siteFoot()` in `src/pages.js`. Every page of the website shares `brand/site/graphics.css` (the drawings, the state map, the
+strip, the cross-fade between pages) and `brand/site/site.js` (theme toggle, `rollFigure()`); the pages with a map or a
+chart also load `brand/site/graphics.js`, which draws a `[data-draw]` figure once when it scrolls into view and reads out
+the map's tiles. The app carries its own copy of the drawing rules. All of them store the theme choice as `cf_theme`.
 
 ## Website
-`index.html` (showcase, the demo video and GIFs, how-to) and `about.html` share the visual language of the author's
-other projects; they are static and hand-written. `brand/tools/shots.py` regenerates the screenshots and the social
+`index.html` (showcase, the demo video and GIFs, how-to), `about.html` and `404.html` are static and hand-written, with
+one exception: the build fills in whatever is a figure or a drawing. `src/home.js` writes the text of the `data-k`
+elements in the landing page's window sticker and everything between `<!--build:NAME-->` and `<!--/build-->` (the state
+switch, the price steps, the state map, the table and the note under it, the drawings), all from the app's engine, and
+stamps `?v=` on the stylesheets. Edit around those regions; `--check` fails when one is stale. `src/graphics.js` holds the
+figures themselves (`driveOffs`, `stateMap`, `ruleMap`, `stateStrip`), shared with the generated pages. `brand/tools/shots.py` regenerates the screenshots and the social
 card from the built app; `brand/tools/record.py` records the hero video and the three GIFs (one walks cars → bikes → boats → aircraft) in
 headless Chromium (run
 by `.github/workflows/record.yml` on the `record-demo` branch, where the Wikimedia photos load).
