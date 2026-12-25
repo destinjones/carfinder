@@ -6,6 +6,12 @@ a schema change is a major).
 
 ## [Unreleased]
 
+### Added
+- Local car tax by city or county in Florida, Illinois, Ohio, Washington, Arizona, Missouri, Wisconsin, Pennsylvania,
+  Nevada, Kansas and Arkansas, following each state's vehicle rule (buyer's or dealer's location, and local tax on only
+  part of the price in Florida and Arkansas). Tennessee's local cap and single-article tax. Illinois without a place is
+  now 7.5% (was 8.8%).
+
 ### Changed
 - Tax and fee rules in force on 1 January 2027: California local rates, Washington's rate and luxury tax, Quebec's
   rebate, contribution and surcharge, Brazil's IPVA (a full year, and São Paulo flex hybrids at 1%), Spain's IVTM and

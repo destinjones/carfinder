@@ -321,5 +321,5 @@ No maker is spelled two ways in the data or the source maps.
 
 - USA: 52 of 52 state rows cite the state revenue department or DMV page (`data/states_us.json`, 5th and 6th elements).
 - India: 27 of 27 state rows cite the transport department or the Act (`data/states_in.json`, `src` and `srcName`).
-- Other countries: the per-region rules are documented in `docs/tax-notes/<cc>.md` with their sources: US (9 links), CN (32 links), UK (30 links), AU (76 links), MX (28 links), ES (60 links), TH (128 links), RU (104 links), BR (59 links), CA (53 links), us-bikes-boats (57 links), aircraft (24 links).
+- Other countries: the per-region rules are documented in `docs/tax-notes/<cc>.md` with their sources: US (14 links), CN (32 links), UK (30 links), AU (76 links), MX (28 links), ES (60 links), TH (128 links), RU (104 links), BR (59 links), CA (53 links), us-bikes-boats (57 links), aircraft (24 links).
 

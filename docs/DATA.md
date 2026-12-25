@@ -88,11 +88,13 @@ ARAI claimed mileage (km per kg for CNG); L/100 km for unit companions is 100 / 
   Michigan; `"notax"`), one sentence of why, and the source of the trade-in rule (`[url, label]`). Every state and DC
   has a row; `test/data.test.mjs` fails otherwise. Sales Tax Handbook is the compiled source except where a state
   document is cited (it was out of date for Maryland, Kentucky and Michigan when checked).
-- `us_local.json`: `state → {asof, src, basis, places: [[label, combined rate %]]}`: the state's own table of combined
-  state and local rates for states where a car's rate depends on where it is registered (California from CDTFA, every
-  city and unincorporated county; New York from Publication 718, every county, city and NYC borough). Copied from the
-  published table and checksummed against it; refresh it the same way when the state publishes a new table. A state
-  without a table uses the average in `states_us.json`.
+- `us_local.json`: `state → {asof, src, basis, places, typ?, band?, where?}`. `places` is `[label, combined rate %]`, or
+  `[label, rate %, price, rate % above it]` where the rate changes above a price (Florida's surtax stops at $5,000,
+  Arkansas local tax at $2,500, some Arizona cities charge less above a set price). `typ` is the `[rate, price, above]`
+  used until a place is picked, where the state average alone would be wrong (the local part is an estimate). `band` is
+  `[from, to, extra %]` (Tennessee, which needs no table). `where: "buy"` means the dealer's location sets the rate
+  (Washington, Illinois, Arizona); otherwise it is the buyer's. Each table is copied from the publication in `src` on
+  `asof` (`checked: true` where that is the day it was read rather than the day it took effect); refresh it the same way. A state with no entry uses the average in `states_us.json`.
 - `states_in.json`: `code → {name, p, d, c, ev, mult, fixed, cap, min, preGst, city, note, src, srcName}`: road-tax
   slabs by price (lakh) for petrol (`p`), diesel (`d`), CNG (`c`) and EVs (`ev`, empty = exempt), a cess multiplier,
   fixed and capped amounts, whether the slab applies to the pre-GST price, a city surcharge, and the citation (`src`:

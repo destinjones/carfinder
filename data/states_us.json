@@ -13,7 +13,7 @@
 "GA":["Georgia",7.0,800,"One-time 7% Title Ad Valorem Tax replaces sales tax","https://dor.georgia.gov/motor-vehicles/vehicle-registration-license-plates/vehicle-taxes-title-ad-valorem-tax-tavt-and","Georgia Department of Revenue"],
 "HI":["Hawaii",4.5,300,"4% excise tax plus county surcharge (4.712% on Oahu)","https://tax.hawaii.gov/geninfo/get/","Hawaii Department of Taxation"],
 "ID":["Idaho",6.0,300,"6% statewide","https://tax.idaho.gov/taxes/sales-use/transportation/motor-vehicles/dealers/","Idaho State Tax Commission"],
-"IL":["Illinois",8.8,358,"6.25% state plus local (Chicago about 10.25%); doc fee capped near $358","https://tax.illinois.gov/research/taxinformation/sales/vehicle-tax-faqs.html","Illinois Department of Revenue"],
+"IL": ["Illinois", 7.5, 358, "6.25% state plus local, set by where the dealer is (most Chicago-area dealers 7.25% to 7.5% in all, 1.25% more if you live in Chicago); doc fee capped near $358", "https://tax.illinois.gov/research/taxrates/sales-tax-rate-machine-readable-files.html", "Illinois Department of Revenue, sales tax rate files"],
 "IN":["Indiana",7.0,200,"7% statewide","https://www.in.gov/dor/files/sib28s.pdf","Indiana Department of Revenue, Bulletin 28S"],
 "IA":["Iowa",5.0,180,"5% one-time registration fee instead of sales tax; doc fee capped at $180","https://revenue.iowa.gov/taxes/tax-guidance/property-tax/iowa-vehicle-purchase-lease-and-rental-information","Iowa Department of Revenue"],
 "KS":["Kansas",8.7,500,"6.5% state plus local","https://www.ksrevenue.gov/pub1526.html","Kansas Department of Revenue, Pub. KS-1526"],

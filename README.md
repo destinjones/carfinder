@@ -25,8 +25,8 @@ Thailand, Russia, Brazil and Canada, most with a photo. It runs in your browser
   fees for the place you live.
 - **Pick your state or city.** 50 US states, 20+ Indian states, 8 Chinese cities, Australian states, Mexican estados,
   Spanish regions, Russian regions, Brazilian states and Canadian provinces, each with its own sales tax, road tax,
-  plates, insurance, levies and rebates. Everything recomputes when you change it. In California and New York you
-  pick your city or county too (every one, from the states' own rate tables), and the breakdown names each state's
+  plates, insurance, levies and rebates. Everything recomputes when you change it. In California, New York, Florida,
+  Illinois, Ohio, Washington and seven more states you pick your city or county too (from the states' own rate tables), and the breakdown names each state's
   real tax: Georgia's TAVT, North Carolina's highway use tax, South Carolina's capped fee, DC's excise by weight and mpg.
 - **Know your state's trade-in rule.** Enter a trade-in and the tax is charged the way your state charges it: on the
   price less the trade-in in most states, on the full price in California, Virginia, Hawaii, Oregon and DC, with

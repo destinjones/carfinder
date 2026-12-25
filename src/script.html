@@ -93,7 +93,7 @@ function provenance(c, cc){
 }
 /* the citation behind a region's tax rules: US and Indian states carry one per row; other countries cite the tax note */
 function regionSource(cc, code, loc){
-  if (cc==='US'){ const l = usLocal(code, loc); if (l) return {url:l.src[0], name:l.src[1]}; const s = STATES_US[code] || STATES_US.US; return s[4] ? {url:s[4], name:s[5] || s[4]} : null; }
+  if (cc==='US'){ const l = usLocal(code, loc) || (usLocalEntry(code) && !usLocalTable(code) ? usLocalEntry(code) : null); if (l) return {url:l.src[0], name:l.src[1]}; const s = STATES_US[code] || STATES_US.US; return s[4] ? {url:s[4], name:s[5] || s[4]} : null; }
   if (cc==='IN'){ const s = STATES_IN[code] || STATES_IN.IN; return s.src ? {url:s.src, name:s.srcName || s.src} : null; }
   return null;
 }
@@ -273,8 +273,9 @@ const REGIONS = {
 const REGION_DEFAULT = {CN:'XX', UK:'GB', AU:'NSW', MX:'CDMX', ES:'PEN', TH:'TH', RU:'MOW', BR:'SP', CA:'ON', ALL:'USD'};
 /* ---------- US ---------- */
 function usState(code){ const s = STATES_US[code] || STATES_US.US; return {code, name:s[0], rate:s[1], doc:s[2], note:s[3], src:s[4]||null, srcName:s[5]||''}; }
-function usLocalTable(code){ return (typeof US_LOCAL !== 'undefined' && US_LOCAL[code]) || null; }
-function usLocal(code, loc){ const T = usLocalTable(code); if (!T || !loc) return null; const p = T.places.find(x => x[0]===loc); return p ? {name:p[0], rate:p[1], asof:T.asof, src:T.src, basis:T.basis} : null; }
+function usLocalEntry(code){ return (typeof US_LOCAL !== 'undefined' && US_LOCAL[code]) || null; }
+function usLocalTable(code){ const T = usLocalEntry(code); return T && T.places.length ? T : null; }      // a state can have a rule and no table (Tennessee)
+function usLocal(code, loc){ const T = usLocalTable(code); if (!T || !loc) return null; const p = T.places.find(x => x[0]===loc); return p ? {name:p[0], rate:p[1], upTo:p[2]||null, above:p[2] ? p[3] : null, asof:T.asof, checked:!!T.checked, src:T.src, basis:T.basis, where:T.where||''} : null; }
 function usRule(code){ return ((US_TAX.states||{})[code]) || {tax:'Sales tax', trade:'full'}; }
 /* the amount the state taxes after a trade-in: the full price where there is no credit, the difference where there is, up to a cap in Michigan */
 function usTaxable(rule, p, trade){ if (!(trade > 0) || rule.trade==='none' || rule.trade==='notax') return p; const t = typeof rule.trade==='number' ? Math.min(trade, rule.trade) : trade; return Math.max(0, p - t); }
@@ -282,13 +283,21 @@ function usTaxable(rule, p, trade){ if (!(trade > 0) || rule.trade==='none' || r
 const DC_EXCISE = [[20, [9.0,10.0,11.0]], [25, [5.0,6.0,7.0]], [30, [3.1,4.1,5.1]], [39, [2.2,3.2,4.2]], [Infinity, [1.5,2.5,3.5]]];
 function dcWeightClass(c){ const heavy = c.body==='Truck' || c.body==='Van' || c.size==='Full-size' || c.size==='Heavy-duty'; if (heavy) return 2; const light = c.size==='Subcompact' || (c.size==='Compact' && c.body!=='SUV' && c.body!=='Minivan'); return light && c.fuel!=='EV' ? 0 : 1; }
 function dcRate(c){ const w = dcWeightClass(c); if (c.fuel==='EV' || c.fuel==='Hydrogen') return [1.0,2.0,3.0][w]; const mpg = Math.floor(c.city || c.mpg || 0); for (const [upto, r] of DC_EXCISE) if (mpg <= upto) return r[w]; return DC_EXCISE[4][1][w]; }
-function usTax(st, price, c, trade, rate){
+/* `local` is a place from usLocal(). A rate can change above a price (Florida's surtax stops at $5,000, Arkansas local tax at $2,500, some Arizona cities
+   charge less above a set price); Tennessee adds a band. Until a place is picked, a state with such a rule uses its typical figures (`typ`). */
+function usTax(st, price, c, trade, local){
   const base = usTaxable(usRule(st.code), price, trade);
   if (st.code==='CT') return base*(price > 50000 ? 0.0775 : 0.0635);      // the 7.75% rate is set by the price, the tax is on the price less any trade-in
   if (st.code==='SC') return Math.min(base*0.05, 500);
   if (st.code==='DC' && c) return base*dcRate(c)/100;
-  return base*(rate!=null ? rate : st.rate)/100;
+  const T = usLocalEntry(st.code);
+  const [rate, upTo, above] = local ? [local.rate, local.upTo, local.above] : T && T.typ ? T.typ : [st.rate];
+  const tax = upTo ? (Math.min(base, upTo)*rate + Math.max(0, base - upTo)*above)/100 : base*rate/100;
+  const band = T && T.band;
+  return band ? tax + Math.max(0, Math.min(base, band[1]) - band[0])*band[2]/100 : tax;
 }
+/* the rate of a picked place (or a state's typical one) in words */
+function usRateTxt(rate, upTo, above, M){ return upTo ? `${rate}% on the first ${M.money(upTo)} and ${above}% above it` : `${rate}%`; }
 /* Washington's luxury motor vehicle tax (since 1 Jan 2026): 8% of the price above a deduction of $102,000 (1 Jul 2026 to 30 Jun 2027; $104,040 after),
    with any trade-in added back (dor.wa.gov). Vehicles over 10,000 lb GVWR are exempt; weight is not in the data, so heavy-duty trucks are left out. */
 const WA_LUX = {over:102000, rate:0.08};
@@ -296,8 +305,8 @@ function waLux(st, c, p){ return st.code==='WA' && c.size!=='Heavy-duty' ? Math.
 function bdUS(c, msrp, st, M, opt){
   const b = BAND.US[c.mkt]; const s = msrp + c.dest; const lo = s*b[0], hi = s*b[1];
   const rule = usRule(st.code); const trade = (opt && opt.trade > 0) ? opt.trade : 0;
-  const local = usLocal(st.code, opt && opt.loc), T = usLocalTable(st.code);
-  const tx = (p, t) => usTax(st, p, c, t, local ? local.rate : null);
+  const local = usLocal(st.code, opt && opt.loc), T = usLocalTable(st.code), E = usLocalEntry(st.code);
+  const tx = (p, t) => usTax(st, p, c, t, local);
   const f = p => p + st.doc + tx(p, trade) + waLux(st, c, p) + 350;
   const L = [];
   L.push({k:'MSRP', sub:'manufacturer’s sticker price', v:M.money(msrp)});
@@ -305,7 +314,9 @@ function bdUS(c, msrp, st, M, opt){
   L.push({k:'Window sticker total', v:M.money(s), cls:'bold'});
   L.push({k:'Typical dealer price', sub:`${MKT_TXT.US[c.mkt][0].toLowerCase()} (${pct(b)})`, v:`${M.money(lo)} – ${M.money(hi)}`, cls:'est'});
   const dcSub = st.code==='DC' ? `${dcRate(c)}% for this ${['lighter','mid-weight','heavier'][dcWeightClass(c)]} ${c.fuel==='EV' ? 'EV' : 'vehicle at '+Math.floor(c.city||c.mpg||0)+' mpg city'} (weight class estimated from body and size); ` : '';
-  const where = local ? `${local.name}: ${local.rate}% state and local rate, effective ${fmtDate(local.asof)} (${local.src[1].split(',')[0]}); ${local.basis}` : st.note + (T ? `. Pick your city or county under the state menu for the exact rate (${T.places.length} in the table)` : '');
+  const typ = E && E.typ;
+  const where = local ? `${local.name}: ${usRateTxt(local.rate, local.upTo, local.above, M)} state and local rate, ${local.checked ? 'checked' : 'effective'} ${fmtDate(local.asof)} (${local.src[1].split(',')[0]}); ${local.basis}`
+    : st.note + (typ ? (T ? `. Until you pick a place this uses a typical ${usRateTxt(typ[0], typ[1], typ[2], M)} (estimate)` : `. ${E.basis} (estimate)`) : '') + (T ? `. Pick the city or county ${T.where==='buy' ? 'where you buy' : 'you live in'} under the state menu for the exact rate (${T.places.length} in the table)` : '');
   L.push({k:rule.tax, sub:dcSub + where + (trade && rule.trade!=='none' && rule.trade!=='notax' ? `; charged on the price less your trade-in${typeof rule.trade==='number' ? ' (credit capped at '+M.money(rule.trade)+')' : ''}` : ''), v:`${M.money(tx(lo, trade))} – ${M.money(tx(hi, trade))}`});
   if (waLux(st, c, hi)) L.push({k:'Luxury motor vehicle tax', sub:`8% of the price above ${M.money(WA_LUX.over)}, on top of sales tax; a trade-in does not reduce it`, v:`${M.money(waLux(st, c, lo))} – ${M.money(waLux(st, c, hi))}`});
   if (trade){
@@ -1561,13 +1572,14 @@ function syncLoc(fromHash){
   if (!T){ S.loc = ''; row.hidden = true; return; }
   row.hidden = false;
   $('locList').innerHTML = T.places.map(p => `<option value="${esc(p[0])}">${p[1]}%</option>`).join('');
-  $('locLbl').textContent = `${usState(S.state).name}: your city or county (local tax)`;
+  $('locLbl').textContent = `${usState(S.state).name}: ${T.where==='buy' ? 'city or county where you buy' : 'your city or county'} (local tax)`;
   const want = fromHash != null ? fromHash : load('loc_'+S.state, '');
   S.loc = usLocal(S.state, want) ? want : ''; $('loc').value = S.loc; locNote();
 }
 function locNote(){
   const T = usLocalTable(S.state); if (!T) return; const l = usLocal(S.state, S.loc); const typed = $('loc').value.trim();
-  $('locNote').textContent = l ? `${l.rate}% combined, effective ${fmtDate(l.asof)}` : typed ? `Not in the ${T.src[1].split(',')[0]} list; using the ${usState(S.state).rate}% state average` : `Using the ${usState(S.state).rate}% state average until you pick one`;
+  const d = T.typ ? `a typical ${usRateTxt(T.typ[0], T.typ[1], T.typ[2], MONEY.US)} (estimate)` : `the ${usState(S.state).rate}% state average`;
+  $('locNote').textContent = l ? `${usRateTxt(l.rate, l.upTo, l.above, MONEY.US)} combined, ${l.checked ? 'checked' : 'effective'} ${fmtDate(l.asof)}` : typed ? `Not in the ${T.src[1].split(',')[0]} list; using ${d}` : `Using ${d} until you pick one`;
 }
 function viewHash(opts){
   const p = new URLSearchParams(); p.set('v', VT); p.set('cc', CC);
