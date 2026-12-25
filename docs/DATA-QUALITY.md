@@ -30,7 +30,7 @@ Every row is in exactly one state, each true of the row and nothing more:
 | Makers without a linked page | 159 | at most 159 |
 | US car rows with a build-and-price link | 337 of 414 (81.4%) | 78% |
 | Car rows with a build-and-price link, all markets | 1,215 of 2,729 (44.5%) | 42% |
-| Rows with a photo | 4,228 (74.2%) | per vertical, below |
+| Rows with a photo | 4,255 (74.6%) | per vertical, below |
 | Price sources that cite a page | 34 of 49 | at most 15 unlinked |
 | US state rows with a citation | 52 of 52 | all |
 | Indian state rows with a citation | 27 of 27 | all |
@@ -40,7 +40,7 @@ Every row is in exactly one state, each true of the row and nothing more:
 
 | Vertical | Rows | From a published list | Floor | Photos | Floor |
 |---|---:|---:|---:|---:|---:|
-| Cars & trucks | 2,729 | 71.1% | 68% | 86.2% | 84% |
+| Cars & trucks | 2,729 | 71.1% | 68% | 87.2% | 84% |
 | Motorcycles | 1,444 | 35.6% | 32% | 64.2% | 62% |
 | Boats | 556 | 11.3% | 10% | 3.6% | 3% |
 | Aircraft | 971 | 89.2% | 86% | 95.7% | 93% |
@@ -62,8 +62,8 @@ The World tab converts at the ECB rates of 22 Dec 2026; the rate tables in `data
 
 | Dataset | Rows | Checked | Listed | Converted | Estimated | Maker linked | Build & price | Photos |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Cars & trucks** | **2,729** | **0** | **1,941 (71.1%)** | **0** | **788 (28.9%)** | **95.6%** | **44.5%** | **86.2%** |
-| USA | 414 | 0 | 367 (88.6%) | 0 | 47 (11.4%) | 100.0% | 81.4% | 93.5% |
+| **Cars & trucks** | **2,729** | **0** | **1,941 (71.1%)** | **0** | **788 (28.9%)** | **95.6%** | **44.5%** | **87.2%** |
+| USA | 414 | 0 | 367 (88.6%) | 0 | 47 (11.4%) | 100.0% | 81.4% | 100.0% |
 | India | 208 | 0 | 165 (79.3%) | 0 | 43 (20.7%) | 100.0% | 41.3% | 82.7% |
 | China | 188 | 0 | 185 (98.4%) | 0 | 3 (1.6%) | 82.4% | 21.3% | 88.8% |
 | United Kingdom | 280 | 0 | 222 (79.3%) | 0 | 58 (20.7%) | 100.0% | 51.4% | 86.1% |
