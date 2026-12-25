@@ -94,7 +94,8 @@ Everything between `//<<core` and `//core>>` in `src/script.html` is DOM-free so
 ## Dealer quote check (US cars)
 The detail sheet has a panel where a buyer types the dealer's numbers. `usQuoteCheck()` in the core judges each line:
 `high` only above the window sticker, a checked doc fee limit (`data/us_doc.json`) or a single statewide tax rate
-(`US_ONE_RATE`, or a chosen city or county); anything measured against an estimate is `ask`. What the buyer types stays
+(`US_ONE_RATE`, or a chosen city or county); anything measured against an estimate is `ask`. In a state with no limit the
+doc fee is compared with the typical total of doc and other dealer fees, and the text says so. What the buyer types stays
 in memory: it is not stored and not put in the link.
 
 ## The World tab

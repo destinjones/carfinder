@@ -7,18 +7,33 @@ const load = p => JSON.parse(fs.readFileSync(new URL('../' + p, import.meta.url)
 const src = fs.readFileSync(new URL('../src/script.html', import.meta.url), 'utf8');
 const core = src.slice(src.indexOf('//<<core'), src.indexOf('//core>>'));
 const DOC = load('data/us_doc.json'), STATES = load('data/states_us.json');
-const X = new Function('STATES_US', 'US_TAX', 'US_LOCAL', 'US_DOC', 'VFEES', 'SOURCES', 'STATES_IN', core + '\nreturn {usQuoteCheck, usState, MONEY, US_ONE_RATE};')(
+const X = new Function('STATES_US', 'US_TAX', 'US_LOCAL', 'US_DOC', 'VFEES', 'SOURCES', 'STATES_IN', core + '\nreturn {usQuoteCheck, usState, breakdown, MONEY, US_ONE_RATE};')(
   STATES, load('data/us_tax.json'), load('data/us_local.json'), DOC, load('data/vfees.json'), load('data/sources.json'), load('data/states_in.json'));
 
 const car = {price: 30000, top: 40000, dest: 1000, mkt: 'steady', body: 'SUV', size: 'Compact', fuel: 'Gas', city: 28, mpg: 30};
 const check = (q, code, opt) => Object.fromEntries(X.usQuoteCheck(car, q, X.usState(code), X.MONEY.US, opt).rows.map(r => [r.id, r]));
 
-test('every doc fee limit has a state, a sane figure and an https source', () => {
+test('every doc fee limit and rule has a state, a sane figure and an https source', () => {
   for (const [k, v] of Object.entries(DOC.states)) {
     assert.ok(STATES[k], k);
     assert.ok(v.cap >= 50 && v.cap <= 1000 && (!v.soft || v.soft > v.cap), k);
-    assert.match(v.src[0], /^https:\/\//, k);
-    assert.ok(STATES[k][2] <= (v.soft || v.cap) + 0.5, `${k}: the typical doc fee is above the legal limit`);
+    assert.ok(STATES[k][2] <= v.cap + 0.5, `${k}: the typical doc fee is above the legal limit`);
+    const cap = Number.isInteger(v.cap) ? v.cap : v.cap.toFixed(2);
+    assert.ok(STATES[k][3].includes(`doc fee capped at $${cap}`), `${k}: the note in states_us.json gives the same limit`);
+    assert.ok(!DOC.rules[k], `${k} is either limited or has a rule, not both`);
+  }
+  for (const [k, v] of Object.entries(DOC.rules)) assert.ok(STATES[k] && /\.$/.test(v.note), k);
+  for (const [k, v] of Object.entries(STATES)) if (/doc fee capped/.test(v[3])) assert.ok(DOC.states[k], `${k}: the note names a limit that us_doc.json does not have`);
+  for (const v of [DOC.typical, ...Object.values(DOC.states), ...Object.values(DOC.rules)]) assert.ok(/^https:\/\//.test(v.src[0]) && v.src[1].length > 5, v.src[0]);
+});
+
+test('the breakdown calls the fee a doc fee only where the figure is one', () => {
+  const line = code => X.breakdown('US', car, car.price, code, X.MONEY.US).lines.find(l => /^Dealer (doc fee|fees)$/.test(l.k));
+  for (const code of Object.keys(STATES)) {
+    const doc = !!(DOC.states[code] || ['SC', 'TX'].includes(code)), l = line(code);
+    assert.equal(l.k, doc ? 'Dealer doc fee' : 'Dealer fees', code);
+    assert.equal(/estimate/.test(l.sub), !doc, `${code}: an estimate says so`);
+    assert.equal(l.v, X.MONEY.US.money(STATES[code][2]), code);
   }
 });
 
@@ -48,12 +63,33 @@ test('tax on dealer fees is allowed for', () => {
 });
 
 test('doc fee: over a limit is high; without a checked limit it is only a question', () => {
-  assert.equal(check({doc: 499}, 'CA').doc.status, 'high');
-  assert.equal(check({doc: 85}, 'CA').doc.status, 'ok');
-  assert.equal(check({doc: 290}, 'MI').doc.status, 'ask');
-  assert.equal(check({doc: 301}, 'MI').doc.status, 'high');
-  assert.equal(check({doc: 1500}, 'FL').doc.status, 'ask');
-  assert.equal(check({doc: 500}, 'US').doc.status, 'unknown');
+  const doc = (d, code) => check({doc: d}, code).doc.status;
+  assert.equal(doc(499, 'CA'), 'high');
+  assert.equal(doc(85, 'CA'), 'ok');
+  assert.equal(doc(290, 'MI'), 'ask');
+  assert.equal(doc(301, 'MI'), 'high');
+  assert.equal(doc(262.5, 'IN'), 'high');
+  assert.equal(doc(1299, 'FL'), 'ok');
+  assert.equal(doc(1500, 'FL'), 'ask');
+  assert.equal(doc(225, 'TX'), 'ok');
+  assert.equal(doc(250, 'TX'), 'ask', 'above $225 Texas wants a filing, but it is not a limit');
+  assert.equal(doc(500, 'US'), 'unknown');
+  for (const [k, v] of Object.entries(DOC.states)) {
+    assert.equal(doc(v.cap, k), 'ok', k);
+    if (v.soft) assert.equal(doc(v.soft, k), 'ask', k);
+    assert.equal(doc((v.soft || v.cap) + 1, k), 'high', k);
+  }
+  for (const k of Object.keys(STATES)) if (k !== 'US' && !DOC.states[k]) assert.equal(doc(5000, k), 'ask', `${k}: never high without a legal limit`);
+});
+
+test('a doc fee without a limit is compared with an estimate that says so, and cites the estimate and the state rule', () => {
+  const fl = check({doc: 899, other: 700}, 'FL');
+  assert.match(fl.doc.why, /^No more than the \$1,299 a typical Florida dealer charges in doc and other fees together \(an estimate\)\. We found no law that limits the doc fee\. An advertised price must already include the doc fee\.$/);
+  assert.deepEqual([fl.doc.src, fl.doc.src2], [DOC.typical.src, DOC.rules.FL.src]);
+  assert.match(fl.other.why, /With the doc fee they come to \$1,599; a typical Florida dealer charges \$1,299 for both \(an estimate\)\.$/);
+  assert.equal(check({doc: 85, other: 700}, 'CA').other.why.includes('With the doc fee'), false);
+  assert.match(check({doc: 700}, 'SC').doc.why, /^Above the \$589 the median new-car dealer files with the state\./);
+  assert.equal(check({doc: 700}, 'WY').doc.src2, null);
 });
 
 test('registration and add-ons are never called high', () => {

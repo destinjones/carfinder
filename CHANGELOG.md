@@ -13,18 +13,33 @@ a schema change is a major).
   Nevada, Kansas and Arkansas, following each state's vehicle rule (buyer's or dealer's location, and local tax on only
   part of the price in Florida and Arkansas). Tennessee's local cap and single-article tax. Illinois without a place is
   now 7.5% (was 8.8%).
+- Local car tax by city or county in Nebraska, Utah and Wyoming. Hawaii is now 4.712% (was 4.5%). Georgia and North
+  Carolina now charge their vehicle tax on the dealer doc fee too.
 - Dealer quote check (US cars): type a dealer's price, tax and fees into a car's detail sheet and see which look high
-  and which to ask about. Doc fee limits for 13 states, with sources, in `data/us_doc.json`.
+  and which to ask about. Doc fee limits for 18 states, and what 24 more require of the dealer, with sources, in
+  `data/us_doc.json`.
 - Monthly budget: enter the most you would pay a month and see only the vehicles whose loan payment on the drive-off
   price fits. Loans only, using the APR, term, down payment and trade-in in the cost assumptions.
 - A version tag now writes the release from this file and publishes the dataset as CSV to Kaggle and Hugging Face
   (`docs/RELEASING.md`).
 
 ### Fixed
+- Dealer fees in every state. Doc fee limits added for Mississippi, Missouri, Pennsylvania, Rhode Island and West
+  Virginia and corrected for Louisiana and Maryland. Where no law limits the fee, the round numbers without a source are
+  replaced by the median of all the fees a dealer keeps, an estimate from CarEdge, and the app and the state pages call
+  it that. Most of those states go up: Florida from $995 to $1,299, Connecticut from $500 to $799. South Carolina uses
+  the fees dealers file with the state.
+- The home page's Florida example now includes the county surtax, and a test keeps the home page's figures equal to the
+  state pages.
 - Typical doc fee for Minnesota ($125 to $350), Illinois ($358 to $392) and Michigan ($290 to $280), matching the
   current legal limits.
 
 ### Changed
+- Phones list vehicles as compact rows, so a drive-off price is on the first screen. A "Photos" button brings back
+  the large cards. The lede line is hidden on phones.
+- The default price sort, now "Cheapest, 2025 last" where there are leftovers, lists discontinued 2025 models after
+  current ones.
+- The desktop toolbar stays on one row from 960 to 1199 px wide.
 - Tax and fee rules in force on 1 January 2027: California local rates, Washington's rate and luxury tax, Quebec's
   rebate, contribution and surcharge, Brazil's IPVA (a full year, and São Paulo flex hybrids at 1%), Spain's IVTM and
   ended EV aid, Russian VAT and transport tax, Telangana's EV road tax. Sources are in `docs/tax-notes/`.

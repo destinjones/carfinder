@@ -164,6 +164,7 @@ select{min-height:var(--tap);max-width:100%;width:100%;padding:9px 36px 9px 12px
 .results-head h2{font-size:20px;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .results-head .count{font:400 12.5px/1.4 var(--mono);color:var(--muted)}
 .results-head .sorted{display:none;font:400 12.5px/1.4 var(--mono);color:var(--muted);flex-basis:100%}
+.view-toggle{display:none;gap:4px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,288px),1fr));gap:16px}
 .more-row{display:flex;justify-content:center;padding-block:24px 8px}
 .more-row .btn{min-width:240px;font-family:var(--mono);font-weight:500;font-size:14px}
@@ -315,6 +316,12 @@ details.assume[open] summary::after{content:"\2212"}
   .state-row{display:none}
   .chip-row{display:none}
 }
+/* narrow desktop: short labels keep the pinned toolbar on one row */
+@media (min-width:960px) and (max-width:1199px){
+  .toolbar .mast-actions .lg{display:none}
+  .toolbar .mast-actions .sh{display:inline}
+  .toolbar .mast-actions .btn{padding-inline:10px}
+}
 @media (min-width:640px){
   .masthead h1{font-size:56px}
   .masthead{padding-block:28px 20px}
@@ -328,11 +335,11 @@ details.assume[open] summary::after{content:"\2212"}
   .vtab{padding:0 12px}
   .vtab .vl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .brand{font-size:17px}
-  .masthead{padding-block:16px 12px;gap:4px}
+  .masthead{padding-block:10px 8px;gap:4px}
   .masthead h1{font-size:34px}
   .masthead h1 .wl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .masthead h1 .ws{display:inline}
-  .masthead .lede{font-size:14px;line-height:1.45;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .masthead .lede{display:none}
   .masthead .asof{font-size:11.5px;line-height:1.55}
   .masthead .asof-rep{display:none}
   .mast-actions{margin-top:6px;gap:4px;flex-wrap:nowrap}
@@ -340,8 +347,28 @@ details.assume[open] summary::after{content:"\2212"}
   .mast-actions .btn.quiet{padding-inline:8px}
   .mast-actions .lg{display:none} .mast-actions .sh{display:inline}
   .results-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:12px}
-  .results-head .sorted{grid-column:2;grid-row:1;flex-basis:auto;text-align:right}
-  .results-head .count{grid-column:1 / -1}
+  .results-head{padding-block:8px}
+  .results-head .count{grid-column:1;grid-row:2}
+  .results-head .sorted{grid-column:1 / -1;grid-row:3;flex-basis:auto}
+  .view-toggle{display:flex;grid-column:2;grid-row:1 / 3;align-self:center}
+  .state-row,.chip-row{padding-top:8px}
+  /* compact rows: photo as a thumbnail, the drive-off figure first, the rest stays in the sheet */
+  .grid.rows{gap:8px}
+  .grid.rows .card{display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-rows:auto auto}
+  .grid.rows .photo{aspect-ratio:auto;height:100%;min-height:96px;border-bottom:0;border-right:1px solid var(--line)}
+  .grid.rows .card-body{padding:8px 12px}
+  .grid.rows .card h3{font-size:18px;margin-top:1px}
+  .grid.rows .card h3 .open{padding-block:4px}
+  .grid.rows .kind,.grid.rows .specs,.grid.rows .pbox .sub{display:none}
+  .grid.rows .pbox.otd .sub:has(.permo){display:block;margin-top:2px}
+  .grid.rows .prices{display:flex;flex-direction:column-reverse;margin-top:4px;border-top:0}
+  .grid.rows .pbox{display:block;padding:0}
+  .grid.rows .pbox.otd{border-left:0}
+  .grid.rows .pbox:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;margin-top:2px}
+  .grid.rows .pbox:first-child .val{font-size:14px;margin:0}
+  .grid.rows .pbox.otd .val{font-size:21px;white-space:normal;margin-top:1px}
+  .grid.rows .pbox.otd .val.l1{font-size:19px} .grid.rows .pbox.otd .val.l2{font-size:17px} .grid.rows .pbox.otd .val.l3{font-size:15px} .grid.rows .pbox.otd .val.l4{font-size:13px}
+  .grid.rows .card-foot{grid-column:1 / -1;padding-left:12px}
   .toolbar .sort{flex:0 0 var(--tap);width:var(--tap)}
   .toolbar .sort > svg{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;color:var(--ink)}
   .toolbar .sort select{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;background-image:none}
@@ -729,6 +756,10 @@ footer.about b{color:var(--ink);font-weight:600}
         <h2 id="resTitle">All vehicles</h2>
         <span class="count" id="resCount"></span>
         <span class="sorted" id="sortedLbl"></span>
+        <div class="view-toggle" id="viewToggle" role="group" aria-label="List layout">
+          <button class="opt" type="button" data-view="rows" aria-pressed="true">Rows</button>
+          <button class="opt" type="button" data-view="photos" aria-pressed="false">Photos</button>
+        </div>
       </div>
       <div class="grid" id="grid"></div>
       <div class="more-row" id="moreRow" hidden><button class="btn" id="btnMore" type="button">Show more</button></div>

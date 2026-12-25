@@ -21,7 +21,7 @@ export const SITE = 'https://destinjones.github.io/carfinder/';
 /* days a date may age before it is reported. US car prices and rates are refreshed monthly and tax rules quarterly, so
    these allow one missed run; nothing refreshes the other markets' price lists on a schedule yet. */
 export const LIMITS = { usCarPrices: 45, fx: 45, taxRules: 120, otherPrices: 180 };
-const LINK_FILES = ['data/sources.json', 'data/states_us.json', 'data/states_in.json', 'data/us_tax.json', 'data/us_local.json'];
+const LINK_FILES = ['data/sources.json', 'data/states_us.json', 'data/states_in.json', 'data/us_tax.json', 'data/us_local.json', 'data/us_doc.json'];
 const UA = 'Mozilla/5.0 (compatible; CarFinder-link-check)';
 
 const days = (from, to) => Math.floor((Date.parse(to) - Date.parse(from)) / 86400000);

@@ -17,7 +17,7 @@ hot: 0% to +2%   steady: -4% to 0%   deals: -12% to -5%
 | Line item | Amount or formula | Varies by region? | Notes |
 |---|---|---|---|
 | Freight/destination plus dealer set-up | the row's `freight` field: Honda $500-600, Yamaha/Kawasaki/Suzuki $600, Harley-Davidson $1,000-1,100, Indian $995, BMW $1,095 ($895 R 18, $595 G 310), Ducati $695, KTM $700, Triumph $595, Royal Enfield $624 ($375 freight + $249 prep), Aprilia $595-695, CFMoto $495, Vespa $450, Zero $495, Can-Am and Slingshot three-wheelers $1,500 | No | Charged on top of MSRP by nearly every dealer; ask for an out-the-door price. Taxable in most states |
-| Dealer doc/handling fee | `min(car doc fee in states_us.json, 599)`; legal caps: CA $85, NY $175, MN $125, IA $180, AR $129; typical $199-$599 elsewhere; FL, VA, GA, TN dealers often charge the $599 maximum used here | Yes (table below) | Powersports dealers charge a little less than car dealers; fee is taxable in most states |
+| Dealer fees | `min(dealer fees in states_us.json, 599)`: the car figure for the state, held to $599. Legal limits, rules and sources are in `data/us_doc.json`; states without a limit use an estimate | Yes (`data/states_us.json`) | The $599 maximum is an assumption: powersports dealers charge a little less than car dealers; fee is taxable in most states |
 | Sales/use tax | `rate × (price after discount + freight + set-up + doc fee)`, using the per-state rate below | Yes | Same state rate as cars except DC (6%) and WA (no 0.3% motor vehicle tax). Out-of-state purchases are taxed at the home state rate with credit for tax already paid |
 | Title fee | default $25; CA $27, FL $77, IL $150-$165, PA $67, NY $50, MA $75, TX $33, OH $15, NC $56, VA $15 | Yes | Approx; one-time |
 | Plates plus first-year registration | default $125; CA $120 plus 0.65% of the price (vehicle licence fee), AZ $2.80 per $100 of 60% of MSRP (first-year licence tax), CO $100 plus specific ownership tax of about 1.8% of MSRP in year 1 (2.1% of 85% of MSRP, declining yearly), IL $210 all-in, MA $190, PA $150, NY $130, WA $130, NJ $130, FL $120, TX $110, MI $60, OH $75 | Yes | Approx; renewals are cheaper (default $40-$100 per year). Some states (VA, MO, KS, CT, SC) add local personal-property tax on motorcycles |
@@ -27,62 +27,62 @@ hot: 0% to +2%   steady: -4% to 0%   deals: -12% to -5%
 | Federal excise tax | $0 | No | The 12% federal excise tax applies to heavy trucks and trailers, not to motorcycles |
 | EV credit (electric bikes) | $0 | No | See licences and incentives |
 
-State sales/use tax, typical dealer doc fee and notes (rate is state plus average local tax; the nationwide average is on the `US` line):
+State sales/use tax and notes as of October 2026 (rate is state plus average local tax; the nationwide average is on the `US` line). Dealer fees are in `data/states_us.json`:
 
-| Code | State | Tax % | Doc fee $ | Notes |
-|---|---|---|---|---|
-| US | Nationwide average | 7 | 500 | Average of state rates; pick your state for a closer estimate |
-| AL | Alabama | 4 | 500 | 2% state auto rate plus local; local rates vary widely |
-| AK | Alaska | 0 | 200 | No state sales tax; a few boroughs charge a local tax |
-| AZ | Arizona | 8.4 | 500 | 5.6% state plus city and county |
-| AR | Arkansas | 9.5 | 129 | 6.5% state plus local; doc fee capped at $129 |
-| CA | California | 8.75 | 85 | 7.25% state plus local (LA and Bay Area run 9.5%-10.25%); doc fee capped at $85 |
-| CO | Colorado | 7.8 | 599 | 2.9% state plus local; Denver metro runs 8%-9% |
-| CT | Connecticut | 6.35 | 500 | 6.35%, or 7.75% on vehicles over $50,000 |
-| DE | Delaware | 4.25 | 300 | No sales tax; the DMV charges a 4.25% document fee instead |
-| DC | District of Columbia | 6 | 599 | Excise tax is 6% on motorcycles (cars pay 6% to 8% by weight and mpg) |
-| FL | Florida | 6 | 599 | 6% state plus a county surtax (up to 1.5%) on the first $5,000; doc fees are among the highest |
-| GA | Georgia | 7 | 599 | One-time 7% Title Ad Valorem Tax on fair market value applies to motorcycles too |
-| HI | Hawaii | 4.5 | 300 | 4% excise tax plus county surcharge (4.712% on Oahu) |
-| ID | Idaho | 6 | 300 | 6% statewide |
-| IL | Illinois | 8.8 | 358 | 6.25% state plus local (Chicago about 10.25%); doc fee capped near $358 |
-| IN | Indiana | 7 | 200 | 7% statewide |
-| IA | Iowa | 5 | 180 | 5% one-time fee for new registration instead of sales tax; doc fee capped at $180 |
-| KS | Kansas | 8.7 | 500 | 6.5% state plus local |
-| KY | Kentucky | 6 | 450 | 6% motor vehicle usage tax |
-| LA | Louisiana | 10 | 425 | 5% state plus local (often 9%-10.5%); doc fee capped at $425 |
-| ME | Maine | 5.5 | 500 | 5.5% statewide |
-| MD | Maryland | 6.5 | 500 | 6.5% titling tax (raised from 6% in July 2025); doc fee capped at $500 |
-| MA | Massachusetts | 6.25 | 450 | 6.25% statewide |
-| MI | Michigan | 6 | 290 | 6% statewide; doc fee capped near $290 |
-| MN | Minnesota | 6.875 | 125 | 6.875% motor vehicle sales tax; doc fee capped at $125 |
-| MS | Mississippi | 5 | 300 | 5% on cars and light trucks |
-| MO | Missouri | 7.9 | 500 | 4.225% state plus local (often 7%-9%) |
-| MT | Montana | 0 | 300 | No sales tax |
-| NE | Nebraska | 7 | 300 | 5.5% state plus local |
-| NV | Nevada | 8.25 | 500 | 6.85% state plus county (Clark County 8.375%) |
-| NH | New Hampshire | 0 | 500 | No sales tax |
-| NJ | New Jersey | 6.625 | 599 | 6.625%; an extra 0.4% applies to some vehicles over $45,000 |
-| NM | New Mexico | 4 | 300 | 4% motor vehicle excise tax |
-| NY | New York | 8.5 | 175 | 4% state plus local (NYC 8.875%); doc fee capped at $175 |
-| NC | North Carolina | 3 | 599 | 3% highway use tax instead of sales tax |
-| ND | North Dakota | 5 | 200 | 5% motor vehicle excise tax |
-| OH | Ohio | 7.25 | 250 | 5.75% state plus county; doc fee capped at $250 |
-| OK | Oklahoma | 4.5 | 350 | 1.25% sales tax plus 3.25% excise tax |
-| OR | Oregon | 0.5 | 250 | No sales tax; 0.5% vehicle privilege tax is usually passed on to the buyer |
-| PA | Pennsylvania | 6 | 450 | 6% (7% in Allegheny County, 8% in Philadelphia) |
-| RI | Rhode Island | 7 | 400 | 7% statewide |
-| SC | South Carolina | 5 | 400 | 5% infrastructure maintenance fee, capped at $500 |
-| SD | South Dakota | 4 | 250 | 4% motor vehicle excise tax |
-| TN | Tennessee | 7.25 | 599 | 7% state plus local tax on the first $1,600 |
-| TX | Texas | 6.25 | 225 | 6.25% statewide; no local tax on vehicles |
-| UT | Utah | 7.2 | 400 | 4.85% state plus local |
-| VT | Vermont | 6 | 300 | 6% purchase and use tax |
-| VA | Virginia | 4.15 | 599 | 4.15% sales and use tax; doc fees are among the highest |
-| WA | Washington | 9 | 200 | 6.5% state plus local (Seattle about 10.5%); the 0.3% motor vehicle tax does not apply to motorcycles; doc fee capped at $200 |
-| WV | West Virginia | 6 | 400 | 6% titling privilege tax |
-| WI | Wisconsin | 5.5 | 400 | 5% state plus 0.5% county |
-| WY | Wyoming | 5.4 | 400 | 4% state plus local |
+| Code | State | Tax % | Notes |
+|---|---|---|---|
+| US | Nationwide average | 7 | Average of state rates; pick your state for a closer estimate |
+| AL | Alabama | 4 | 2% state auto rate plus local; local rates vary widely |
+| AK | Alaska | 0 | No state sales tax; a few boroughs charge a local tax |
+| AZ | Arizona | 8.4 | 5.6% state plus city and county |
+| AR | Arkansas | 9.5 | 6.5% state plus local |
+| CA | California | 8.75 | 7.25% state plus local (LA and Bay Area run 9.5%-10.25%) |
+| CO | Colorado | 7.8 | 2.9% state plus local; Denver metro runs 8%-9% |
+| CT | Connecticut | 6.35 | 6.35%, or 7.75% on vehicles over $50,000 |
+| DE | Delaware | 4.25 | No sales tax; the DMV charges a 4.25% document fee instead |
+| DC | District of Columbia | 6 | Excise tax is 6% on motorcycles (cars pay 6% to 8% by weight and mpg) |
+| FL | Florida | 6 | 6% state plus a county surtax (up to 1.5%) on the first $5,000 |
+| GA | Georgia | 7 | One-time 7% Title Ad Valorem Tax on fair market value applies to motorcycles too |
+| HI | Hawaii | 4.5 | 4% excise tax plus county surcharge (4.712% on Oahu) |
+| ID | Idaho | 6 | 6% statewide |
+| IL | Illinois | 8.8 | 6.25% state plus local (Chicago about 10.25%) |
+| IN | Indiana | 7 | 7% statewide |
+| IA | Iowa | 5 | 5% one-time fee for new registration instead of sales tax |
+| KS | Kansas | 8.7 | 6.5% state plus local |
+| KY | Kentucky | 6 | 6% motor vehicle usage tax |
+| LA | Louisiana | 10 | 5% state plus local (often 9%-10.5%) |
+| ME | Maine | 5.5 | 5.5% statewide |
+| MD | Maryland | 6.5 | 6.5% titling tax (raised from 6% in July 2025) |
+| MA | Massachusetts | 6.25 | 6.25% statewide |
+| MI | Michigan | 6 | 6% statewide |
+| MN | Minnesota | 6.875 | 6.875% motor vehicle sales tax |
+| MS | Mississippi | 5 | 5% on cars and light trucks |
+| MO | Missouri | 7.9 | 4.225% state plus local (often 7%-9%) |
+| MT | Montana | 0 | No sales tax |
+| NE | Nebraska | 7 | 5.5% state plus local |
+| NV | Nevada | 8.25 | 6.85% state plus county (Clark County 8.375%) |
+| NH | New Hampshire | 0 | No sales tax |
+| NJ | New Jersey | 6.625 | 6.625%; an extra 0.4% applies to some vehicles over $45,000 |
+| NM | New Mexico | 4 | 4% motor vehicle excise tax |
+| NY | New York | 8.5 | 4% state plus local (NYC 8.875%) |
+| NC | North Carolina | 3 | 3% highway use tax instead of sales tax |
+| ND | North Dakota | 5 | 5% motor vehicle excise tax |
+| OH | Ohio | 7.25 | 5.75% state plus county |
+| OK | Oklahoma | 4.5 | 1.25% sales tax plus 3.25% excise tax |
+| OR | Oregon | 0.5 | No sales tax; 0.5% vehicle privilege tax is usually passed on to the buyer |
+| PA | Pennsylvania | 6 | 6% (7% in Allegheny County, 8% in Philadelphia) |
+| RI | Rhode Island | 7 | 7% statewide |
+| SC | South Carolina | 5 | 5% infrastructure maintenance fee, capped at $500 |
+| SD | South Dakota | 4 | 4% motor vehicle excise tax |
+| TN | Tennessee | 7.25 | 7% state plus local tax on the first $1,600 |
+| TX | Texas | 6.25 | 6.25% statewide; no local tax on vehicles |
+| UT | Utah | 7.2 | 4.85% state plus local |
+| VT | Vermont | 6 | 6% purchase and use tax |
+| VA | Virginia | 4.15 | 4.15% sales and use tax |
+| WA | Washington | 9 | 6.5% state plus local (Seattle about 10.5%); the 0.3% motor vehicle tax does not apply to motorcycles |
+| WV | West Virginia | 6 | 6% titling privilege tax |
+| WI | Wisconsin | 5.5 | 5% state plus 0.5% county |
+| WY | Wyoming | 5.4 | 4% state plus local |
 
 ## Motorcycles: licence classes and incentives
 - **Licence.** Every state requires a motorcycle licence or an M endorsement on the driver licence for anything above the moped limit (usually 50 cc / 30 mph / about 2 hp; California M2 covers scooters up to 150 cc). There is no engine-size ladder for adults in the US: once a rider passes the written test plus a road test (or the MSF Basic RiderCourse, which waives the road test in most states) any bike is allowed. Learner permits typically bar passengers, night riding and highways. Riders under 18 face engine-size or course rules in some states (CA requires a course for under-21 first-time riders).
@@ -199,7 +199,7 @@ Motorcycles
 - MSRP: the manufacturer's suggested retail price, before freight, set-up, tax and fees.
 - Freight (destination): the charge for shipping the bike from the factory or port to the dealer.
 - PDI (set-up): the dealer's assembly and pre-delivery inspection, billed on top of the price.
-- Doc fee: the dealer's paperwork charge, capped by law in a few states.
+- Doc fee: the dealer's paperwork charge, limited by law in 18 states.
 - M endorsement: the motorcycle class added to a driver licence after a test or rider course.
 - ABS: anti-lock brakes that stop the wheels locking under hard braking.
 - DCT: Honda's dual-clutch automatic gearbox, with no clutch lever.
@@ -286,6 +286,6 @@ Taxes and rules:
 - https://admincode.legislature.state.al.us/administrative-code/810-6-2-.46.01
 - https://flsenate.gov/Laws/Statutes/2025/212.05
 - https://comptroller.texas.gov/taxes/boat
-- `data/states_us.json` in this repository (car sales tax and doc fees reused for motorcycles).
+- `data/states_us.json` and `data/us_doc.json` in this repository (car sales tax and dealer fees reused for motorcycles).
 
 Not confirmed on a web page (knowledge-based, approx): title and registration fees, insurance ranges, mooring and storage costs, boater-education birth-year rules, loan norms, and every price flagged `est = 1`.
