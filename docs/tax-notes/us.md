@@ -4,6 +4,19 @@ Encoded in `bdUS`, `data/states_us.json`, `data/us_local.json` and `data/us_tax.
 
 - **California local rates**, table of 1 January 2027: Bell 10.25% to 11.25%, Lomita 11% to 11.25%.
   https://cdtfa.ca.gov/formspubs/l1048.pdf and https://cdtfa.ca.gov/taxes-and-fees/explanationoftaxratechanges.htm
+- **Local tax in 12 more states** (checked 25 December 2026; tables and sources in `data/us_local.json`):
+  Florida (county surtax on the first $5,000), Illinois (auto rate at the dealer, plus 1.25% for Chicago residents in
+  six counties), Ohio, Washington (rate at delivery plus 0.5%), Arizona (rate at the dealer), Tennessee (local tax on
+  the first $1,600 and the 2.75% single-article band), Missouri, Wisconsin, Pennsylvania, Nevada, Kansas (special
+  improvement districts left out) and Arkansas (local tax on the first $2,500).
+  Rule sources: https://www.ksrevenue.gov/pub1526.html , https://www.revenue.wi.gov/Pages/FAQS/pcs-county.aspx ,
+  https://www.dfa.arkansas.gov/office/taxes/excise-tax-administration/sales-use-tax/sales-and-use-tax-faqs/ ,
+  https://tax.illinois.gov/forms/sales/vehicleusetax/st-556-sales-tax-transaction-return-instructions.html ,
+  https://azdor.gov/business/transaction-privilege-tax/motor-vehicle-sales
+- **Estimates**: the local rate assumed before a place is picked (Florida 1%, Arkansas 3%, Tennessee 2.5%), and the
+  Illinois state average, now 7.5% (was 8.8%, a general-merchandise figure that cars do not pay).
+- **Still on a state average**: Alabama, Colorado, Louisiana, Nebraska, Oklahoma, Utah, Wyoming and other states with
+  local vehicle tax not listed above. Arizona's Greenlee County is not in its table.
 - **New York**: Publication 718 (effective March 2025) is still the current table. No change.
 - **Washington**: typical rate 10.1% (Tax Foundation midyear 2026 average of 9.57% plus the 0.5% motor vehicle tax),
   and the 8% luxury motor vehicle tax above $102,000. Both date from January 2026 and were missing before.

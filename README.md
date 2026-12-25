@@ -25,9 +25,11 @@ Thailand, Russia, Brazil and Canada, most with a photo. It runs in your browser
   fees for the place you live.
 - **Pick your state or city.** 50 US states, 20+ Indian states, 8 Chinese cities, Australian states, Mexican estados,
   Spanish regions, Russian regions, Brazilian states and Canadian provinces, each with its own sales tax, road tax,
-  plates, insurance, levies and rebates. Everything recomputes when you change it. In California and New York you
-  pick your city or county too (every one, from the states' own rate tables), and the breakdown names each state's
+  plates, insurance, levies and rebates. Everything recomputes when you change it. In California, New York, Florida,
+  Illinois, Ohio, Washington and seven more states you pick your city or county too (from the states' own rate tables), and the breakdown names each state's
   real tax: Georgia's TAVT, North Carolina's highway use tax, South Carolina's capped fee, DC's excise by weight and mpg.
+- **Check a dealer's quote.** In the US, type the dealer's price, tax and fees into a car's sheet and see which look
+  high and which to ask about.
 - **Know your state's trade-in rule.** Enter a trade-in and the tax is charged the way your state charges it: on the
   price less the trade-in in most states, on the full price in California, Virginia, Hawaii, Oregon and DC, with
   Michigan's $12,000 cap. Every state has a [sales-tax page](https://destinjones.github.io/carfinder/tax/) and a
@@ -132,7 +134,7 @@ provenance of each row (source, compile date, state and why) is in its detail sh
 | `carfinder.html` | the app, built; `methodology.html` (how we calculate), `sw.js` and `docs/DATA-QUALITY.md` are built too; `index.html` and `about.html` are the website |
 | `src/` | `head.html` (markup + CSS), `script.html` (all code), `build.js`, `methodology.js` + `methodology.html` (the generated methodology page), `quality.js` (the scorecard), `sw.js` (service worker template) |
 | `data/` | `cars_<cc>.json`, `moto_<cc>.json`, `boat_<cc>.json`, `air_<cc>.json` per country, `states_us.json` and `states_in.json` (with a citation per row), `vfees.json` (bike, boat and aircraft fee rules), `images.json` (photo index), `sources.json` (compile dates, dated exchange-rate tables, price sources, makers' sites and build-and-price pages), `quality-floor.json` (the scorecard's floors) |
-| `tools/` | `air.py` (regenerates the aircraft rows from the dollar master list at the recorded rates), `fx.mjs` (pulls an ECB and Bank of Russia rate table for a compile date) |
+| `tools/` | `air.py` (regenerates the aircraft rows from the dollar master list at the recorded rates), `fx.mjs` (pulls an ECB and Bank of Russia rate table for a compile date), `dataset.mjs` (the CSV dataset published to Kaggle and Hugging Face), `release.mjs` (version bump, tag check and release notes: [docs/RELEASING.md](docs/RELEASING.md)) |
 | `docs/` | [data schema](docs/DATA.md), [architecture](docs/ARCHITECTURE.md), [testing](docs/TESTING.md), [data quality](docs/DATA-QUALITY.md) and its [history](docs/data-quality-history.csv) (both generated), [tax research notes](docs/tax-notes/) per country, for US bikes and boats, and for aircraft |
 | `test/` | Node tests (`*.test.mjs`) and the Playwright browser checks (`browser/`) |
 | `brand/` | emblem, screenshots, social card, fonts, the portrait, the demo video and GIFs (`video/`), and `tools/` to regenerate them (`shots.py`, `record.py`) |

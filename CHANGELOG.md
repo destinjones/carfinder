@@ -6,6 +6,24 @@ a schema change is a major).
 
 ## [Unreleased]
 
+### Added
+- The detail sheet shows the drive-off total right under the photo, and follows the trim slider. The photo is shorter
+  and shows the whole car.
+- Local car tax by city or county in Florida, Illinois, Ohio, Washington, Arizona, Missouri, Wisconsin, Pennsylvania,
+  Nevada, Kansas and Arkansas, following each state's vehicle rule (buyer's or dealer's location, and local tax on only
+  part of the price in Florida and Arkansas). Tennessee's local cap and single-article tax. Illinois without a place is
+  now 7.5% (was 8.8%).
+- Dealer quote check (US cars): type a dealer's price, tax and fees into a car's detail sheet and see which look high
+  and which to ask about. Doc fee limits for 13 states, with sources, in `data/us_doc.json`.
+- Monthly budget: enter the most you would pay a month and see only the vehicles whose loan payment on the drive-off
+  price fits. Loans only, using the APR, term, down payment and trade-in in the cost assumptions.
+- A version tag now writes the release from this file and publishes the dataset as CSV to Kaggle and Hugging Face
+  (`docs/RELEASING.md`).
+
+### Fixed
+- Typical doc fee for Minnesota ($125 to $350), Illinois ($358 to $392) and Michigan ($290 to $280), matching the
+  current legal limits.
+
 ### Changed
 - Tax and fee rules in force on 1 January 2027: California local rates, Washington's rate and luxury tax, Quebec's
   rebate, contribution and surcharge, Brazil's IPVA (a full year, and São Paulo flex hybrids at 1%), Spain's IVTM and
@@ -13,6 +31,8 @@ a schema change is a major).
 - Exchange rates of 22 December 2026; aircraft outside the US re-converted.
 - 42 US car rows re-priced and 26 destination charges updated, listed with sources in `docs/PRICES.md`. All other
   prices are still those of September and October.
+- Car photos checked by eye: wrong models, old generations and missing photos replaced with Wikimedia Commons photos.
+  Car rows with a photo: 97.8%.
 
 ## [1.4.0] - 2026-10-31
 

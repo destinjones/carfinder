@@ -22,7 +22,8 @@ data/*.json      cars, bikes, boats, aircraft, state  ─┘                    
   loan and distance assumptions, lede). `countryConfig(cc, vt)` lays it over `COUNTRIES[cc]` so every downstream
   function reads one object `C` whatever the vertical; cars get `COUNTRIES[cc]` unchanged.
 - **Filter state** lives in one object `S` (search, body, fuel, size, class, make, countries, price range, seats,
-  drivetrain, efficiency, range, model years, launch flag, preliminary flag, sort). `passes(c)` applies it to a car,
+  drivetrain, efficiency, range, model years, launch flag, preliminary flag, sort). `passes(c)` applies it to a car (a monthly
+  budget, `S.mmax`, compares `payOf(c)`, the loan payment on the drive-off midpoint),
   `sortList()` orders the result, `render()` draws the first page of cards and `renderMore()` appends the next (also
   triggered by an IntersectionObserver up to 150 cards).
 - **Cards** (`cardHTML`) show the photo (`photoHTML`: the Wikimedia Commons rendition from `IMAGES`, or the body-type
@@ -89,6 +90,12 @@ Everything between `//<<core` and `//core>>` in `src/script.html` is DOM-free so
 - `fuelCost(c, A, cc)`, `monthlyPay(price, A)`, `effShort(c, cc)`, the aircraft text helpers `airSpeedTxt()` /
   `airRangeTxt()` / `powerLbl()` (knots and nautical miles with their mph, km/h, mile or km twins; horsepower or
   pounds of thrust) and the unit helpers `usMpg()` / `usMi()`.
+
+## Dealer quote check (US cars)
+The detail sheet has a panel where a buyer types the dealer's numbers. `usQuoteCheck()` in the core judges each line:
+`high` only above the window sticker, a checked doc fee limit (`data/us_doc.json`) or a single statewide tax rate
+(`US_ONE_RATE`, or a chosen city or county); anything measured against an estimate is `ask`. What the buyer types stays
+in memory: it is not stored and not put in the link.
 
 ## The World tab
 `DATA[vt].ALL` pools every country's vehicles of that vertical with the vocabulary merged (`Truck` → `Pickup`, `Gas` → `Petrol`, size names

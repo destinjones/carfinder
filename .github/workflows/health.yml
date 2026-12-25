@@ -1,0 +1,48 @@
+# Weekly: old prices and rates, dead source links, the live site down (tools/health.mjs). Opens one GitHub issue only
+# when something is broken, comments on it when the findings change, and closes it once everything passes again.
+name: Health check
+on:
+  schedule:
+    - cron: '17 14 * * 1'   # Mondays 14:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: health
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check
+        id: check
+        run: |
+          code=0
+          node tools/health.mjs --report health.md || code=$?
+          if [ "$code" -gt 1 ]; then exit "$code"; fi
+          echo "broken=$code" >> "$GITHUB_OUTPUT"
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BROKEN: ${{ steps.check.outputs.broken }}
+          TITLE: 'Health check: something needs attention'
+        run: |
+          number=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title --jq "map(select(.title == env.TITLE))[0].number // empty")
+          if [ "$BROKEN" = 0 ]; then
+            if [ -n "$number" ]; then gh issue close "$number" --comment "Everything passes again."; fi
+            exit 0
+          fi
+          # a fingerprint of the findings without dates and day counts, so an unchanged problem does not notify again
+          print=$(grep '^- ' health.md | sed -E 's/, [0-9]+ days ago//' | sha256sum | cut -c1-16)
+          printf '\n<!-- findings:%s -->\n' "$print" >> health.md
+          if [ -z "$number" ]; then
+            gh issue create --title "$TITLE" --body-file health.md
+          else
+            old=$(gh issue view "$number" --json body --jq .body)
+            gh issue edit "$number" --body-file health.md
+            case "$old" in *"findings:$print"*) ;; *) gh issue comment "$number" --body-file health.md ;; esac
+          fi

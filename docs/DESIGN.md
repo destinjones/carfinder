@@ -66,7 +66,7 @@ Focus: 2 px `--accent` outline, 2 px offset, on every interactive element.
   block: two columns, "Sticker" (ink) and "Drive-off, <region>" (accent, mono, 24–28 px); one line of specs in mono
   with middle dots; at most ONE status tag (estimate, or the demand band) — the rest moves to the sheet. Compare is a
   quiet checkbox-style control, not a second button.
-- **Detail sheet**: a document. Header with make/model; photo no taller than 40% of the viewport; the trim slider;
+- **Detail sheet**: a document. Header with make/model; whole photo, no taller than 32% of the viewport; the drive-off total in accent; the trim slider;
   the breakdown as a receipt (dotted leaders, mono amounts, a 2 px ink rule above the drive-off total, total in
   accent); provenance as a definition list in small type at the end, like the fine print on a sticker.
 - **Tags**: 3 px radius, 11 px mono, border only (no filled pastel blobs). Colour only for state (good/warn/bad).

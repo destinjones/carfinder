@@ -1,0 +1,18 @@
+{
+  "asof": "2026-12-25",
+  "states": {
+    "AR": {"cap": 129, "note": "Set by the Arkansas Motor Vehicle Commission (Rule 8).", "src": ["https://www.labor.arkansas.gov/wp-content/uploads/Rule_8_Dealers_Service_and_Handling_Fee.pdf", "Arkansas dealer service and handling fee rule"]},
+    "CA": {"cap": 85, "note": "$70 at dealers without an electronic registration agreement with the DMV.", "src": ["https://california.public.law/codes/vehicle_code_section_4456.5", "Cal. Vehicle Code 4456.5"]},
+    "IL": {"cap": 391.6, "note": "The 2027 figure; it was $377.63 in 2026.", "src": ["https://illinoisdealers.com/significant-dealer-issues/", "Illinois Automobile Dealers Association"]},
+    "IN": {"cap": 261.72, "note": "The level up to which the Secretary of State takes no enforcement action (from 1 July 2026).", "src": ["https://www.in.gov/sos/dealer/files/Doc-Fees-in-2026.pdf", "Indiana Auto Dealer Services Division"]},
+    "IA": {"cap": 180, "note": "", "src": ["https://www.legis.iowa.gov/docs/code/322.19A.pdf", "Iowa Code 322.19A"]},
+    "LA": {"cap": 425, "soft": 451, "note": "$425 base, indexed to inflation from 2026 by at most 3% a year.", "src": ["https://www.legis.la.gov/legis/Law.aspx?d=106286", "La. R.S. 6:969.18"]},
+    "MD": {"cap": 800, "note": "", "src": ["https://mgaleg.maryland.gov/2026RS/Statute_Web/gtr/15-311.1.pdf", "Md. Code, Transportation 15-311.1"]},
+    "MI": {"cap": 280, "soft": 300, "note": "Or 5% of the price if lower. The 2025-26 figure; it is re-indexed every two years.", "src": ["https://www.michigan.gov/difs/-/media/Project/Websites/difs/Bulletins/2025/Bulletin_2025-03-CF.pdf", "Michigan DIFS bulletin 2025-03-CF"]},
+    "MN": {"cap": 350, "note": "Or 10% of the sale if lower (since 1 July 2025).", "src": ["https://www.revisor.mn.gov/statutes?id=168.27", "Minn. Stat. 168.27"]},
+    "NY": {"cap": 175, "note": "For handling registration and title.", "src": ["https://www.law.cornell.edu/regulations/new-york/15-NYCRR-78.19", "15 NYCRR 78.19"]},
+    "OH": {"cap": 412, "note": "The 2027 figure ($398 in 2026), or 10% of the sale if lower.", "src": ["https://www.donwood.com/documentary-fee", "Ohio dealer disclosure of ORC 4517.261"]},
+    "OR": {"cap": 250, "note": "$200 at dealers that do not file electronically.", "src": ["https://www.oregonlegislature.gov/bills_laws/ors/ors822.html", "ORS 822.043"]},
+    "WA": {"cap": 200, "note": "", "src": ["https://app.leg.wa.gov/rcw/default.aspx?cite=46.70.180", "RCW 46.70.180"]}
+  }
+}

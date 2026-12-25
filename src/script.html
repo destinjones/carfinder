@@ -10,6 +10,7 @@ const STATES_US = /*__STATES_US__*/{};
 const STATES_IN = /*__STATES_IN__*/{};
 const US_TAX = /*__US_TAX__*/{};
 const US_LOCAL = /*__US_LOCAL__*/{};      // combined state + local rates by city or county, for states where a vehicle's rate depends on where it is registered (data/us_local.json)          // US purchase-tax rules per state: the tax's name, how a trade-in reduces it, and why (data/us_tax.json)
+const US_DOC = /*__US_DOC__*/{};          // legal limits on dealer doc fees, only for states where the figure was checked against a source (data/us_doc.json)
 const VFEES = /*__VFEES__*/{};          // motorcycle, boat and aircraft fee rules per country (data/vfees.json)
 const IMAGES = /*__IMAGES__*/{};        // Wikipedia lead photos: {files:[[name, host, md5 prefix, author, licence]], map:{'vt/cc':{'make|model':[fileIndex, approx]}}} (data/images.json)
 const SOURCES = /*__SOURCES__*/{};      // provenance: compile dates, exchange-rate date, per-dataset price sources, makers' sites (data/sources.json)
@@ -93,7 +94,7 @@ function provenance(c, cc){
 }
 /* the citation behind a region's tax rules: US and Indian states carry one per row; other countries cite the tax note */
 function regionSource(cc, code, loc){
-  if (cc==='US'){ const l = usLocal(code, loc); if (l) return {url:l.src[0], name:l.src[1]}; const s = STATES_US[code] || STATES_US.US; return s[4] ? {url:s[4], name:s[5] || s[4]} : null; }
+  if (cc==='US'){ const l = usLocal(code, loc) || (usLocalEntry(code) && !usLocalTable(code) ? usLocalEntry(code) : null); if (l) return {url:l.src[0], name:l.src[1]}; const s = STATES_US[code] || STATES_US.US; return s[4] ? {url:s[4], name:s[5] || s[4]} : null; }
   if (cc==='IN'){ const s = STATES_IN[code] || STATES_IN.IN; return s.src ? {url:s.src, name:s.srcName || s.src} : null; }
   return null;
 }
@@ -273,8 +274,11 @@ const REGIONS = {
 const REGION_DEFAULT = {CN:'XX', UK:'GB', AU:'NSW', MX:'CDMX', ES:'PEN', TH:'TH', RU:'MOW', BR:'SP', CA:'ON', ALL:'USD'};
 /* ---------- US ---------- */
 function usState(code){ const s = STATES_US[code] || STATES_US.US; return {code, name:s[0], rate:s[1], doc:s[2], note:s[3], src:s[4]||null, srcName:s[5]||''}; }
-function usLocalTable(code){ return (typeof US_LOCAL !== 'undefined' && US_LOCAL[code]) || null; }
-function usLocal(code, loc){ const T = usLocalTable(code); if (!T || !loc) return null; const p = T.places.find(x => x[0]===loc); return p ? {name:p[0], rate:p[1], asof:T.asof, src:T.src, basis:T.basis} : null; }
+function usLocalEntry(code){ return (typeof US_LOCAL !== 'undefined' && US_LOCAL[code]) || null; }
+function usLocalTable(code){ const T = usLocalEntry(code); return T && T.places.length ? T : null; }      // a state can have a rule and no table (Tennessee)
+function usLocal(code, loc){ const T = usLocalTable(code); if (!T || !loc) return null; const p = T.places.find(x => x[0]===loc); return p ? {name:p[0], rate:p[1], upTo:p[2]||null, above:p[2] ? p[3] : null, asof:T.asof, checked:!!T.checked, src:T.src, basis:T.basis, where:T.where||''} : null; }
+/* a place's label without its county in brackets; anything after it ("buyer lives in Chicago") changes the rate, so it stays */
+function placeShort(name){ return name.replace(/ \([^()]*\)/g, ''); }
 function usRule(code){ return ((US_TAX.states||{})[code]) || {tax:'Sales tax', trade:'full'}; }
 /* the amount the state taxes after a trade-in: the full price where there is no credit, the difference where there is, up to a cap in Michigan */
 function usTaxable(rule, p, trade){ if (!(trade > 0) || rule.trade==='none' || rule.trade==='notax') return p; const t = typeof rule.trade==='number' ? Math.min(trade, rule.trade) : trade; return Math.max(0, p - t); }
@@ -282,13 +286,21 @@ function usTaxable(rule, p, trade){ if (!(trade > 0) || rule.trade==='none' || r
 const DC_EXCISE = [[20, [9.0,10.0,11.0]], [25, [5.0,6.0,7.0]], [30, [3.1,4.1,5.1]], [39, [2.2,3.2,4.2]], [Infinity, [1.5,2.5,3.5]]];
 function dcWeightClass(c){ const heavy = c.body==='Truck' || c.body==='Van' || c.size==='Full-size' || c.size==='Heavy-duty'; if (heavy) return 2; const light = c.size==='Subcompact' || (c.size==='Compact' && c.body!=='SUV' && c.body!=='Minivan'); return light && c.fuel!=='EV' ? 0 : 1; }
 function dcRate(c){ const w = dcWeightClass(c); if (c.fuel==='EV' || c.fuel==='Hydrogen') return [1.0,2.0,3.0][w]; const mpg = Math.floor(c.city || c.mpg || 0); for (const [upto, r] of DC_EXCISE) if (mpg <= upto) return r[w]; return DC_EXCISE[4][1][w]; }
-function usTax(st, price, c, trade, rate){
+/* `local` is a place from usLocal(). A rate can change above a price (Florida's surtax stops at $5,000, Arkansas local tax at $2,500, some Arizona cities
+   charge less above a set price); Tennessee adds a band. Until a place is picked, a state with such a rule uses its typical figures (`typ`). */
+function usTax(st, price, c, trade, local){
   const base = usTaxable(usRule(st.code), price, trade);
   if (st.code==='CT') return base*(price > 50000 ? 0.0775 : 0.0635);      // the 7.75% rate is set by the price, the tax is on the price less any trade-in
   if (st.code==='SC') return Math.min(base*0.05, 500);
   if (st.code==='DC' && c) return base*dcRate(c)/100;
-  return base*(rate!=null ? rate : st.rate)/100;
+  const T = usLocalEntry(st.code);
+  const [rate, upTo, above] = local ? [local.rate, local.upTo, local.above] : T && T.typ ? T.typ : [st.rate];
+  const tax = upTo ? (Math.min(base, upTo)*rate + Math.max(0, base - upTo)*above)/100 : base*rate/100;
+  const band = T && T.band;
+  return band ? tax + Math.max(0, Math.min(base, band[1]) - band[0])*band[2]/100 : tax;
 }
+/* the rate of a picked place (or a state's typical one) in words */
+function usRateTxt(rate, upTo, above, M){ return upTo ? `${rate}% on the first ${M.money(upTo)} and ${above}% above it` : `${rate}%`; }
 /* Washington's luxury motor vehicle tax (since 1 Jan 2026): 8% of the price above a deduction of $102,000 (1 Jul 2026 to 30 Jun 2027; $104,040 after),
    with any trade-in added back (dor.wa.gov). Vehicles over 10,000 lb GVWR are exempt; weight is not in the data, so heavy-duty trucks are left out. */
 const WA_LUX = {over:102000, rate:0.08};
@@ -296,8 +308,8 @@ function waLux(st, c, p){ return st.code==='WA' && c.size!=='Heavy-duty' ? Math.
 function bdUS(c, msrp, st, M, opt){
   const b = BAND.US[c.mkt]; const s = msrp + c.dest; const lo = s*b[0], hi = s*b[1];
   const rule = usRule(st.code); const trade = (opt && opt.trade > 0) ? opt.trade : 0;
-  const local = usLocal(st.code, opt && opt.loc), T = usLocalTable(st.code);
-  const tx = (p, t) => usTax(st, p, c, t, local ? local.rate : null);
+  const local = usLocal(st.code, opt && opt.loc), T = usLocalTable(st.code), E = usLocalEntry(st.code);
+  const tx = (p, t) => usTax(st, p, c, t, local);
   const f = p => p + st.doc + tx(p, trade) + waLux(st, c, p) + 350;
   const L = [];
   L.push({k:'MSRP', sub:'manufacturer’s sticker price', v:M.money(msrp)});
@@ -305,7 +317,9 @@ function bdUS(c, msrp, st, M, opt){
   L.push({k:'Window sticker total', v:M.money(s), cls:'bold'});
   L.push({k:'Typical dealer price', sub:`${MKT_TXT.US[c.mkt][0].toLowerCase()} (${pct(b)})`, v:`${M.money(lo)} – ${M.money(hi)}`, cls:'est'});
   const dcSub = st.code==='DC' ? `${dcRate(c)}% for this ${['lighter','mid-weight','heavier'][dcWeightClass(c)]} ${c.fuel==='EV' ? 'EV' : 'vehicle at '+Math.floor(c.city||c.mpg||0)+' mpg city'} (weight class estimated from body and size); ` : '';
-  const where = local ? `${local.name}: ${local.rate}% state and local rate, effective ${fmtDate(local.asof)} (${local.src[1].split(',')[0]}); ${local.basis}` : st.note + (T ? `. Pick your city or county under the state menu for the exact rate (${T.places.length} in the table)` : '');
+  const typ = E && E.typ;
+  const where = local ? `${local.name}: ${usRateTxt(local.rate, local.upTo, local.above, M)} state and local rate, ${local.checked ? 'checked' : 'effective'} ${fmtDate(local.asof)} (${local.src[1].split(',')[0]}); ${local.basis}`
+    : st.note + (typ ? (T ? `. Until you pick a place this uses a typical ${usRateTxt(typ[0], typ[1], typ[2], M)} (estimate)` : `. ${E.basis} (estimate)`) : '') + (T ? `. Pick the city or county ${T.where==='buy' ? 'where you buy' : 'you live in'} under the state menu for the exact rate (${T.places.length} in the table)` : '');
   L.push({k:rule.tax, sub:dcSub + where + (trade && rule.trade!=='none' && rule.trade!=='notax' ? `; charged on the price less your trade-in${typeof rule.trade==='number' ? ' (credit capped at '+M.money(rule.trade)+')' : ''}` : ''), v:`${M.money(tx(lo, trade))} – ${M.money(tx(hi, trade))}`});
   if (waLux(st, c, hi)) L.push({k:'Luxury motor vehicle tax', sub:`8% of the price above ${M.money(WA_LUX.over)}, on top of sales tax; a trade-in does not reduce it`, v:`${M.money(waLux(st, c, lo))} – ${M.money(waLux(st, c, hi))}`});
   if (trade){
@@ -316,7 +330,7 @@ function bdUS(c, msrp, st, M, opt){
   }
   L.push({k:'Dealer doc fee', sub:`typical for ${st.name}; ask before you sign`, v:M.money(st.doc)});
   L.push({k:'Title, registration, plates', sub:'varies by state and vehicle', v:'~'+M.money(350)});
-  return {dlo:lo, dhi:hi, lo:f(lo), hi:f(hi), lines:L, head:local ? `${st.name} · ${local.name.replace(/ \(.*$/, '')}` : st.name};
+  return {dlo:lo, dhi:hi, lo:f(lo), hi:f(hi), lines:L, head:local ? `${st.name} · ${placeShort(local.name)}` : st.name};
 }
 /* ---------- India ---------- */
 function inState(code){ const s = STATES_IN[code] || STATES_IN.IN; return Object.assign({code}, s); }
@@ -636,6 +650,63 @@ function bdCarLike(cc, c, price, region, M, opt){            // fallback when a 
 function breakdown(cc, c, price, region, M, opt){
   if (c.vt && c.vt!=='car') return bdV(cc, c, price, region, M);
   return bdCarLike(cc, c, price, region, M, opt);
+}
+/* ---------- US dealer quote check ---------- */
+/* States where one state rate applies to a car wherever it is registered, so a tax figure above it can be called high. */
+const US_ONE_RATE = new Set(['CT','IA','ID','IN','KY','MA','MD','ME','MI','MN','NC','ND','NM','RI','SC','SD','TX','VA','VT','WV']);
+/* q: {price, sticker, tax, doc, title, addons, other, trade}; blank entries are 0 and are not judged.
+   Returns {rows:[{id, label, status, quoted, why, src}], total, high, ask}. status: high (above a sticker, a legal limit or a
+   single state rate) · ask (above this site's estimate, or optional) · ok · unknown. */
+function usQuoteCheck(c, q, st, M, opt){
+  const n = k => q[k] > 0 ? q[k] : 0; const price = n('price'); const rows = [];
+  const add = (id, label, status, why, src) => rows.push({id, label, status, quoted:n(id), why, src:src||null});
+  const picked = st.code !== 'US';
+  if (price){
+    const b = BAND.US[c.mkt], sticker = n('sticker');
+    if (sticker){
+      if (price > sticker + 1) add('price', 'Selling price', 'high', `${M.money(price - sticker)} over the window sticker. That is a dealer markup and it is negotiable.`);
+      else if (price > sticker*b[1] + 1) add('price', 'Selling price', 'ask', `Within the sticker, but this site estimates ${M.money(sticker*b[0])} to ${M.money(sticker*b[1])} is typical for this model.`);
+      else add('price', 'Selling price', 'ok', `${price < sticker - 1 ? M.money(sticker - price)+' under' : 'At'} the window sticker, in line with this site’s estimate for this model.`);
+    } else {
+      const lo = c.price + c.dest, hi = c.top + c.dest;
+      if (price > hi*b[1] + 1) add('price', 'Selling price', 'ask', `More than the top trim usually sells for (list ${M.money(hi)} with destination). Options can explain it; check against the window sticker.`);
+      else if (price < lo*b[0]) add('price', 'Selling price', 'ok', `Below what the base trim usually sells for. Check it is the price before rebates and trade-in.`);
+      else add('price', 'Selling price', 'unknown', `Trims run from ${M.money(lo)} to ${M.money(hi)} with destination. Enter the window sticker total to judge this price.`);
+    }
+  }
+  const extras = n('doc') + n('addons') + n('other');
+  if (n('tax')){
+    if (!picked) add('tax', 'Sales tax', 'unknown', 'Pick your state to check the tax.');
+    else if (!price) add('tax', 'Sales tax', 'unknown', 'Enter the selling price to check the tax.');
+    else {
+      const rule = usRule(st.code), local = usLocal(st.code, opt && opt.loc), trade = n('trade'), t = n('tax');
+      const lo = usTax(st, price, c, trade, local), hi = usTax(st, price + extras, c, trade, local) + waLux(st, c, price);
+      const tol = Math.max(25, hi*0.005); const firm = !!local || US_ONE_RATE.has(st.code);
+      const range = hi - lo > 1 ? `${M.money(lo)} to ${M.money(hi)}` : M.money(lo);
+      const basis = local ? `the rate for ${placeShort(local.name)} (${usRateTxt(local.rate, local.upTo, local.above, M)})` : firm ? `the ${st.name} state rate` : `this site’s ${st.name} estimate`;
+      const noCredit = usTax(st, price, c, 0, local);
+      const taxSrc = local ? local.src : rule.src;      // a picked place's rate is cited to the table it came from
+      if (t > hi + tol){
+        const missed = trade && noCredit - lo > tol && t >= noCredit - tol;
+        add('tax', rule.tax, firm ? 'high' : 'ask', `We expect about ${range} from ${basis}.` + (missed ? ` It looks like your trade-in was not taken off the taxed price; ${st.name} allows that.` : '') + (firm ? '' : ' Local rates vary, so ask which rate they used.' + (usLocalTable(st.code) ? ` Picking ${usLocalTable(st.code).where==='buy' ? 'the dealer’s' : 'your'} city or county gives its listed rate.` : '')), taxSrc);
+      } else if (t < lo - tol) add('tax', rule.tax, 'ask', `Lower than the ${range} we expect from ${basis}. Ask whether more is due at registration.`, taxSrc);
+      else add('tax', rule.tax, 'ok', `In line with ${basis} (${range}).`, taxSrc);
+    }
+  }
+  if (n('doc')){
+    const d = n('doc'), L = picked && (US_DOC.states||{})[st.code];
+    const cap = L ? '$' + (Number.isInteger(L.cap) ? L.cap : L.cap.toFixed(2)) : '';
+    if (!picked) add('doc', 'Doc fee', 'unknown', 'Pick your state to check the doc fee.');
+    else if (L && d > (L.soft || L.cap) + 0.5) add('doc', 'Doc fee', 'high', `Above the ${st.name} limit of ${cap}. ${L.note}`, L.src);
+    else if (L && d > L.cap + 0.5) add('doc', 'Doc fee', 'ask', `Above ${cap}, the last ${st.name} limit we have. ${L.note}`, L.src);
+    else if (L) add('doc', 'Doc fee', 'ok', `Within the ${st.name} limit of ${cap}. ${L.note}`, L.src);
+    else if (d > st.doc*1.25) add('doc', 'Doc fee', 'ask', `Above the ${M.money(st.doc)} we treat as typical for ${st.name}. That figure is an estimate and we have no checked legal limit for this state.`);
+    else add('doc', 'Doc fee', 'ok', `Near the ${M.money(st.doc)} we treat as typical for ${st.name} (an estimate).`);
+  }
+  if (n('title')) add('title', 'Title and registration', n('title') > 800 ? 'ask' : 'unknown', (n('title') > 800 ? 'Well above' : 'Compare with') + ' the rough $350 this site assumes. Real fees vary a lot by state and vehicle, so ask for the itemised state charges.');
+  if (n('addons')) add('addons', 'Dealer add-ons', 'ask', 'Protection packages, etching, coatings and the like are optional. Ask to have them removed or taken off the price.');
+  if (n('other')) add('other', 'Other dealer fees', 'ask', `Ask what each one is for. Destination (${M.money(c.dest)} here) belongs in the sticker once, and preparing a new car is normally not billed again.`);
+  return {rows, total: price + n('tax') + n('doc') + n('title') + n('addons') + n('other'), high: rows.filter(r => r.status==='high').length, ask: rows.filter(r => r.status==='ask').length};
 }
 //core>>
 /* ===== datasets: DATA[vertical][country], plus a pooled World list per vertical ===== */
@@ -1021,7 +1092,7 @@ const $ = id => document.getElementById(id);
 function store(k,v){ try{ localStorage.setItem('cf_'+k, JSON.stringify(v)); }catch(e){} }
 function load(k,d){ try{ const v = localStorage.getItem('cf_'+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } }
 function esc(s){ return String(s).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])); }
-function resetS(){ Object.assign(S, {q:'', body:new Set(), fuel:new Set(), size:new Set(), cls:new Set(), make:new Set(), countries:new Set(), pmin:0, pmax:0, seats:0, drive:'any', eff:0, rng:0, years:{2025:true,2026:true,2027:true}, onlyNew:false, est:true, sort:'price-asc'}); }
+function resetS(){ Object.assign(S, {q:'', body:new Set(), fuel:new Set(), size:new Set(), cls:new Set(), make:new Set(), countries:new Set(), pmin:0, pmax:0, mmax:0, seats:0, drive:'any', eff:0, rng:0, years:{2025:true,2026:true,2027:true}, onlyNew:false, est:true, sort:'price-asc'}); }
 resetS();
 const money = n => M.money(n), moneyK = n => M.k(n);
 function fuelLbl(f){ return C.fuelLabel[f] || f; }
@@ -1033,6 +1104,17 @@ function bd(c, price){
   if (CC!=='ALL') return breakdown(CC, c, price, S.state, M, CC==='US' ? {trade:A.trade||0, loc:S.loc} : null);
   const o = breakdown(c.cc, c.home, price, regionDefault(c.cc), MONEY[c.cc]);
   return Object.assign(o, {lo:toWorld(o.lo, c.cc), hi:toWorld(o.hi, c.cc), dlo:toWorld(o.dlo, c.cc), dhi:toWorld(o.dhi, c.cc), head:`${CC_NAME[c.cc]} · ${o.head} · in ${CUR[c.cc]}`});
+}
+/* monthly budget: the loan payment on the base variant's drive-off price (midpoint of the range), the same sum the detail sheet shows.
+   The World tab uses each home country's default loan terms on the converted price. */
+function payOf(c, o){ if (!o) o = CC==='ALL' ? {lo:c.wlo, hi:c.whi} : bd(c, c.price); return monthlyPay((o.lo+o.hi)/2, CC==='ALL' ? DEFA(c.cc, VT) : A); }
+function budgetNote(){
+  if (CC==='ALL') return 'Loan on the drive-off price, at each country’s usual rate, term and down payment.';
+  return `Loan on the drive-off price: ${A.apr}% APR, ${A.term} months, ${A.down}% down${A.trade ? ', '+money(A.trade)+' trade-in' : ''}.`;
+}
+function syncBudget(){
+  const cur = M.money(0).replace(/[\d.,\s]/g, '');
+  $('mmax').placeholder = `Most you’d pay, ${cur}`; $('mmaxNote').textContent = budgetNote(); $('mmaxEdit').hidden = CC==='ALL';
 }
 function trimPrice(c, t){ return c.price + (c.top - c.price)*(t||0); }
 function rngShown(c){ if (CC==='ALL') return WUNIT==='mpg' ? c.rng/1.609 : c.rng; return CC==='UK' ? c.rng/1.609 : c.rng; }
@@ -1052,6 +1134,7 @@ function passes(c){
   if (S.countries.size && !S.countries.has(c.cc)) return false;
   if (S.pmin && TOP(c) < S.pmin) return false;
   if (S.pmax && P(c) > S.pmax) return false;
+  if (S.mmax && payOf(c) > S.mmax) return false;
   if (S.seats && c.seats < S.seats) return false;
   if (S.drive!=='any' && C.driveTest[S.drive] && !C.driveTest[S.drive](c)) return false;
   if (S.eff && !(c.fuel==='EV'||c.fuel==='Hydrogen'||c.fuel==='Sail'||(c.vt==='air' && !c.hp))){ const e = C.eff.get(c); if (C.eff.mode==='min' ? !(e && e >= S.eff) : !(e && e <= S.eff)) return false; }
@@ -1076,7 +1159,7 @@ function sortList(list){
 }
 function activeCount(){
   let n = 0;
-  if (S.size.size) n++; if (S.cls.size) n++; if (S.make.size) n++; if (S.countries.size) n++; if (S.pmin||S.pmax) n++; if (S.seats) n++; if (S.drive!=='any') n++; if (S.eff) n++; if (S.rng) n++;
+  if (S.size.size) n++; if (S.cls.size) n++; if (S.make.size) n++; if (S.countries.size) n++; if (S.pmin||S.pmax) n++; if (S.mmax) n++; if (S.seats) n++; if (S.drive!=='any') n++; if (S.eff) n++; if (S.rng) n++;
   if (CC==='US' && VT==='car' && !(S.years[2025]&&S.years[2026]&&S.years[2027])) n++; if (!(CC==='US' && VT==='car') && S.onlyNew) n++; if (!S.est) n++;
   return n;
 }
@@ -1196,7 +1279,7 @@ function cardHTML(c){
       <div class="kind">${kind}</div>
       <div class="prices">
         <div class="pbox"><div class="lbl">${C.cardPriceLabel}</div><div class="val">${VT!=='air' && (CC==='US'||CC==='UK'||(CC==='ALL'&&['USD','GBP','EUR','CAD','AUD'].includes(WCUR)))?money(P(c)):moneyK(P(c))}</div><div class="sub">${sub}</div></div>
-        <div class="pbox otd"><div class="lbl">${C.otdLabel} · ${esc(CC==='ALL'?WCUR:C.stateShort(S.state))}</div><div class="val${otdSize(otd)}">${otd.replace('–','–<wbr>')}</div><div class="sub">${C.otdSub}</div></div>
+        <div class="pbox otd"><div class="lbl">${C.otdLabel} · ${esc(CC==='ALL'?WCUR:C.stateShort(S.state))}</div><div class="val${otdSize(otd)}">${otd.replace('–','–<wbr>')}</div><div class="sub">${S.mmax ? `<b class="permo">≈ ${money(payOf(c, o))}/mo</b> on a loan` : C.otdSub}</div></div>
       </div>
       <div class="specs"><div class="sp">${specsHTML(c)}${fuelCostV!=null?`<span class="fuelyr">~${moneyK(fuelCostV)}/yr fuel</span>`:''}</div></div>
     </div>
@@ -1213,7 +1296,9 @@ function render(){
   lastList = sortList(CARS.filter(passes));
   $('grid').innerHTML = lastList.slice(0, page*PAGE).map(cardHTML).join('');
   updateMore();
-  $('resCount').textContent = `${lastList.length.toLocaleString('en-US')} of ${CARS.length.toLocaleString('en-US')} ${VERT[VT].noun} · ${regionName(CC, S.state)}`;
+  $('resCount').textContent = `${lastList.length.toLocaleString('en-US')} of ${CARS.length.toLocaleString('en-US')} ${VERT[VT].noun} · ${regionName(CC, S.state)}${S.mmax ? ` · up to ${money(S.mmax)}/mo` : ''}`;
+  $('empty').textContent = S.mmax ? `Nothing fits ${money(S.mmax)} a month with these filters. Raise the budget, or change the down payment or loan term.` : 'Nothing matches those filters. Loosen the price range or clear a filter.';
+  syncBudget();
   const so = $('sort').selectedOptions[0]; $('sortedLbl').textContent = so ? 'Sorted by ' + so.text.charAt(0).toLowerCase() + so.text.slice(1) : '';
   const parts = [];
   if (S.body.size) parts.push([...S.body].map(b=>C.bodyPlural[b]||b).join(', '));
@@ -1313,11 +1398,12 @@ function detailDynamic(){
   return {
     trimVal: `<b>${ML.money(price)}</b> <span class="sm muted">${HC.cardPriceLabel} for the ${HC.trimWord} you picked</span>`,
     world: CC==='ALL' ? `<div class="panel"><h4>Converted to ${CUR_NAME[WCUR]}</h4><div class="big">${money(o.lo)} –<wbr> ${money(o.hi)}</div><p class="sm">Estimated on-road in ${CC_NAME[c.cc]} (${regionName(c.cc, regionDefault(c.cc))}) at ECB reference rates of ${fmtDate(FX_DATE)}. List price ${money(toWorld(price, c.cc))}. Open the ${CC_NAME[c.cc]} tab for other regions.</p></div>` : '',
+    total: `<span class="k">${HC.otdLabel} · ${esc(CC==='ALL' ? CC_NAME[c.cc] : o.head)}</span><b class="v">${money(o.lo)} –<wbr> ${money(o.hi)}</b>`,
     sticker: stickerHTML(o, HC.otdLabel, ML),
     pay: `<h4>Est. monthly payment</h4><div class="big">${money(monthlyPay(mid, AA))}<span class="sm"> / mo</span></div><p class="sm">${AA.down}% down${AA.trade ? ' plus your '+money(AA.trade)+' trade-in' : ''}, ${AA.apr}% rate, ${AA.term} months, on the midpoint ${HC.otdLabel.replace('Est. ','')} price${CC==='ALL'?' with '+CC_NAME[c.cc]+' loan norms':''}. ${CC==='ALL'?'':'Change these under “Cost assumptions”.'}</p>`
   };
 }
-function updateDetailPrice(){ const d = detailDynamic(); $('dTrimVal').innerHTML = d.trimVal; $('dWorld').innerHTML = d.world; $('dSticker').innerHTML = d.sticker; $('dPay').innerHTML = d.pay; }
+function updateDetailPrice(){ const d = detailDynamic(); $('dTotal').innerHTML = d.total; $('dTrimVal').innerHTML = d.trimVal; $('dWorld').innerHTML = d.world; $('dSticker').innerHTML = d.sticker; $('dPay').innerHTML = d.pay; }
 function updateDetailCmpBtn(){ const b = $('dCmpBtn'); if (!b) return; const on = compare.includes(detailCar.id); b.className = 'btn' + (on ? '' : ' primary'); b.textContent = on ? 'Remove from compare' : 'Add to compare'; }
 function renderDetail(){
   const c = detailCar; const ML = localM(c); const AA = CC==='ALL' ? DEFA(c.cc, VT) : A; const HC = homeConfig(c); const HCC = CC==='ALL' ? c.cc : CC;
@@ -1349,6 +1435,7 @@ function renderDetail(){
   const industry = c.vt==='air' ? 'GAMA\u2019s shipment reports show business-jet backlogs at two to three years of output and piston deliveries at a two-decade high in 2026, so discounts are rare on anything in production and the bargains are types being replaced.' : {US:'Industry-wide, incentives averaged about 6.6% of MSRP in August 2026 (about $3,100 per gas or hybrid vehicle, over $9,000 per EV).', IN:'Discounts peak at month-end, quarter-end and before Diwali; corporate, exchange and loyalty bonuses stack on top of the dealer’s own discount.', CN:'CPCA’s August 2026 data: retail down 24% year on year, NEV share a record 65%, pure-petrol sales down 40%, so petrol cars are being cleared and NEVs discounted less.', UK:'Carwow’s September 2026 sale headlined savings up to £7,700; pre-registered stock at quarter-end (March, June, September, December) is the cheapest route.', AU:'August 2026: EVs outsold petrol for the first time (24.9% share) after the fuel shock; Chinese brands hold 40% of the market and are cutting hardest.', MX:'El Buen Fin (mid-November) and the December remate de modelos are the two big discount windows; 0% interest for 12 to 36 months is the usual form.', ES:'Ganvam reports record average promotions of 12% to 14.5% in 2026; Plan Auto+ money for private buyers ran out in November.', TH:'Motor Show (March-April) and Motor Expo (December) bring the year’s best packages; the last week of a quarter is the next best time.', RU:'Dealer stocks sit at 2 to 3 months of sales, the key rate is 14% and the utilisation fee went up 10% in January 2027, so cars imported in 2026 are the ones to bargain for.', BR:'Fenabrave counts a 15% sales rise in 2026 and Chinese brands at 22% of the market; the price war shows up as bônus, taxa zero and CNPJ tabelas rather than list cuts.', CA:'August 2026 sales rose 5.4%; 0% over 84 months is common at GM, Ram, VW and Nissan while Toyota hybrids sell at sticker.'}[HCC];
   $('dBody').innerHTML = `
     ${photoHTML(c, 'detail')}${creditHTML(c)}
+    <div class="d-total" id="dTotal">${d.total}</div>
     <div class="tags">${CC==='ALL'?`<span class="tag cc">${CC_NAME[c.cc]}</span>`:''}<span class="tag">${C.bodyLabel[c.body]||c.body} · ${c.size}</span><span class="tag f-${c.fuel}">${c.fuels.map(fuelLbl).join(' / ')}</span><span class="tag">${C.clsLabel[c.cls]||c.cls}</span><span class="tag">${c.seats} ${c.vt==='boat'?'people':'seats'}</span><span class="tag">${esc(c.drive)}</span>${c.year===2025?'<span class="tag left">2025 leftover</span>':''}${c.year===2027?'<span class="tag new">2027 arrival</span>':''}${c.isNew?'<span class="tag new">New or updated</span>':''}</div>
     <p class="d-note">${esc(c.note)}</p>
     <div class="trim">
@@ -1358,6 +1445,7 @@ function renderDetail(){
     </div>
     <div id="dWorld" ${CC==='ALL'?'':'hidden'}>${d.world}</div>
     <div id="dSticker">${d.sticker}</div>
+    ${quotePanelHTML(c)}
     <div class="two">
       <div class="panel" id="dPay">${d.pay}</div>
       <div class="panel"><h4>Est. yearly fuel or charging</h4>${fuelLine}</div>
@@ -1367,11 +1455,46 @@ function renderDetail(){
     ${provHTML(c)}
     <div class="dlg-actions"><button class="btn primary" type="button" id="dCmpBtn">Add to compare</button><button class="btn" type="button" id="dShareBtn">Share</button><button class="btn" type="button" data-close>Close</button></div>`;
   updateDetailCmpBtn();
+  wireQuote(c);
   $('dShareBtn').addEventListener('click', () => shareLink(`${c.make} ${c.model} · CarFinder 2026`, {detail:c}));
   $('dCopyBtn').addEventListener('click', () => copyReport(c));
   const tr = $('trimRange');
   if (tr) tr.addEventListener('input', e => { detailT = +e.target.value/100; updateDetailPrice(); });
   $('dCmpBtn').addEventListener('click', () => { toggleCompare(c.id); updateDetailCmpBtn(); });
+}
+
+/* ===== dealer quote check (US cars) ===== */
+const QUOTES = {};   // what the buyer typed, per car, kept for this visit only: never stored, never put in the link
+const QUOTE_FIELDS = [['price','Selling price with destination, before rebates'], ['sticker','Window sticker total (optional)'], ['tax','Sales tax'], ['doc','Doc fee'], ['title','Title and registration'], ['addons','Dealer add-ons'], ['other','Other dealer fees'], ['trade','Trade-in allowance']];
+const QUOTE_TAG = {high:'Looks high', ask:'Ask about it', ok:'Looks normal', unknown:'Can’t judge'};
+let quoteOpen = false;
+function quoteKey(c){ return `${c.make}|${c.model}|${c.year}`; }
+function quoteValues(c){ return QUOTES[quoteKey(c)] || (QUOTES[quoteKey(c)] = {trade: A.trade || ''}); }
+function quotePanelHTML(c){
+  if (CC!=='US' || VT!=='car') return '';
+  const q = quoteValues(c);
+  return `<details class="panel quote" id="dQuote"${quoteOpen?' open':''}><summary>Check a dealer’s quote</summary>
+    <p class="sm">Type the numbers from the dealer’s sheet. Nothing is saved or sent anywhere.</p>
+    <div class="q-grid"><label class="q-wide">Your state <select id="qState">${$('state').innerHTML}</select></label>
+    ${QUOTE_FIELDS.map(([k,l]) => `<label>${l}<input type="text" inputmode="decimal" autocomplete="off" data-q="${k}" value="${esc(q[k]||'')}"></label>`).join('')}</div>
+    <div id="qOut" aria-live="polite"></div></details>`;
+}
+function quoteResultHTML(c){
+  const raw = quoteValues(c), q = {}; QUOTE_FIELDS.forEach(([k]) => q[k] = parseFloat(String(raw[k]||'').replace(/[$,\s]/g, '')) || 0);
+  const r = usQuoteCheck(c, q, usState(S.state), M, {loc:S.loc});
+  if (!r.rows.length) return '';
+  const head = [r.high ? `${r.high} ${r.high>1?'items look':'item looks'} high` : '', r.ask ? `${r.ask} to ask about` : ''].filter(Boolean).join(', ') || 'Nothing stands out';
+  return `<p class="q-head">${head}</p><ul class="q-rows">${r.rows.map(x => `<li class="q-${x.status}"><div><b>${esc(x.label)}</b> <span class="mono">${M.money(x.quoted)}</span><span class="tag">${QUOTE_TAG[x.status]}</span></div><p class="sm">${esc(x.why)}${x.src ? ` <a href="${esc(x.src[0])}" target="_blank" rel="noopener">${esc(x.src[1])}</a>` : ''}</p></li>`).join('')}</ul>
+    <p class="fine">Quote total before any trade-in: <b>${M.money(r.total)}</b>. This compares your numbers with public rules and this site’s estimates. It is not legal or tax advice.</p>`;
+}
+function wireQuote(c){
+  const box = $('dQuote'); if (!box) return;
+  const show = () => { $('qOut').innerHTML = quoteResultHTML(c); };
+  box.addEventListener('toggle', () => { quoteOpen = box.open; });
+  $('qState').value = S.state;
+  $('qState').addEventListener('change', e => { $('state').value = e.target.value; $('state').dispatchEvent(new Event('change')); renderDetail(); $('qState').focus(); });
+  box.querySelectorAll('[data-q]').forEach(i => i.addEventListener('input', () => { quoteValues(c)[i.dataset.q] = i.value; show(); }));
+  show();
 }
 
 /* ===== compare ===== */
@@ -1543,6 +1666,7 @@ function syncChips(){
   setPressed($('sizeOpts'), b => S.size.has(b.dataset.v));
   setPressed($('clsOpts'), b => S.cls.has(b.dataset.v));
   $('pmin').value = S.pmin ? S.pmin/C.priceUnit : ''; $('pmax').value = S.pmax ? S.pmax/C.priceUnit : '';
+  $('mmax').value = S.mmax || '';
   $('seats').value = S.seats; $('drive').value = S.drive; $('sort').value = S.sort;
   $('mpg').value = S.eff; $('mpgOut').textContent = effOut(S.eff);
   $('rng').value = S.rng; $('rngOut').textContent = rngOut(S.rng);
@@ -1561,13 +1685,14 @@ function syncLoc(fromHash){
   if (!T){ S.loc = ''; row.hidden = true; return; }
   row.hidden = false;
   $('locList').innerHTML = T.places.map(p => `<option value="${esc(p[0])}">${p[1]}%</option>`).join('');
-  $('locLbl').textContent = `${usState(S.state).name}: your city or county (local tax)`;
+  $('locLbl').textContent = `${usState(S.state).name}: ${T.where==='buy' ? 'city or county where you buy' : 'your city or county'} (local tax)`;
   const want = fromHash != null ? fromHash : load('loc_'+S.state, '');
   S.loc = usLocal(S.state, want) ? want : ''; $('loc').value = S.loc; locNote();
 }
 function locNote(){
   const T = usLocalTable(S.state); if (!T) return; const l = usLocal(S.state, S.loc); const typed = $('loc').value.trim();
-  $('locNote').textContent = l ? `${l.rate}% combined, effective ${fmtDate(l.asof)}` : typed ? `Not in the ${T.src[1].split(',')[0]} list; using the ${usState(S.state).rate}% state average` : `Using the ${usState(S.state).rate}% state average until you pick one`;
+  const d = T.typ ? `a typical ${usRateTxt(T.typ[0], T.typ[1], T.typ[2], MONEY.US)} (estimate)` : `the ${usState(S.state).rate}% state average`;
+  $('locNote').textContent = l ? `${usRateTxt(l.rate, l.upTo, l.above, MONEY.US)} combined, ${l.checked ? 'checked' : 'effective'} ${fmtDate(l.asof)}` : typed ? `Not in the ${T.src[1].split(',')[0]} list; using ${d}` : `Using ${d} until you pick one`;
 }
 function viewHash(opts){
   const p = new URLSearchParams(); p.set('v', VT); p.set('cc', CC);
@@ -1578,6 +1703,7 @@ function viewHash(opts){
   const list = (k, set) => { if (set.size) p.set(k, [...set].join(',')); };
   list('b', S.body); list('f', S.fuel); list('s', S.size); list('t', S.cls); list('m', S.make); list('k', S.countries);
   if (S.pmin) p.set('pmin', S.pmin); if (S.pmax) p.set('pmax', S.pmax);
+  if (S.mmax) p.set('mo', S.mmax);
   if (S.seats) p.set('seats', S.seats); if (S.drive !== 'any') p.set('drive', S.drive);
   if (S.eff) p.set('eff', S.eff); if (S.rng) p.set('rng', S.rng);
   if (S.sort !== 'price-asc') p.set('sort', S.sort);
@@ -1621,7 +1747,7 @@ function applyHashFilters(p){
   S.q = (p.get('q') || '').trim().toLowerCase(); $('q').value = S.q;
   sets('b', S.body); sets('f', S.fuel); sets('s', S.size); sets('t', S.cls); sets('m', S.make); sets('k', S.countries);
   const num = k => Math.max(0, parseFloat(p.get(k)) || 0);
-  S.pmin = num('pmin'); S.pmax = num('pmax'); S.seats = num('seats'); S.eff = num('eff'); S.rng = num('rng');
+  S.pmin = num('pmin'); S.pmax = num('pmax'); S.mmax = num('mo'); S.seats = num('seats'); S.eff = num('eff'); S.rng = num('rng');
   const dr = p.get('drive'); if (dr && C.driveOpts.some(([v]) => v === dr)) S.drive = dr;
   const so = p.get('sort'); if (SORTS.includes(so)) S.sort = so;
   const y = p.get('y'); if (y) { const on = new Set(y.split(',').map(Number)); [2025, 2026, 2027].forEach(yy => S.years[yy] = on.has(yy)); if (![2025, 2026, 2027].some(yy => S.years[yy])) S.years[2026] = true; }
@@ -1678,7 +1804,7 @@ function init(){
   $('vertTabs').addEventListener('click', e => { const b = e.target.closest('.vtab'); if (b && b.dataset.vt!==VT){ switchVertical(b.dataset.vt); window.scrollTo({top:0}); } });
   $('countryTabs').innerHTML = countryTabsHTML();
   $('countryTabs').addEventListener('click', e => { const b = e.target.closest('.ctab'); if (b && b.dataset.country!==CC){ switchCountry(b.dataset.country); window.scrollTo({top:0}); } });
-  $('state').addEventListener('change', e => { S.state = e.target.value; store('state_'+CC, S.state); syncLoc(); if (CC==='ALL'){ WCUR = S.state; worldPrices(); worldPresets(); refreshPriceUI(); S.pmin = 0; S.pmax = 0; syncChips(); updateAsof(); } render(); if (detailCar && $('dlgDetail').open) renderDetail(); });
+  $('state').addEventListener('change', e => { S.state = e.target.value; store('state_'+CC, S.state); syncLoc(); if (CC==='ALL'){ WCUR = S.state; worldPrices(); worldPresets(); refreshPriceUI(); S.pmin = 0; S.pmax = S.mmax = 0; syncChips(); updateAsof(); } render(); if (detailCar && $('dlgDetail').open) renderDetail(); });
   const onLoc = () => { const v = $('loc').value.trim(); const hit = usLocal(S.state, v) ? v : ''; if (hit === S.loc){ locNote(); return; } S.loc = hit; store('loc_'+S.state, S.loc); locNote(); render(); syncHash(); if (detailCar && $('dlgDetail').open) renderDetail(); };
   $('loc').addEventListener('input', onLoc); $('loc').addEventListener('change', onLoc);
   // phones: the state picker gets its own row under the sticky search bar; wider screens keep it in the toolbar
@@ -1703,6 +1829,9 @@ function init(){
   $('clsOpts').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; const v=b.dataset.v; if (S.cls.has(v)) S.cls.delete(v); else S.cls.add(v); syncChips(); page=1; render(); });
   const priceChange = () => { S.pmin = Math.max(0, (parseFloat($('pmin').value)||0)*C.priceUnit); S.pmax = Math.max(0, (parseFloat($('pmax').value)||0)*C.priceUnit); page=1; render(); };
   $('pmin').addEventListener('change', priceChange); $('pmax').addEventListener('change', priceChange);
+  $('mmax').addEventListener('change', () => { S.mmax = Math.max(0, parseFloat($('mmax').value)||0); page=1; render(); });
+  $('clearMonthly').addEventListener('click', () => { S.mmax=0; syncChips(); page=1; render(); });
+  $('mmaxEdit').addEventListener('click', () => { $('assume').open = true; const f = $('a_apr'); if (f){ f.scrollIntoView({block:'center'}); f.focus({preventScroll:true}); } });
   $('clearPrice').addEventListener('click', () => { S.pmin=0; S.pmax=0; syncChips(); page=1; render(); });
   $('pricePresets').addEventListener('click', e => { const b = e.target.closest('[data-min]'); if (!b) return; S.pmin = +b.dataset.min; S.pmax = +b.dataset.max; syncChips(); page=1; render(); });
   $('seats').addEventListener('change', e => { S.seats = +e.target.value; page=1; render(); });

@@ -269,6 +269,22 @@ async def main():
         await page.click('.ctab[data-country="AU"]'); await page.wait_for_timeout(200)
         check('Australia tab (last) scrolled into view', await page.evaluate("() => { const t = document.querySelector('.ctab[aria-selected=true]').getBoundingClientRect(); return t.left >= 0 && t.right <= innerWidth; }"))
 
+        # ---- monthly budget: only vehicles whose loan payment fits, linked, and re-priced when the terms change
+        await page.evaluate("() => { switchVertical('car'); switchCountry('US'); resetS(); syncChips(); render(); }")
+        total = await page.evaluate("() => lastList.length")
+        await page.evaluate("() => { const i = document.getElementById('mmax'); i.value = '500'; i.dispatchEvent(new Event('change')); }")
+        n500 = await page.evaluate("() => lastList.length")
+        check('monthly: narrows the list and every match fits', 0 < n500 < total and await page.evaluate("() => lastList.every(c => payOf(c) <= 500) && CARS.filter(c => payOf(c) <= 500).length === lastList.length"), (n500, total))
+        check('monthly: card, count line and link show it', await page.evaluate("() => /\\/mo/.test(document.querySelector('.card .permo').textContent) && /\\$500\\/mo/.test(document.getElementById('resCount').textContent) && /mo=500/.test(location.hash)"))
+        await page.evaluate("() => { const i = document.getElementById('a_down'); i.value = '30'; i.dispatchEvent(new Event('change')); }")
+        check('monthly: a bigger down payment fits more and the note follows', await page.evaluate("() => lastList.length") > n500 and '30% down' in await page.evaluate("() => document.getElementById('mmaxNote').textContent"))
+        await page.evaluate("() => { const i = document.getElementById('a_down'); i.value = '10'; i.dispatchEvent(new Event('change')); document.getElementById('clearMonthly').click(); }")
+        check('monthly: clear restores the list', await page.evaluate("() => lastList.length") == total and 'mo=' not in await page.evaluate("() => location.hash"))
+        for vt, cc in (('moto','IN'), ('boat','UK'), ('air','US'), ('car','ALL')):
+            ok = await page.evaluate("([vt, cc]) => { switchVertical(vt); switchCountry(cc); const v = CARS.map(c => payOf(c)).sort((a,b)=>a-b); S.mmax = v[v.length>>1]; render(); return v.every(isFinite) && lastList.length > 0 && lastList.length < CARS.length; }", [vt, cc])
+            check(f'monthly: works for {vt} {cc}', ok)
+        await page.evaluate("() => { switchVertical('car'); switchCountry('AU'); }")     # back to the tab the persistence check expects
+
         # ---- persistence
         await page.select_option('#state', 'VIC'); await page.wait_for_timeout(100)
         await page.reload(); await page.wait_for_selector('.card'); await page.wait_for_timeout(100)
