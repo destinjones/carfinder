@@ -27,20 +27,19 @@
 "skipZero": true
 },
 {
-"k": "Dealer doc fee",
-"sub": "paperwork fee; capped by law in CA ($85), NY ($175), MN ($125), IA ($180), AR ($129); $199 to $599 elsewhere",
+"k": "Dealer fees",
+"sub": "the car figure for your state, at most $599: the doc fee limit where there is one, otherwise an estimate",
 "hook": "usDoc",
 "max": 599,
 "approx": true
 },
 {
 "k": "Sales or use tax",
-"sub": "your state’s rate on the bike, freight and setup (DC 6%; WA skips the 0.3% motor-vehicle tax)",
+"sub": "your state’s rate on the bike, freight and setup (DC 6%; WA includes its 0.5% motor-vehicle tax)",
 "hook": "usSales",
 "withDest": true,
 "rates": {
-"DC": 0.06,
-"WA": 0.09
+"DC": 0.06
 }
 },
 {
@@ -1479,23 +1478,6 @@
 "bcRate": 0.12
 },
 {
-"k": "Federal luxury tax",
-"sub": "on boats over C$250,000: the lesser of 10% of the price or 20% of the amount above C$250,000",
-"brackets": [
-[
-250000,
-0
-],
-[
-1000000000000.0,
-0.1
-]
-],
-"on": "price",
-"approx": true,
-"skipZero": true
-},
-{
 "k": "Trailer plate",
 "sub": "provincial trailer registration",
 "fixed": 80,
@@ -1548,7 +1530,7 @@
 ],
 [
 "Luxury tax",
-"The federal Select Luxury Items Tax on boats over C$250,000, charged on top of GST and provincial tax."
+"The federal luxury tax no longer applies to boats or aircraft (since 5 November 2025); it remains on cars over C$100,000."
 ]
 ]
 },
@@ -1959,7 +1941,7 @@
 },
 {
 "k": "IVTM (impuesto de circulación), año 1",
-"sub": "the town-hall tax by engine size, prorated; electric bikes get 75% off in most cities",
+"sub": "the town-hall tax by engine size, a full year; electric bikes get 75% off in most cities",
 "brackets": [
 [
 125,
@@ -2676,9 +2658,9 @@
 "skipZero": true
 },
 {
-"k": "VAT 20%",
-"sub": "on the aircraft, duty and delivery",
-"pct": 0.2,
+"k": "VAT 22%",
+"sub": "on the aircraft, duty and delivery; 20% before 2026",
+"pct": 0.22,
 "withDest": true
 },
 {
@@ -2794,21 +2776,21 @@
 "approx": true
 },
 {
-"k": "IPVA, year 1 (prorated)",
-"sub": "state ownership tax of 2% to 3.75% of the invoice, prorated for a late-year purchase; several states exempt electric bikes",
+"k": "IPVA, year 1",
+"sub": "state ownership tax of 1.9% to 3.75% of the invoice, a full year for a January purchase and less for each month that has passed; several states exempt electric bikes",
 "rates": {
-"SP": 0.005,
-"RJ": 0.005,
-"MG": 0.005,
-"PR": 0.0088,
-"RS": 0.0075,
-"SC": 0.005,
-"BA": 0.0063,
-"DF": 0.0063,
-"GO": 0.0094,
-"PE": 0.0063,
-"CE": 0.0063,
-"XX": 0.0063
+"SP": 0.02,
+"RJ": 0.02,
+"MG": 0.02,
+"PR": 0.019,
+"RS": 0.03,
+"SC": 0.02,
+"BA": 0.025,
+"DF": 0.025,
+"GO": 0.0375,
+"PE": 0.025,
+"CE": 0.025,
+"XX": 0.025
 },
 "approx": true,
 "evMult": 0

@@ -4,6 +4,66 @@ All notable changes to CarFinder. The format follows [Keep a Changelog](https://
 follow [Semantic Versioning](https://semver.org/) (data corrections are patches, new countries or verticals are minors,
 a schema change is a major).
 
+## [Unreleased]
+
+### Added
+- The detail sheet shows the drive-off total right under the photo, and follows the trim slider. The photo is shorter
+  and shows the whole car.
+- Local car tax by city or county in Florida, Illinois, Ohio, Washington, Arizona, Missouri, Wisconsin, Pennsylvania,
+  Nevada, Kansas and Arkansas, following each state's vehicle rule (buyer's or dealer's location, and local tax on only
+  part of the price in Florida and Arkansas). Tennessee's local cap and single-article tax. Illinois without a place is
+  now 7.5% (was 8.8%).
+- Local car tax by city or county in Nebraska, Utah and Wyoming. Hawaii is now 4.712% (was 4.5%). Georgia and North
+  Carolina now charge their vehicle tax on the dealer doc fee too.
+- Dealer quote check (US cars): type a dealer's price, tax and fees into a car's detail sheet and see which look high
+  and which to ask about. Doc fee limits for 18 states, and what 24 more require of the dealer, with sources, in
+  `data/us_doc.json`.
+- Drawings of 31 vehicle types, from hatchbacks and pickups to jet skis, helicopters and gliders. They stand in wherever a
+  photo is missing, label the type filter and sit beside each tab's title.
+- A map of all 50 states and DC with the drive-off price of the same car in each, on the home page and on the sales-tax
+  page, and a map of the trade-in rules on the trade-in page. Every state page shows where it stands among the rest.
+- The active filters are listed above the results; tap one to take it off.
+- Monthly budget: enter the most you would pay a month and see only the vehicles whose loan payment on the drive-off
+  price fits. Loans only, using the APR, term, down payment and trade-in in the cost assumptions.
+- A version tag now writes the release from this file and publishes the dataset as CSV to Kaggle and Hugging Face
+  (`docs/RELEASING.md`).
+
+### Fixed
+- Dealer fees in every state. Doc fee limits added for Mississippi, Missouri, Pennsylvania, Rhode Island and West
+  Virginia and corrected for Louisiana and Maryland. Where no law limits the fee, the round numbers without a source are
+  replaced by the median of all the fees a dealer keeps, an estimate from CarEdge, and the app and the state pages call
+  it that. Most of those states go up: Florida from $995 to $1,299, Connecticut from $500 to $799. South Carolina uses
+  the fees dealers file with the state.
+- The home page's Florida example now includes the county surtax, and a test keeps the home page's figures equal to the
+  state pages.
+- Typical doc fee for Minnesota ($125 to $350), Illinois ($358 to $392) and Michigan ($290 to $280), matching the
+  current legal limits.
+- A card tapped on Android is tinted in the page's own grey instead of the browser's blue.
+
+### Changed
+- A new look for the app and the website, built on the same window-sticker design. Cards read like a receipt, the detail
+  sheet puts the vehicle and its cost breakdown side by side on a desktop, and compare marks the lowest cost in a row.
+- Movement that explains a change: cards slide to their new place, prices roll to the new figure, the theme spreads from
+  its button, a sheet on a phone closes with a pull. All of it is off for people who ask their device for less motion.
+- The home page's figures (the sticker, the map, the table, the price steps) are written by the build from the app's own
+  engine, so they cannot fall behind the app.
+- The home page's demo clips are filmed again in the new look, as small videos in place of looping GIFs. One plays at a
+  time, each can be paused, and none starts by itself for people who ask for less motion or less data.
+- The picture shown when the site is shared takes its car and its prices from the home page.
+- Phones list vehicles as compact rows, so a drive-off price is on the first screen. A "Photos" button brings back
+  the large cards. The lede line is hidden on phones.
+- The default price sort, now "Cheapest, 2025 last" where there are leftovers, lists discontinued 2025 models after
+  current ones.
+- The desktop toolbar stays on one row from 960 to 1199 px wide.
+- Tax and fee rules in force on 1 January 2027: California local rates, Washington's rate and luxury tax, Quebec's
+  rebate, contribution and surcharge, Brazil's IPVA (a full year, and São Paulo flex hybrids at 1%), Spain's IVTM and
+  ended EV aid, Russian VAT and transport tax, Telangana's EV road tax. Sources are in `docs/tax-notes/`.
+- Exchange rates of 22 December 2026; aircraft outside the US re-converted.
+- 42 US car rows re-priced and 26 destination charges updated, listed with sources in `docs/PRICES.md`. All other
+  prices are still those of September and October.
+- Car photos checked by eye: wrong models, old generations and missing photos replaced with Wikimedia Commons photos.
+  Car rows with a photo: 97.8%.
+
 ## [1.4.0] - 2026-10-31
 
 One design for everything: the app, the website and every generated page now share a single system built around the

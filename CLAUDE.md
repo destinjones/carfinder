@@ -1,9 +1,12 @@
 # CarFinder 2026
 
-One self-contained HTML page (`carfinder.html`) built from `src/head.html` + `src/script.html` + `data/*.json` by
-`node src/build.js`; `index.html` and `about.html` are the website. No framework, no dependencies. Four verticals
+One self-contained HTML page (`carfinder.html`) built from `src/head.html` + `src/script.html` + `src/drawings.svg` +
+`data/*.json` by `node src/build.js`; `index.html` and `about.html` are the website (the build writes the figures
+between `<!--build:…-->` marks in `index.html`). No framework, no dependencies. Four verticals
 (cars, motorcycles, boats, aircraft) share the page: `data/cars_*.json`, `moto_*.json`, `boat_*.json`, `air_*.json`,
 fee rules for bikes, boats and aircraft in `data/vfees.json`, photos in `data/images.json`.
+
+Recurring upkeep (price refresh, tax watch, health check) is in `docs/UPKEEP.md`.
 
 Read first: `docs/ARCHITECTURE.md` (page structure, pricing core, World tab, adding a country) · `docs/DATA.md` (row
 schemas, price basis per country, how on-road is estimated) · `docs/tax-notes/<cc>.md` only for the country you touch.

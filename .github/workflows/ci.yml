@@ -31,6 +31,12 @@ jobs:
         run: |
           python test/browser/audit.py
           python test/browser/interact.py
+      - name: Speed budgets (page weight and load time on a slowed phone)
+        run: python test/browser/speed.py
+      - name: Accessibility (axe-core, WCAG A and AA, light and dark)
+        run: |
+          npm install --no-save axe-core@4.14.1
+          python test/browser/a11y.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -100,3 +100,13 @@ China; the Joby, Archer and Vertical air-taxi designs still in certification and
 
 Not confirmed on a web page (knowledge-based, approx): the registration fee amounts outside the US and UK, the
 insurance, hangar and annual percentages, the Russian duty rate by weight class, and the Indian customs surcharge.
+
+## Rules from 1 January 2027 (checked 23 December 2026)
+
+Where this section differs from the text above, this section is current.
+
+- Aircraft outside the US are re-converted at the ECB rates of 22 December 2026
+  (https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html; rubles:
+  https://www.finam.ru/publications/item/tsb-snizil-ofitsialnyy-kurs-dollara-na-22-dekabrya-do-832114-rublya-20261221-1745/).
+  The dollar and euro list prices underneath are still those of 12 October.
+- Russian VAT on aircraft is 22%.

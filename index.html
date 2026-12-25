@@ -20,7 +20,7 @@
 <meta property="og:description" content="5,700 new cars, motorcycles, boats and aircraft across 11 countries: list price, dealer price, and the drive-off price for your state with taxes and fees in. Free, open source, runs in your browser.">
 <meta property="og:image" content="https://destinjones.github.io/carfinder/brand/social/og-1200x630.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="CarFinder 2026: a phone showing the US car list with sticker and drive-off prices">
+<meta property="og:image:alt" content="The sticker the dealer never prints: a drawn car beside a receipt that runs from the dealer's price of a Toyota RAV4 to its drive-off price in Texas">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CarFinder 2026 · every new car, bike, boat and plane, what it really costs">
 <meta name="twitter:description" content="5,700 new cars, motorcycles, boats and aircraft across 11 countries with list, dealer and drive-off prices for your state. Free, open source, in your browser.">
@@ -29,31 +29,51 @@
 {"@context":"https://schema.org","@graph":[
  {"@type":"WebSite","@id":"https://destinjones.github.io/carfinder/#site","name":"CarFinder 2026","url":"https://destinjones.github.io/carfinder/","description":"Every new car, motorcycle, boat and aircraft on sale in 11 countries with list, dealer and on-road prices for your state or city.","publisher":{"@id":"https://destinjones.github.io/carfinder/about.html#destin"}},
  {"@type":"WebApplication","name":"CarFinder 2026","applicationCategory":"ReferenceApplication","operatingSystem":"Any (web browser)","url":"https://destinjones.github.io/carfinder/carfinder.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
-  "description":"2,729 new cars and trucks, 1,444 motorcycles and scooters, 556 boats and jet skis and 971 planes, business jets, helicopters and eVTOLs across the USA, India, China, the UK, Australia, Mexico, Spain, Thailand, Russia, Brazil and Canada, most with a photo, list price, typical dealer price and an estimated on-road price for the buyer's state or city.","codeRepository":"https://github.com/destinjones/carfinder","license":"https://opensource.org/licenses/MIT","softwareVersion":"1.3.0","sameAs":"https://doi.org/10.5281/zenodo.23382016","creator":{"@id":"https://destinjones.github.io/carfinder/about.html#destin"},"screenshot":"https://destinjones.github.io/carfinder/brand/social/og-1200x630.png"},
+  "description":"2,729 new cars and trucks, 1,444 motorcycles and scooters, 556 boats and jet skis and 971 planes, business jets, helicopters and eVTOLs across the USA, India, China, the UK, Australia, Mexico, Spain, Thailand, Russia, Brazil and Canada, most with a photo, list price, typical dealer price and an estimated on-road price for the buyer's state or city.","codeRepository":"https://github.com/destinjones/carfinder","license":"https://opensource.org/licenses/MIT","softwareVersion":"1.4.0","sameAs":"https://doi.org/10.5281/zenodo.23382016","creator":{"@id":"https://destinjones.github.io/carfinder/about.html#destin"},"screenshot":"https://destinjones.github.io/carfinder/brand/social/og-1200x630.png"},
  {"@type":"Person","@id":"https://destinjones.github.io/carfinder/about.html#destin","name":"Destin Jones","url":"https://destinjones.github.io/carfinder/about.html","sameAs":["https://github.com/destinjones","https://destinjones.github.io/open-overwatch/about.html"]}
 ]}
 </script>
 <script>try{var t=JSON.parse(localStorage.getItem('cf_theme'));if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="stylesheet" href="brand/fonts/fonts.css">
-<link rel="stylesheet" href="brand/tokens.css">
-<link rel="stylesheet" href="brand/site/site.css">
+<link rel="stylesheet" href="brand/tokens.css?v=cdfc52594a">
+<link rel="stylesheet" href="brand/site/site.css?v=cdfc52594a">
+<link rel="stylesheet" href="brand/site/graphics.css?v=cdfc52594a">
 <style>
-/* hero */
-.hero{padding:40px 0 64px}
+/* hero: the car and its sticker stand on one rule, which runs the width of the page */
+.hero-stage{padding-top:40px}
 .hero h1{font:900 clamp(52px,7vw,88px)/.9 var(--display);letter-spacing:-.005em;margin:0 0 24px;text-wrap:balance;max-width:9.5em}
 .hero .lede{margin-bottom:32px}
-.hero-meta{margin-top:40px;max-width:38em}
-.hero-meta p{margin:0 0 16px}
+.hero-car{position:relative;margin-top:36px}
+.hero-car .sil{width:min(94%,420px);margin:0 auto}
+.callout{display:none}
+.hero-foot{padding-top:32px;padding-bottom:56px}
+.hero-foot p{margin:0 0 16px}
 .asof{font:400 13.5px/20px var(--mono);color:var(--muted)}
-.hero-sticker{margin-top:40px}
+@media (min-width:640px) and (max-width:1023px){.hero-car,.hero-sticker{max-width:520px}}
 @media (min-width:1024px){
-  .hero{padding:72px 0 96px}
-  .hero-copy{grid-column:1/8;grid-row:1;padding-top:8px}
-  .hero .cols{grid-template-rows:auto 1fr}
-  .hero-meta{grid-column:1/7;grid-row:2;align-self:start;margin-top:48px;padding-top:24px;border-top:var(--hair) solid var(--line)}
-  .hero-sticker{grid-column:8/13;grid-row:1/3;margin-top:0}
+  .hero-stage{padding-top:56px;border-bottom:2px solid var(--ink)}
+  .hero-stage .cols{grid-template-rows:auto 1fr}
+  .hero-copy{grid-column:1/8;grid-row:1}
+  .hero-car{grid-column:1/8;grid-row:2;align-self:end;margin-top:48px}
+  .hero-car .sil{width:94%;margin:0}
+  .hero-sticker{grid-column:8/13;grid-row:1/3;align-self:end}
+  .hero-sticker .sticker{border-bottom:0;border-radius:var(--r-card) var(--r-card) 0 0}
+  /* a dotted leader, as on the receipt, from the sticker in the window to the sticker on the page */
+  .callout{display:block;position:absolute;left:33.9%;right:calc(var(--gut) * -1);top:-26px;bottom:81.5%;border:2px dotted var(--accent);border-width:2px 0 0 2px}
+  .hero-foot{padding-top:28px;padding-bottom:72px}
+  .hero-foot p{grid-column:1/7;margin:0} .hero-foot .asof{grid-column:8/13}
 }
-@media (min-width:640px) and (max-width:1023px){.hero-sticker{max-width:520px}}
+/* a laptop's short window: less air, so the wheels and the rule they stand on are still on the first screen */
+@media (min-width:1024px) and (max-height:780px){
+  .hero-stage{padding-top:24px}
+  .hero-sticker .sticker-head{padding-block:12px} .hero-sticker .sticker-for{padding-block:8px 12px} .hero-sticker .sticker-body{padding-block:8px 12px} .hero-sticker .sticker-fine{padding-block:8px 10px}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+  .hero-car .sil{animation:drive-in 1.3s var(--ease-out) backwards}
+  .callout{animation:leader 520ms var(--ease) 1.05s backwards}
+}
+@keyframes drive-in{from{transform:translateX(calc(-100% - 12vw));--spin:-920deg}}
+@keyframes leader{0%{clip-path:inset(100% calc(100% - 3px) 0 0)}40%{clip-path:inset(0 calc(100% - 3px) 0 0)}100%{clip-path:inset(0 0 0 0)}}
 
 /* the window sticker */
 .sticker{background:var(--surface);border:1px solid var(--line-strong);border-top:6px solid var(--ink);border-radius:var(--r-card);margin:0}
@@ -70,28 +90,52 @@
 .sticker-fine{padding:12px 20px 16px;border-top:1px dashed var(--line-strong);font-size:13.5px;line-height:20px;color:var(--muted)}
 .sticker-fine p{margin:0 0 8px}
 .sticker-fine b{color:var(--ink);font-weight:500;font-family:var(--mono);font-variant-numeric:tabular-nums}
-.sticker [data-k]{transition:opacity var(--t-fast) var(--ease)}
-.sticker.is-changing [data-k]{opacity:.25}
+.sticker-fine p:first-child{min-height:40px}
 
-/* three prices */
-.prices{margin:0}
-.prices>div{display:grid;gap:4px 24px;padding:20px 0;border-top:var(--hair) solid var(--line)}
-.prices>div:last-child{border-bottom:var(--hair) solid var(--line)}
-.prices dt{font:600 20px/24px var(--text)}
-.prices dd{margin:0}
-.prices .ex{font:400 13.5px/20px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
-.prices .ex b{display:block;color:var(--ink);font-weight:500;font-size:15px;line-height:24px}
-.prices>div:last-child .ex b{color:var(--accent)}
-@media (min-width:720px){.prices>div{grid-template-columns:minmax(0,2fr) minmax(0,4fr) minmax(0,3fr)}.prices .ex{text-align:right}}
+/* three prices: one axis, and each step starts where the last one ended */
+.climb{margin:0 0 40px}
+.climb-plot{position:relative;isolation:isolate}
+.climb-plot::before,.climb-plot::after{content:"";position:absolute;z-index:-1;width:1px;background:var(--line-strong)}
+.climb-plot::before{left:var(--list);top:4px;height:28px}
+.climb-plot::after{left:var(--dlo);top:32px;height:152px}
+.step{position:relative;height:76px}
+.step p{width:max-content;margin:0;padding-left:4px;font-size:16px;line-height:24px;white-space:nowrap;background:var(--bg)} .step p .fig{font-size:15px;font-weight:500}
+.step b{font-weight:600}
+.step small{position:absolute;top:42px;font-size:13.5px;line-height:18px;color:var(--muted);background:var(--bg);padding:0 8px 0 4px;white-space:nowrap}
+.step i{position:absolute;top:26px;z-index:1}
+.step .band{height:12px} .step .dots{top:31px;height:0;border-top:2px dotted var(--faint)}
+.s1 p,.s1 small{margin-left:calc(var(--list) + 5px);left:0} .s1 .pt{left:var(--list);width:4px;height:12px;background:var(--ink);margin-left:-1.5px} .s1 .dots{left:calc(var(--list) + 7px);right:calc(100% - var(--dlo))}
+.s2 p,.s2 small{margin-left:calc(var(--dlo) + 5px);left:0} .s2 .band{left:var(--dlo);right:calc(100% - var(--dhi));background:var(--ink)}
+.s3 p{margin:0 calc(100% - var(--hi)) 0 auto} .s3 p .fig{color:var(--accent)} .s3 small{left:0;margin-left:calc(var(--dlo) + 5px)}
+.s3 .dots{left:calc(var(--dlo) + 5px);right:calc(100% - var(--lo) + 5px)} .s3 .band{left:var(--lo);right:calc(100% - var(--hi));background:var(--accent)}
+.climb-axis{position:relative;height:28px;margin:0;border-top:1px solid var(--line-strong);font:400 11px/16px var(--mono);color:var(--muted)}
+.climb-axis span{position:absolute;top:8px;transform:translateX(-50%)} .climb-axis span::before{content:"";position:absolute;left:50%;top:-8px;height:5px;width:1px;background:var(--line-strong)}
+.climb-axis span:first-child{transform:none} .climb-axis span:first-child::before{left:0} .climb-axis span:last-child{transform:translateX(-100%)} .climb-axis span:last-child::before{left:100%}
+@media (max-width:719px){.climb-axis span:nth-child(even){visibility:hidden}.step p{font-size:15px}.step p .fig{font-size:14px}}
+@media screen and (prefers-reduced-motion:no-preference){
+  .climb i{clip-path:inset(0 0 0 0);transition:clip-path 380ms var(--ease)} .climb .s1 .dots{transition-delay:80ms} .climb .s2 .band{transition-delay:300ms} .climb .s3 .dots{transition-delay:600ms} .climb .s3 .band{transition-delay:900ms}
+  .climb.wait i{clip-path:inset(0 100% 0 0)}
+  @starting-style{.climb i{clip-path:inset(0 100% 0 0)}}   /* on a tall window the chart is there from the start, so it draws as the page opens */
+}
+.prices{margin:0;display:grid;gap:20px var(--gut)}
+.prices>div{padding-top:16px;border-top:var(--hair) solid var(--line)}
+.prices dt{font:600 18px/24px var(--text)}
+.prices dd{margin:4px 0 0;color:var(--muted)}
+@media (min-width:720px){.prices{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* payment trick */
 .trick-grid{display:grid;gap:32px}
 @media (min-width:860px){.trick-grid{grid-template-columns:minmax(0,1fr) minmax(0,22rem)}}
-.term caption{text-align:left;font-size:15px;line-height:24px;padding-bottom:8px;caption-side:top}
-.term th{font-weight:400}
-.term th,.term td{padding-left:0;padding-right:0}
-.term tr:last-child th,.term tr:last-child td{border-bottom:0;border-top:2px solid var(--ink)}
-.term tr:last-child td{color:var(--bad)}
+.term{margin:0}
+.term figcaption{font-size:15px;line-height:24px;padding-bottom:12px}
+.term dl{margin:0}
+.term dl>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding:12px 0 14px;border-top:var(--hair) solid var(--line)}
+.term dt{font-size:15px;line-height:20px}
+.term dd{margin:0;font:400 15px/20px var(--mono);font-variant-numeric:tabular-nums}
+.term .bar{grid-column:1/-1;display:flex;gap:2px;height:10px}
+.term .bar i{flex:0 1 var(--w);background:var(--ink)} .term .bar i+i{background:var(--bad)}
+.term dl>div:last-child{border-top:2px solid var(--ink);padding-bottom:0} .term dl>div:last-child dd{color:var(--bad);font-weight:500}
+@media screen and (prefers-reduced-motion:no-preference){.term .bar{clip-path:inset(0 0 0 0);transition:clip-path 560ms var(--ease)}.term div:nth-child(2) .bar{transition-delay:160ms}.term div:nth-child(3) .bar{transition-delay:320ms}.term.wait .bar{clip-path:inset(0 100% 0 0)}}
 .punch{font:600 22px/32px var(--text);margin:40px 0 0;max-width:28em}
 
 /* verticals table */
@@ -112,6 +156,18 @@
   .vt tfoot td{border:0}
 }
 .after-table{margin-top:24px}
+/* the four of them stand on the table's top rule, at about the same scale */
+.lineup{--v-shadow:transparent;display:flex;align-items:flex-end;justify-content:space-between;margin:0;padding:0 1%;border-bottom:1px solid var(--line-strong);clip-path:inset(-60px 0 0 0)}   /* they drive in from behind the heading */
+.lineup a{display:block;flex:0 0 var(--w)}
+.lineup a:nth-child(3) .sil{overflow:hidden}            /* the wake stays above the rule */
+.lineup .sil{transition:transform var(--t-move) var(--ease-out),--spin var(--t-move) var(--ease-out)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.lineup a:hover .sil{transform:translateX(8px);--spin:40deg}}
+@media screen and (prefers-reduced-motion:no-preference){
+  .lineup .sil{transition-duration:900ms} .lineup.done .sil{transition-duration:var(--t-move)}
+  .lineup a:nth-child(1) .sil{transition-delay:240ms}.lineup a:nth-child(2) .sil{transition-delay:160ms}.lineup a:nth-child(3) .sil{transition-delay:80ms}.lineup.done .sil{transition-delay:0s!important}
+  .lineup.wait .sil{transform:translateX(-90px);--spin:-240deg} .lineup.wait a:last-child .sil{transform:translate(-120px,-30px) rotate(-5deg)}
+}
+@media (max-width:719px){.lineup{padding:0}.lineup a{flex-basis:var(--wp)}.lineup .sil{--v-w:1.1;--v-detail:0}}
 
 /* countries */
 .countries{display:grid;gap:0 var(--gut);list-style:none;margin:0;padding:0}
@@ -127,6 +183,7 @@
 @media (min-width:1024px){.countries{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* states table */
+.statemap{margin-bottom:40px}
 .states td:first-child a{font-weight:600}
 .states td.total{color:var(--ink);font-weight:500}
 
@@ -136,6 +193,7 @@
   .states th,.states td{padding:12px 8px}
   .states th:first-child,.states td:first-child{padding-left:0}
   .states th:last-child,.states td:last-child{padding-right:0}
+  .states thead th{background:none;border-bottom-color:var(--ink)}      /* no tint: the words stand on the page's own edges */
 }
 .links-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
 
@@ -145,15 +203,25 @@
 .clip-pair{display:grid;gap:32px}
 .clips figcaption{margin-top:12px;font-size:15px;line-height:22px;color:var(--muted);max-width:36em}
 .clips figcaption b{display:block;color:var(--ink);font-weight:600;font-size:16px;line-height:24px}
-.clip-phone .frame{max-width:300px}
+.clip-phone{max-width:300px}
 @media (min-width:860px){
   .clips{grid-template-columns:repeat(12,minmax(0,1fr))}
   .clip-main{grid-column:1/10}
   .clip-phone{grid-column:10/13;grid-row:1/3}
   .clip-pair{grid-column:1/10;grid-template-columns:1fr 1fr;gap:var(--gut)}
 }
-.frame video+img{display:none}
-@media (prefers-reduced-motion:reduce){.frame video{display:none}.frame video+img{display:block}}
+/* a clip is a still that plays (the script at the end of the page): its video lies over the picture, its button beside the caption */
+.clip{position:relative}
+.clip video{position:absolute;inset:0;height:100%;opacity:0;transition:opacity var(--t-move) var(--ease)}
+.clip.on video{opacity:1}
+.clip-at{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:0 0;transition:transform .3s linear}
+.clip-btn{float:right;display:grid;place-items:center;width:var(--tap);height:var(--tap);margin:12px 0 4px 12px;padding:0;border:1px solid var(--line-strong);border-radius:50%;background:var(--surface);color:var(--ink);cursor:pointer}
+.clip-btn:hover{border-color:var(--ink)}
+.clip-btn svg{width:16px;height:16px;fill:currentColor}
+.clip-btn .stop,.going .clip-btn .go{display:none}
+.going .clip-btn .stop{display:block}
+@media (prefers-reduced-motion:reduce){.clip video,.clip-at{transition:none}}
+@media print{.clip video,.clip-at,.clip-btn{display:none}}
 
 /* how to */
 .steps{list-style:none;margin:0;padding:0;counter-reset:s}
@@ -177,10 +245,72 @@ pre.code .c{color:var(--muted)}
 
 /* close */
 .closing{font:900 clamp(40px,5.6vw,64px)/.95 var(--display);margin:48px 0 24px;text-wrap:balance;max-width:12em}
+/* sold: the sticker is out of the window and the car drives off along the footer's rule */
+#close{padding-bottom:0}
+.away{--hc-label:hidden;margin-top:56px}
+.away .sil{width:min(100%,520px);margin-left:auto}
+@media screen and (prefers-reduced-motion:no-preference){.away .sil{transition:transform 1.5s var(--ease-out),--spin 1.5s var(--ease-out)}.away.wait .sil{transform:translateX(-70%);--spin:-500deg}}
+.site-footer{border-top:2px solid var(--ink)}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><!--build:drawings--><g id="dw-wheel"><circle class="dr-tyre" r="20"/><g class="dr-spin"><circle class="dr-rim" r="13.6"/><path class="dr-fine" d="M0-3.2V-13.2M3-1l9.4-3.1M1.9 2.6l5.8 8M-1.9 2.6l-5.8 8M-3-1l-9.4-3.1"/><circle class="dr-ink" r="2.6"/></g></g>
+<g id="dw-spoke"><circle class="dr-tyre" r="20"/><g class="dr-spin"><circle class="dr-rim" r="15.4"/><path class="dr-fine" d="M0-15V15M15 0H-15M-10.6-10.6l21.2 21.2M10.6-10.6l-21.2 21.2"/><circle class="dr-tone" r="6"/><circle class="dr-ink" r="2"/></g></g>
+<g id="dw-outboard"><path class="dr-body" d="M-24-46q-1-13 10-14H-2q9 1 8 11L4-34h-26z"/><path class="dr-tone" d="M-20-34H2l1 26h-20z"/><path class="dr-fine" d="M-22-40H5"/></g>
+<g id="dw-water"><path class="dr-wave" d="M8 134q10-5 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0"/><path class="dr-ripple" d="M40 144h60M118 144h110M250 144h34M80 153h96M196 153h30"/></g>
+<symbol id="sil-suv" viewBox="0 0 320 180">
+<path class="dr-ground" d="M26 150h272"/>
+<path class="dr-body" d="M27 133.5l-6-2q-4-2.5-4.3-10l1.3-20q.6-7 4-12l4.5-9 12-26.5q2-4.5 8-5.2c26-2.6 56-3.8 84-3.3 20 .4 34 3 45 8.8L214 81c26 1 52 4 71 10.5 8.5 3 12 8 13 15l1.8 13q.7 8-3 11.5l-5 2.5h-20.7a27 27 0 1 0-53.2 0L103.6 134.5a27 27 0 1 0-53.2-1z"/>
+<path class="dr-shade" d="M105 123h111l1 11-113 .8zM19 118l24 1 5 14-21 .5-6-2q-2.5-2-2-13.5zM299 116l-24 2.5-2 15h18.5l5-2.5q3-3 2.5-15z"/>
+<path class="dr-glass" d="M136 51.5c18 0 30 2.5 39 8L203 80.5l-66 .8zM131 51.5l.8 29.9-45 .4 4.6-28.3q18-1.8 39.6-2zM85.5 54l-4.7 27.9-24-.3 8.7-22q1.7-4 6.5-4.5z"/>
+<path class="dr-fine" d="M20 99c56-5 180-6 268 4M134 81.5l1.5 41.5M207 82c5 12 5 28 1 41M83.5 82c-3 10-1 18 5 24M88 91.5h11M142 92.5h11M288 121h11M62 47.5l4-2.5h84l6 3"/>
+<path class="dr-ink" d="M20.5 92l12-2.2 2.5 6-15.5 3.7zM297.5 103.5L280 97q-4-.5-1.5 2.5l19.5 9z"/>
+<path class="dr-body" d="M199 80l3.5-7q7-2 9 1l-1.5 6z"/>
+<use href="#dw-wheel" transform="translate(77 128)scale(1.1)"/><use href="#dw-wheel" transform="translate(244 128)scale(1.1)"/>
+</symbol>
+<symbol id="sil-moto" viewBox="0 0 320 180">
+<path class="dr-ground" d="M44 150h232"/>
+<use href="#dw-spoke" transform="translate(78 114)scale(1.8)"/><use href="#dw-spoke" transform="translate(244 114)scale(1.8)"/>
+<path class="dr-body" d="M75 118.5l-1.5-7L138 95l10 4-4 11z"/>
+<path class="dr-tone" d="M146 78l50-6 9 20-10 28-46 4-11-18z"/>
+<path class="dr-fine" d="M160 82l30-4M161 88l31-4M162 94l32-4M163 100l32-4M152 112l44-3"/>
+<path class="dr-body" d="M196 98c2 14-4 22-16 24l-78 3.5q-8 0-14 6l-17-6q14-13 32-13l62-2.5c10-.5 14-5 15-13z"/>
+<path class="dr-line" d="M204 56l-54 48M150 66l-4 38M204 56l-8 44"/>
+<path class="dr-body" d="M240 117l-30.5-74 7-2.5 34 72.5q-4 6-10.5 4z"/>
+<path class="dr-body" d="M206 86a47 47 0 0 1 62-7l-3.5 5a41 41 0 0 0-54 6z"/>
+<path class="dr-tone" d="M212 41q12-6 19 1 3 9-3 17l-12 2z"/><path class="dr-ink" d="M229.5 43q3 7-2 14.5l-4-14z"/>
+<path class="dr-tone" d="M144 60c-14-1-26-5-38-10L70 40l-7 4 9 9 32 12 42 7z"/>
+<path class="dr-body" d="M142 61c4-13 18-20 38-19 16 .8 25 6 27 14l-9 17-48 4q-8-6-8-16z"/>
+<path class="dr-fine" d="M152 62c12-7 28-9 44-6M70 47l34 10M63 46L44 72l-5 1"/>
+<path class="dr-line" d="M214 41l-7-8-18-3"/><path class="dr-ink" d="M194 28.5l-13-2.5-.8 4.5 13 2.7z"/>
+<path class="dr-line" d="M207 33l-9-11"/><path class="dr-tone" d="M190 16l10-1 2 7-9 2z"/>
+<path class="dr-line" d="M136 120l-9 7"/>
+</symbol>
+<symbol id="sil-boat" viewBox="0 0 320 180">
+<use href="#dw-outboard" transform="translate(31 142)"/>
+<path class="dr-tone" d="M84 95l3-14q1-4 5-4h7q4 0 5 4l3 14zM36 95q1-9 9-9h26q7 0 8 9z"/>
+<path class="dr-glass" d="M206 91.5L181 67q-2-1.6-5-1.2l-25 4.2q-3 .5-4.5 3.5L137 95z"/>
+<path class="dr-body" d="M30 94.5L37 134h224c24-9 39-28 46-51-8-.6-20 .2-34 2.5-42 6.5-86 9-134 9.3z"/>
+<path class="dr-shade" d="M32.5 107c80 3 190 1.5 268.5-8l-4 9c-72 9.5-186 11-262.7 8.5z"/>
+<path class="dr-fine" d="M176 66l5 27M35.5 126c74 3 160 2.5 238-1"/>
+<path class="dr-line" d="M216 89l5-12 62-8 6 13M246 86l2-12M272 82.5l1.5-12"/>
+<use href="#dw-water"/>
+</symbol>
+<symbol id="sil-plane" viewBox="0 0 320 180">
+<path class="dr-ground" d="M64 152h196"/>
+<path class="dr-tone" d="M44 86l-16-42q-.8-3 2.2-3h15q3 0 4.8 3l19 40z"/><path class="dr-fine" d="M38 41l18 42"/>
+<path class="dr-body" d="M28 91q-1-4 3-4.5l28-2.5 4 9H31q-2.5 0-3-2z"/>
+<path class="dr-body" d="M52 84l72-12 18-20q3-3 8-3h36q6 0 10 4l19 18 46 7q14 3 15 14 0 12-15 14-60 8-111 5C116 109 76 100 48 93q-3-5 4-9z"/>
+<path class="dr-glass" d="M136 72l12-14.5q2-2 5-2h13V72zM171 72V55.5h13q4 0 7 2.5L206 72z"/>
+<path class="dr-shade" d="M60 96c30 7 62 12 90 13.5 38 2 74 0 109-4.5q8-1 11-5c-60 5-140 6-210-4z"/>
+<path class="dr-fine" d="M172 72v32M206 72l-4 32M240 76v31M118 74l-6 28M247 84h18"/>
+<path class="dr-body" d="M118 100h72q5 0 5 3.5t-5 3.5h-68q-6 0-7-3.5t3-3.5z"/>
+<path class="dr-line" d="M140 107l-6 28M241 108l3 27"/><circle class="dr-tyre" cx="133" cy="142" r="8.5"/><circle class="dr-rim" cx="133" cy="142" r="3.2"/><circle class="dr-tyre" cx="245" cy="142.5" r="8"/><circle class="dr-rim" cx="245" cy="142.5" r="3"/>
+<path class="dr-body" d="M121 135q12-8 24 0l2 5h-28zM234 136q11-8 22 0l2 5h-26z"/>
+<path class="dr-ink" d="M276 86q9 1 11 6.5-2 5.5-11 6.5z"/>
+<path class="dr-prop" d="M279 92.5q-4-22 0-44 4 22 0 44zM279 92.5q-4 22 0 44 4-22 0-44z"/>
+</symbol><!--/build--></svg>
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="./" aria-label="CarFinder home"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.75" y="2.75" width="14.5" height="18.5" rx="1.5"/><path d="M8 7.5h8M8 11h8"/><path class="mark-total" d="M8 16.25h8"/></svg><span>CarFinder</span></a>
@@ -194,6 +324,7 @@ pre.code .c{color:var(--muted)}
 
 <main id="main">
 <section class="hero" aria-labelledby="hero-h">
+  <div class="hero-stage">
   <div class="wrap cols">
     <div class="hero-copy">
       <h1 id="hero-h">The sticker the dealer never prints.</h1>
@@ -203,45 +334,63 @@ pre.code .c{color:var(--muted)}
         <a class="btn btn-secondary" href="tax/">Car sales tax by state</a>
       </div>
     </div>
+    <div class="hero-car" aria-hidden="true">
+      <span class="callout"></span>
+      <svg class="sil" viewBox="0 0 960 372" focusable="false">
+<defs>
+<g id="hc-wheel"><circle class="dr-tyre" r="73"/><circle class="hc-wall" r="64"/><g class="dr-spin"><circle class="dr-rim" r="50"/><circle class="dr-shade" r="30"/><circle class="dr-fine" r="30"/><g id="hc-spoke"><path class="hc-part" d="M-6.2-11L-15.5-45.6a48 48 0 0 1 8.6-2L-.9-14.6 0-13l.9-1.6L6.9-47.6a48 48 0 0 1 8.6 2L6.2-11z"/></g><use href="#hc-spoke" transform="rotate(72)"/><use href="#hc-spoke" transform="rotate(144)"/><use href="#hc-spoke" transform="rotate(216)"/><use href="#hc-spoke" transform="rotate(288)"/><circle class="hc-part" r="12.5"/><circle class="dr-ink" r="5"/></g></g>
+</defs>
+<g id="hc">
+<path class="hc-under" d="M131 318a87 87 0 0 1 172 4zM667 322a87 87 0 0 1 172-.5zM296 316h378v9H296z"/>
+<path class="dr-body" d="M131 318L66 311q-20-2.5-29-18L25 266q-5-11-4.5-24l1.5-26q.6-9 7-13.5l-1.5-22q-1-17 6-32L66 78q6.5-15 23-19 34-8 90-12.800 60-4.200 125-4.200 66 0 112 5.5 48 6 88 24.5c50 23 98 52 144 82.5 70 4.5 142 12.5 206 28.5 34 8.5 56 17.5 66 33.5q8 13 9.5 30l3 30q1.5 22-8 35-7 10-24 10.5l-61 .5a87 87 0 0 0-172 0H303a87 87 0 0 0-172-4z"/>
+<path class="dr-shade" d="M131 317l-65-6q-19-2.5-28.5-18l-6-13 73.5-3.5q14-1 20-13a99 99 0 0 1 189 26l7 13h330l7-14a99 99 0 0 1 187-23q8 14 25 13l59.5-4q1 18-7.5 28.5-7 10-24 10.5l-60 .5a87 87 0 0 0-172 0H303a87 87 0 0 0-172-4z"/>
+<path class="dr-glass" d="M400 61c42 .4 74 6 98 17.5 34 18 72 42 107 69.5q4 4-2 4.5L402 151zM384 60.5l3 90L238 147.5q-5-.5-4-5.5l15-73q1.5-7 9-7.5 58-1.800 126-1zM233 62.5l-17.5 84L122 143.5q-10-.5-6-10l24-56q4-9 14-10 38-3.6 79-5z"/>
+<path class="hc-seat" d="M430 150.5l-10-29.5q-3-10 7-12l14-2q9-1 12 8l13 36zM424 103l-3-16q-1-8 7-9l11-1q8 0 9 7l2 16q0 6-7 6.5l-11 1q-7 0-8-4.5zM280 147.5l-8-26.5q-3-10 7-12l13-1.5q9-1 12 8l10 32.5zM275 103l-3-15q-1-8 7-9l10-1q8 0 9 7l2 15q0 6-7 6.5l-10 1q-7 0-8-4.5zM546 151.800q-14-13.800-8-30.800 2-6 6-4 5 2 3 8-4 14 9 27z"/>
+<path class="hc-shine" d="M446 63l35 9-62 79h-15zM492 77l10 5-55 69h-9zM196 65l20-1.5-44 81-16-.5zM266 62h16l-42 66 5-26z"/>
+<path class="dr-fine" d="M392 60l4 92q-2 80 4 159M603 152c16 38 14 104-9 156M231 147c-10 26-18 44 4 55 46 20 70 52 74 98M42 214c70-14 180-26 290-32 210-10 390-1 530 27M320 270c90-9 180-10 268-3M66 79c20-3.5 42-6 62-7.5M36 150c20-3 44-5 66-6M505 71c48 22 98 52 140 84M652 158l-34-4M664 160q90 6 158 24M102 214h23l1.5 21h-25zM24 238c22-3.5 42-4.5 62-4.5"/>
+<path class="dr-line" d="M128 53l12-13q3-4 9-4l262 2q7 0 12 4l16 11"/>
+<path class="hc-part" d="M250 188q0-5 5-5h31q5 0 5 4.5t-5 4.5h-31q-5 0-5-4zM410 188q0-5 5-5h31q5 0 5 4.5t-5 4.5h-31q-5 0-5-4zM846 268l76-6 2 8-74 7z"/>
+<path class="dr-ink" d="M28.5 178l45.5-8q9-1 8 7l-3 12q-2 6-9 7l-40.5 6.5zM874 188q28 8 40 21 6 8 8 17-22-2-45-12-9-4-9-13 0-8 6-13zM926 240l4.5 30-11.5-2-9-25q8-4 16-3z"/>
+<path class="hc-lamp" d="M34 182l38-6.5-2.5 11q-1 3-4.5 3.5l-31 4.5zM880 195q20 6 30 17-16-1-31-8-3-5 1-9z"/>
+<path class="dr-body" d="M590 151l7-23q2.5-8 11-8l21 1q9 .6 8 9l-3 16q-1 6-8 6z"/><path class="dr-fine" d="M596 142l37 1"/>
+<g class="hc-label"><path class="hc-paper" d="M322 74.5h50a2.5 2.5 0 0 1 2.5 2.5v62a2.5 2.5 0 0 1-2.5 2.5h-50a2.5 2.5 0 0 1-2.5-2.5V77a2.5 2.5 0 0 1 2.5-2.5z"/><path class="hc-print" d="M319.5 78.5h55M327 90h28M327 99h40M327 107h40M327 115h40"/><path class="hc-total" d="M327 129h40"/></g>
+<use href="#hc-wheel" transform="translate(216 299)"/><use href="#hc-wheel" transform="translate(754 299)"/>
+</g>
+</svg>
+    </div>
     <div class="hero-sticker">
       <figure class="sticker" id="sticker" aria-labelledby="sticker-cap">
         <div class="sticker-head">
           <span class="label">Vehicle</span>
-          <p class="sticker-model" id="sticker-cap">2026 Toyota RAV4, base trim</p>
-          <p>Lists at <span class="fig">$31,900</span> to <span class="fig">$43,300</span> across its trims</p>
+          <p class="sticker-model" id="sticker-cap" data-k="car">2027 Toyota RAV4, base trim</p>
+          <p>Lists at <span class="fig" data-k="low">$32,300</span> to <span class="fig" data-k="top">$43,900</span> across its trims</p>
         </div>
         <div class="sticker-for">
           <span class="label" id="for-l">Priced for</span>
-          <div class="seg" role="group" aria-labelledby="for-l">
-            <button type="button" data-st="TX" aria-pressed="true" aria-label="Texas">TX</button>
-            <button type="button" data-st="CA" aria-pressed="false" aria-label="California">CA</button>
-            <button type="button" data-st="FL" aria-pressed="false" aria-label="Florida">FL</button>
-            <button type="button" data-st="MT" aria-pressed="false" aria-label="Montana">MT</button>
-            <button type="button" data-st="WA" aria-pressed="false" aria-label="Washington">WA</button>
-          </div>
+          <div class="seg" role="group" aria-labelledby="for-l"><!--build:states--><button type="button" data-st="TX" aria-pressed="true" aria-label="TX, Texas" data-n="Texas" data-s="texas" data-taxl="Sales tax, 6.25%" data-tax="$2,118" data-doc="$225" data-total="$36,588" data-high="$38,389" data-trade="A $15,000 trade-in saves $938 in tax.">TX</button><button type="button" data-st="CA" aria-pressed="false" aria-label="CA, California" data-n="California" data-s="california" data-taxl="Sales tax, 8.75% average" data-tax="$2,966" data-doc="$85" data-total="$37,296" data-high="$39,139" data-trade="No trade-in credit: California taxes the full price.">CA</button><button type="button" data-st="FL" aria-pressed="false" aria-label="FL, Florida" data-n="Florida" data-s="florida" data-taxl="Sales tax, 6% plus county" data-tax="$2,084" data-doc="$1,299" data-total="$37,628" data-high="$39,424" data-trade="A $15,000 trade-in saves $900 in tax.">FL</button><button type="button" data-st="MT" aria-pressed="false" aria-label="MT, Montana" data-n="Montana" data-s="montana" data-taxl="Sales tax, none" data-tax="$0" data-doc="$399" data-total="$34,644" data-high="$36,339" data-trade="No sales tax, so a trade-in has none to reduce.">MT</button><button type="button" data-st="WA" aria-pressed="false" aria-label="WA, Washington" data-n="Washington" data-s="washington" data-taxl="Sales tax, 10.1% typical" data-tax="$3,423" data-doc="$200" data-total="$37,868" data-high="$39,734" data-trade="A $15,000 trade-in saves $1,515 in tax.">WA</button><!--/build--></div>
         </div>
         <div class="sticker-body">
           <ul class="receipt">
-            <li class="receipt-row"><span>Base price (MSRP)</span><span class="leader"></span><span class="amt">$31,900</span></li>
-            <li class="receipt-row"><span>Destination charge</span><span class="leader"></span><span class="amt">$1,450</span></li>
-            <li class="receipt-row receipt-sub"><span>Dealer price, at sticker</span><span class="leader"></span><span class="amt">$33,350</span></li>
-            <li class="receipt-row"><span data-k="taxl">Sales tax, 6.25%</span><span class="leader"></span><span class="amt" data-k="tax">$2,084</span></li>
-            <li class="receipt-row"><span>Dealer doc fee, typical</span><span class="leader"></span><span class="amt" data-k="doc">$225</span></li>
+            <li class="receipt-row"><span>Base price (MSRP)</span><span class="leader"></span><span class="amt" data-k="msrp">$32,300</span></li>
+            <li class="receipt-row"><span>Destination charge</span><span class="leader"></span><span class="amt" data-k="dest">$1,595</span></li>
+            <li class="receipt-row receipt-sub"><span>Dealer price, at sticker</span><span class="leader"></span><span class="amt" data-k="dealer">$33,895</span></li>
+            <li class="receipt-row"><span data-k="taxl">Sales tax, 6.25%</span><span class="leader"></span><span class="amt" data-k="tax">$2,118</span></li>
+            <li class="receipt-row"><span>Dealer fees, typical</span><span class="leader"></span><span class="amt" data-k="doc">$225</span></li>
             <li class="receipt-row"><span>Title, registration, plates</span><span class="leader"></span><span class="amt">$350</span></li>
-            <li class="receipt-row receipt-total"><span data-k="totl">Drive-off in Texas</span><span class="leader"></span><span class="amt" data-k="total" aria-live="polite">$36,009</span></li>
+            <li class="receipt-row receipt-total"><span data-k="totl">Drive-off in Texas</span><span class="leader"></span><span class="amt" data-k="total" aria-live="polite">$36,588</span></li>
           </ul>
         </div>
         <div class="sticker-fine">
-          <p>Dealers sell the RAV4 at or above sticker this month; at the typical markup the drive-off is <b data-k="high">$37,781</b>. <span data-k="trade">A $15,000 trade-in saves $938 in tax.</span></p>
-          <p>Rates as of 29 September 2026. The rule and its source: <a data-k="link" href="tax/texas/">Texas car sales tax</a>.</p>
+          <p>Dealers sell the RAV4 at or above sticker this month; at the typical markup the drive-off is <b data-k="high">$38,389</b>. <span data-k="trade">A $15,000 trade-in saves $938 in tax.</span></p>
+          <p>Rates as of 23 December 2026. The rule and its source: <a data-k="link" href="tax/texas/">Texas car sales tax</a>.</p>
         </div>
       </figure>
     </div>
-
-    <div class="hero-meta">
-      <p class="muted">Free and open source. It runs in your browser, phones included, and asks for nothing: no account, no email, no phone number.</p>
-      <p class="asof">Cars compiled 29 September 2026, bikes and boats 10 October, aircraft 12 October. Version 1.3.0. Estimates to bargain within, not quotes.</p>
-    </div>
+  </div>
+  </div>
+  <div class="wrap cols hero-foot">
+    <p class="muted">Free and open source. It runs in your browser, phones included, and asks for nothing: no account, no email, no phone number.</p>
+    <p class="asof">Cars compiled 29 September 2026, bikes and boats 10 October, aircraft 12 October; some US car prices and the 2027 tax rules checked 23 December. Version 1.4.0. Estimates to bargain within, not quotes.</p>
   </div>
 </section>
 
@@ -252,11 +401,54 @@ pre.code .c{color:var(--muted)}
       <p class="muted">Car sites show the sticker. Dealers steer you to the monthly payment. CarFinder puts all three numbers side by side, for your state.</p>
     </div>
     <div class="section-body">
+      <figure class="climb" data-draw aria-label="One Toyota RAV4, base trim, from list price to drive-off price">
+        <!--build:climb--><div class="climb-plot" style="--list:4.29%;--dlo:27.07%;--dhi:51.28%;--lo:65.55%;--hi:91.27%">
+<div class="step s1"><p><b>List</b> <span class="fig">$32,300</span></p><i class="dots"></i><i class="pt"></i><small>+ $1,595 destination</small></div>
+<div class="step s2"><p><b>Dealer</b> <span class="fig">$33,895 to $35,590</span></p><i class="band"></i><small>at sticker, up to 5% over</small></div>
+<div class="step s3"><p><b>Drive-off in Texas</b> <span class="fig">$36,588 to $38,389</span></p><i class="dots"></i><i class="band"></i><small>+ $2,693 tax, dealer fees and plates</small></div>
+<p class="climb-axis" aria-hidden="true"><span style="left:0.00%">$32k</span><span style="left:14.29%">$33k</span><span style="left:28.57%">$34k</span><span style="left:42.86%">$35k</span><span style="left:57.14%">$36k</span><span style="left:71.43%">$37k</span><span style="left:85.71%">$38k</span><span style="left:100.00%">$39k</span></p>
+</div><!--/build-->
+      </figure>
       <dl class="prices">
-        <div><dt>List</dt><dd>The maker's price, from the base trim to the top one, with the mandatory destination charge underneath.</dd><dd class="ex">RAV4<b>$31,900 to $43,300</b>plus $1,450 destination</dd></div>
-        <div><dt>Dealer</dt><dd>The band dealers really sell that model in this month: at sticker, a little under, or deep discounts.</dd><dd class="ex">RAV4, base trim<b>$33,350 to $35,018</b>at or above sticker</dd></div>
-        <div><dt>Drive-off</dt><dd>The estimated total once your state's tax, title, doc fee and registration are added. The number that leaves your account.</dd><dd class="ex">RAV4 in Texas<b>$36,009 to $37,781</b>tax, fees and plates in</dd></div>
+        <div><dt>List</dt><dd>The maker's price, from the base trim to the top one (<span class="fig"><!--build:trims-->$32,300 to $43,900<!--/build--></span> for the RAV4), with the mandatory destination charge underneath.</dd></div>
+        <div><dt>Dealer</dt><dd>The band dealers really sell that model in this month: at sticker, a little under, or deep discounts.</dd></div>
+        <div><dt>Drive-off</dt><dd>The estimated total once your state's tax, dealer fees, title and registration are added. The number that leaves your account.</dd></div>
       </dl>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="tax" aria-labelledby="tax-h">
+  <div class="wrap cols">
+    <div class="section-head">
+      <h2 class="title" id="tax-h">Same car, same price, <!--build:apart-->$3,577<!--/build--> apart</h2>
+      <p class="muted">A base RAV4 at sticker, driven off in every state. Each one has its own page with the rate, the trade-in rule, a worked example and the document the rule comes from.</p>
+    </div>
+    <div class="section-body">
+      <!--build:map--><figure class="statemap" data-draw>
+<ul class="map" aria-label="Drive-off price by state"><li style="grid-area:1/1"><a class="q0" style="--i:0" href="tax/alaska/" aria-label="AK, Alaska: $34,494" data-x="0" data-t="Alaska, no sales tax"><b>AK</b><span>$34,494</span></a></li><li style="grid-area:1/11"><a class="q4" style="--i:22" href="tax/maine/" aria-label="ME, Maine: $36,708" data-x="61.9" data-t="Maine, 5.5%"><b>ME</b><span>$36,708</span></a></li><li style="grid-area:2/10"><a class="q4" style="--i:27" href="tax/vermont/" aria-label="VT, Vermont: $36,874" data-x="66.5" data-t="Vermont, 6% purchase and use tax"><b>VT</b><span>$36,874</span></a></li><li style="grid-area:2/11"><a class="q0" style="--i:3" href="tax/new-hampshire/" aria-label="NH, New Hampshire: $34,844" data-x="9.8" data-t="New Hampshire, no sales tax"><b>NH</b><span>$34,844</span></a></li><li style="grid-area:3/1"><a class="q6" style="--i:49" href="tax/washington/" aria-label="WA, Washington: $37,868" data-x="94.3" data-t="Washington, 8.1–11.3% by dealer’s city"><b>WA</b><span>$37,868</span></a></li><li style="grid-area:3/2"><a class="q4" style="--i:23" href="tax/idaho/" aria-label="ID, Idaho: $36,734" data-x="62.6" data-t="Idaho, 6%"><b>ID</b><span>$36,734</span></a></li><li style="grid-area:3/3"><a class="q0" style="--i:1" href="tax/montana/" aria-label="MT, Montana: $34,644" data-x="4.2" data-t="Montana, no sales tax"><b>MT</b><span>$34,644</span></a></li><li style="grid-area:3/4"><a class="q3" style="--i:10" href="tax/north-dakota/" aria-label="ND, North Dakota: $36,239" data-x="48.8" data-t="North Dakota, 5% motor vehicle excise tax"><b>ND</b><span>$36,239</span></a></li><li style="grid-area:3/5"><a class="q4" style="--i:29" href="tax/minnesota/" aria-label="MN, Minnesota: $36,925" data-x="68" data-t="Minnesota, 6.875% motor vehicle sales tax"><b>MN</b><span>$36,925</span></a></li><li style="grid-area:3/6"><a class="q5" style="--i:35" href="tax/illinois/" aria-label="IL, Illinois: $37,179" data-x="75.1" data-t="Illinois, 6.25–8.75% by dealer’s city"><b>IL</b><span>$37,179</span></a></li><li style="grid-area:3/7"><a class="q4" style="--i:18" href="tax/wisconsin/" aria-label="WI, Wisconsin: $36,606" data-x="59" data-t="Wisconsin, 5–7.9% by city or county"><b>WI</b><span>$36,606</span></a></li><li style="grid-area:3/8"><a class="q4" style="--i:16" href="tax/michigan/" aria-label="MI, Michigan: $36,559" data-x="57.7" data-t="Michigan, 6%"><b>MI</b><span>$36,559</span></a></li><li style="grid-area:3/9"><a class="q5" style="--i:40" href="tax/new-york/" aria-label="NY, New York: $37,301" data-x="78.5" data-t="New York, 7–8.875% by city or county"><b>NY</b><span>$37,301</span></a></li><li style="grid-area:3/10"><a class="q5" style="--i:32" href="tax/rhode-island/" aria-label="RI, Rhode Island: $37,018" data-x="70.6" data-t="Rhode Island, 7%"><b>RI</b><span>$37,018</span></a></li><li style="grid-area:3/11"><a class="q4" style="--i:30" href="tax/massachusetts/" aria-label="MA, Massachusetts: $36,958" data-x="68.9" data-t="Massachusetts, 6.25%"><b>MA</b><span>$36,958</span></a></li><li style="grid-area:4/1"><a class="q0" style="--i:2" href="tax/oregon/" aria-label="OR, Oregon: $34,664" data-x="4.8" data-t="Oregon, 0.5% vehicle privilege tax"><b>OR</b><span>$34,664</span></a></li><li style="grid-area:4/2"><a class="q6" style="--i:46" href="tax/nevada/" aria-label="NV, Nevada: $37,640" data-x="88" data-t="Nevada, 6.85–8.375% by city or county"><b>NV</b><span>$37,640</span></a></li><li style="grid-area:4/3"><a class="q4" style="--i:21" href="tax/wyoming/" aria-label="WY, Wyoming: $36,674" data-x="60.9" data-t="Wyoming, 4–7% by city or county"><b>WY</b><span>$36,674</span></a></li><li style="grid-area:4/4"><a class="q2" style="--i:5" href="tax/south-dakota/" aria-label="SD, South Dakota: $35,860" data-x="38.2" data-t="South Dakota, 4% motor vehicle excise tax"><b>SD</b><span>$35,860</span></a></li><li style="grid-area:4/5"><a class="q3" style="--i:8" href="tax/iowa/" aria-label="IA, Iowa: $36,120" data-x="45.5" data-t="Iowa, 5% one-time registration fee"><b>IA</b><span>$36,120</span></a></li><li style="grid-area:4/6"><a class="q4" style="--i:26" href="tax/indiana/" aria-label="IN, Indiana: $36,869" data-x="66.4" data-t="Indiana, 7%"><b>IN</b><span>$36,869</span></a></li><li style="grid-area:4/7"><a class="q5" style="--i:33" href="tax/ohio/" aria-label="OH, Ohio: $37,114" data-x="73.2" data-t="Ohio, 6.5–8.25% by city or county"><b>OH</b><span>$37,114</span></a></li><li style="grid-area:4/8"><a class="q4" style="--i:24" href="tax/pennsylvania/" aria-label="PA, Pennsylvania: $36,769" data-x="63.6" data-t="Pennsylvania, 6–8% by city or county"><b>PA</b><span>$36,769</span></a></li><li style="grid-area:4/9"><a class="q5" style="--i:38" href="tax/new-jersey/" aria-label="NJ, New Jersey: $37,290" data-x="78.2" data-t="New Jersey, 6.625%"><b>NJ</b><span>$37,290</span></a></li><li style="grid-area:4/10"><a class="q5" style="--i:36" href="tax/connecticut/" aria-label="CT, Connecticut: $37,196" data-x="75.5" data-t="Connecticut, 6.35%"><b>CT</b><span>$37,196</span></a></li><li style="grid-area:5/1"><a class="q5" style="--i:39" href="tax/california/" aria-label="CA, California: $37,296" data-x="78.3" data-t="California, 7.25–11.75% by city or county"><b>CA</b><span>$37,296</span></a></li><li style="grid-area:5/2"><a class="q5" style="--i:34" href="tax/utah/" aria-label="UT, Utah: $37,134" data-x="73.8" data-t="Utah, 6.35–8.45% by dealer’s city"><b>UT</b><span>$37,134</span></a></li><li style="grid-area:5/3"><a class="q6" style="--i:45" href="tax/colorado/" aria-label="CO, Colorado: $37,630" data-x="87.7" data-t="Colorado, 7.8%"><b>CO</b><span>$37,630</span></a></li><li style="grid-area:5/4"><a class="q4" style="--i:28" href="tax/nebraska/" aria-label="NE, Nebraska: $36,917" data-x="67.7" data-t="Nebraska, 5.5–7.5% by city or county"><b>NE</b><span>$36,917</span></a></li><li style="grid-area:5/5"><a class="q6" style="--i:41" href="tax/missouri/" aria-label="MO, Missouri: $37,516" data-x="84.5" data-t="Missouri, 5.225–11.488% by city or county"><b>MO</b><span>$37,516</span></a></li><li style="grid-area:5/6"><a class="q4" style="--i:31" href="tax/kentucky/" aria-label="KY, Kentucky: $36,963" data-x="69" data-t="Kentucky, 6% motor vehicle usage tax"><b>KY</b><span>$36,963</span></a></li><li style="grid-area:5/7"><a class="q4" style="--i:25" href="tax/west-virginia/" aria-label="WV, West Virginia: $36,854" data-x="66" data-t="West Virginia, 6% titling privilege tax"><b>WV</b><span>$36,854</span></a></li><li style="grid-area:5/8"><a class="q4" style="--i:19" href="tax/virginia/" aria-label="VA, Virginia: $36,647" data-x="60.2" data-t="Virginia, 4.15% motor vehicle sales and use tax"><b>VA</b><span>$36,647</span></a></li><li style="grid-area:5/9"><a class="q5" style="--i:37" href="tax/maryland/" aria-label="MD, Maryland: $37,248" data-x="77" data-t="Maryland, 6.5% titling excise tax"><b>MD</b><span>$37,248</span></a></li><li style="grid-area:5/10"><a class="q3" style="--i:15" href="tax/delaware/" aria-label="DE, Delaware: $36,485" data-x="55.7" data-t="Delaware, 4.25% document fee"><b>DE</b><span>$36,485</span></a></li><li style="grid-area:6/2"><a class="q6" style="--i:47" href="tax/arizona/" aria-label="AZ, Arizona: $37,709" data-x="89.9" data-t="Arizona, 5.6–11.1% by dealer’s city"><b>AZ</b><span>$37,709</span></a></li><li style="grid-area:6/3"><a class="q3" style="--i:7" href="tax/new-mexico/" aria-label="NM, New Mexico: $36,031" data-x="43" data-t="New Mexico, 4% motor vehicle excise tax"><b>NM</b><span>$36,031</span></a></li><li style="grid-area:6/4"><a class="q6" style="--i:48" href="tax/kansas/" aria-label="KS, Kansas: $37,793" data-x="92.2" data-t="Kansas, 6.5–10.75% by city or county"><b>KS</b><span>$37,793</span></a></li><li style="grid-area:6/5"><a class="q4" style="--i:20" href="tax/arkansas/" aria-label="AR, Arkansas: $36,652" data-x="60.3" data-t="Arkansas, 6.5% + local"><b>AR</b><span>$36,652</span></a></li><li style="grid-area:6/6"><a class="q6" style="--i:42" href="tax/tennessee/" aria-label="TN, Tennessee: $37,528" data-x="84.8" data-t="Tennessee, 7% + local"><b>TN</b><span>$37,528</span></a></li><li style="grid-area:6/7"><a class="q3" style="--i:9" href="tax/north-carolina/" aria-label="NC, North Carolina: $36,167" data-x="46.8" data-t="North Carolina, 3% highway use tax"><b>NC</b><span>$36,167</span></a></li><li style="grid-area:6/8"><a class="q1" style="--i:4" href="tax/south-carolina/" aria-label="SC, South Carolina: $35,334" data-x="23.5" data-t="South Carolina, 5% infrastructure maintenance fee"><b>SC</b><span>$35,334</span></a></li><li style="grid-area:6/9"><a class="q2" style="--i:6" href="tax/district-of-columbia/" aria-label="DC, District of Columbia: $35,892" data-x="39.1" data-t="District of Columbia, 1–11% titling excise tax"><b>DC</b><span>$35,892</span></a></li><li style="grid-area:7/4"><a class="q3" style="--i:12" href="tax/oklahoma/" aria-label="OK, Oklahoma: $36,369" data-x="52.4" data-t="Oklahoma, 4.5% sales and excise tax"><b>OK</b><span>$36,369</span></a></li><li style="grid-area:7/5"><a class="q6" style="--i:50" href="tax/louisiana/" aria-label="LA, Louisiana: $38,071" data-x="100" data-t="Louisiana, 10%"><b>LA</b><span>$38,071</span></a></li><li style="grid-area:7/6"><a class="q3" style="--i:11" href="tax/mississippi/" aria-label="MS, Mississippi: $36,365" data-x="52.3" data-t="Mississippi, 5%"><b>MS</b><span>$36,365</span></a></li><li style="grid-area:7/7"><a class="q3" style="--i:13" href="tax/alabama/" aria-label="AL, Alabama: $36,400" data-x="53.3" data-t="Alabama, 4%"><b>AL</b><span>$36,400</span></a></li><li style="grid-area:7/8"><a class="q6" style="--i:43" href="tax/georgia/" aria-label="GA, Georgia: $37,611" data-x="87.1" data-t="Georgia, 7% title ad valorem tax (TAVT)"><b>GA</b><span>$37,611</span></a></li><li style="grid-area:8/1"><a class="q3" style="--i:14" href="tax/hawaii/" aria-label="HI, Hawaii: $36,437" data-x="54.3" data-t="Hawaii, 4.712% general excise tax"><b>HI</b><span>$36,437</span></a></li><li style="grid-area:8/4"><a class="q4" style="--i:17" href="tax/texas/" aria-label="TX, Texas: $36,588" data-x="58.5" data-t="Texas, 6.25%"><b>TX</b><span>$36,588</span></a></li><li style="grid-area:8/9"><a class="q6" style="--i:44" href="tax/florida/" aria-label="FL, Florida: $37,628" data-x="87.6" data-t="Florida, 6% + local"><b>FL</b><span>$37,628</span></a></li></ul>
+<div class="map-key"><p class="map-ends"><span>Alaska <b>$34,494</b></span><span>Louisiana <b>$38,071</b></span></p><p class="map-now" aria-hidden="true">State<b></b></p><div class="ramp" aria-hidden="true"><i class="q0" style="--w:506"></i><i class="q1" style="--w:500"></i><i class="q2" style="--w:500"></i><i class="q3" style="--w:500"></i><i class="q4" style="--w:500"></i><i class="q5" style="--w:500"></i><i class="q6" style="--w:571"></i><i class="at"></i></div><p class="map-ticks" aria-hidden="true"><span style="--x:14.1%">$35k</span><span style="--x:28.1%">$35.5k</span><span style="--x:42.1%">$36k</span><span style="--x:56.1%">$36.5k</span><span style="--x:70.1%">$37k</span><span style="--x:84%">$37.5k</span></p></div>
+<figcaption class="fine">2027 Toyota RAV4, base trim, bought at $33,895, with each state’s tax, typical dealer fees and about $350 for title and plates. Estimates; pick a state for its rule and the source.</figcaption>
+</figure><!--/build-->
+      <table class="data-table states">
+        <thead><tr><th scope="col">State</th><th scope="col">Tax on the car</th><th scope="col">Trade-in credit</th><th scope="col" class="num">Dealer fees</th><th scope="col" class="num">Drive-off</th></tr></thead>
+        <tbody><!--build:table-->
+          <tr><td><a href="tax/montana/">Montana</a></td><td class="rule">No sales tax</td><td class="rule">No tax to reduce</td><td class="num">$399</td><td class="num total">$34,644</td></tr>
+          <tr><td><a href="tax/oregon/">Oregon</a></td><td class="rule">0.5% vehicle privilege tax</td><td class="rule">No</td><td class="num">$250</td><td class="num total">$34,664</td></tr>
+          <tr><td><a href="tax/north-carolina/">North Carolina</a></td><td class="rule">3% highway use tax</td><td class="rule">Yes</td><td class="num">$879</td><td class="num total">$36,167</td></tr>
+          <tr><td><a href="tax/texas/">Texas</a></td><td class="rule">6.25%</td><td class="rule">Yes</td><td class="num">$225</td><td class="num total">$36,588</td></tr>
+          <tr><td><a href="tax/california/">California</a></td><td class="rule">7.25–11.75% by city or county</td><td class="rule">No</td><td class="num">$85</td><td class="num total">$37,296</td></tr>
+          <tr><td><a href="tax/new-york/">New York</a></td><td class="rule">7–8.875% by city or county</td><td class="rule">Yes</td><td class="num">$175</td><td class="num total">$37,301</td></tr>
+          <tr><td><a href="tax/florida/">Florida</a></td><td class="rule">6% + local</td><td class="rule">Yes</td><td class="num">$1,299</td><td class="num total">$37,628</td></tr>
+          <tr><td><a href="tax/washington/">Washington</a></td><td class="rule">8.1–11.3% by dealer’s city</td><td class="rule">Yes</td><td class="num">$200</td><td class="num total">$37,868</td></tr>
+          <!--/build--></tbody>
+      </table>
+      <p class="fine" style="margin-top:12px"><!--build:basis-->Dealer price $33,895 in every row, title and plates about $350; California at its 8.75% average, Florida with 1% of local tax on the first $5,000, New York at its 8.5% average and Washington at a typical 10.1%. Dealer fees are the legal limit on the doc fee in California, New York, Oregon and Washington, the $225 filing threshold in Texas, and estimates in Florida, Montana and North Carolina.<!--/build--> Rates as of 23 December 2026, dealer fees 25 December.</p>
+      <p class="prose" style="margin-top:24px">Enter a trade-in in the app and the tax is charged the way your state charges it: on the price less the trade-in in 42 states, on the full price in California, Virginia, Hawaii, Oregon and DC, with Michigan's credit capped at $12,000.</p>
+      <div class="links-row">
+        <a class="btn btn-secondary" href="tax/">Car sales tax in every state</a>
+        <a class="btn btn-secondary" href="trade-in-credit/">Trade-in tax credit by state</a>
+      </div>
     </div>
   </div>
 </section>
@@ -271,17 +463,17 @@ pre.code .c{color:var(--muted)}
       <div class="trick-grid">
         <div class="prose">
           <p>A monthly payment is a price with the loan term hidden inside it. Keep the payment the same, stretch the loan, and a more expensive car fits the same budget. The dealer chooses the term, and you negotiate against yourself.</p>
-          <p class="muted">The table uses the loan defaults on CarFinder's US tab: 7% APR and 10% down. The $399 is an example figure; the arithmetic is real, and every assumption is editable in the app.</p>
+          <p class="muted">The figures use the loan defaults on CarFinder's US tab: 7% APR and 10% down. The $399 is an example figure; the arithmetic is real, and every assumption is editable in the app.</p>
         </div>
-        <table class="data-table term">
-          <caption>$399 a month buys a car priced at about</caption>
-          <tbody>
-            <tr><th scope="row">60 months</th><td class="num">$22,400</td></tr>
-            <tr><th scope="row">72 months</th><td class="num">$26,000</td></tr>
-            <tr><th scope="row">84 months</th><td class="num">$29,400</td></tr>
-            <tr><th scope="row">Same payment, spread</th><td class="num">$7,000</td></tr>
-          </tbody>
-        </table>
+        <figure class="term" data-draw>
+          <figcaption>$399 a month buys a car priced at about</figcaption>
+          <dl>
+            <div><dt>60 months</dt><dd>$22,400</dd><span class="bar" aria-hidden="true"><i style="--w:76.2%"></i></span></div>
+            <div><dt>72 months</dt><dd>$26,000</dd><span class="bar" aria-hidden="true"><i style="--w:76.2%"></i><i style="--w:12.2%"></i></span></div>
+            <div><dt>84 months</dt><dd>$29,400</dd><span class="bar" aria-hidden="true"><i style="--w:76.2%"></i><i style="--w:23.8%"></i></span></div>
+            <div><dt>Same payment, spread</dt><dd>$7,000</dd></div>
+          </dl>
+        </figure>
       </div>
       <p class="punch">Walk in knowing the drive-off number. Bargain inside it; never accept above it.</p>
     </div>
@@ -295,10 +487,16 @@ pre.code .c{color:var(--muted)}
       <p class="muted">Switch to motorcycles, boats or aircraft and nothing is a car in disguise: the price basis, fees, filters and glossary are the ones that market uses for that vehicle.</p>
     </div>
     <div class="section-body">
+      <div class="lineup" data-draw aria-hidden="true">
+        <a href="carfinder.html" tabindex="-1" style="--w:20.2%;--wp:27%"><svg class="sil" viewBox="0 30 320 121"><use href="#sil-suv" width="320" height="180"/></svg></a>
+        <a href="carfinder.html?v=moto" tabindex="-1" style="--w:10.9%;--wp:17%"><svg class="sil" viewBox="0 10 320 141"><use href="#sil-moto" width="320" height="180"/></svg></a>
+        <a href="carfinder.html?v=boat" tabindex="-1" style="--w:25.3%;--wp:25%"><svg class="sil" viewBox="0 40 320 111"><use href="#sil-boat" width="320" height="180"/></svg></a>
+        <a href="carfinder.html?v=air" tabindex="-1" style="--w:40%;--wp:28%"><svg class="sil" viewBox="0 30 320 121"><use href="#sil-plane" width="320" height="180"/></svg></a>
+      </div>
       <table class="data-table vt">
         <thead><tr><th scope="col">Vertical</th><th scope="col" class="num">Rows</th><th scope="col">Final price</th><th scope="col">What the breakdown adds</th></tr></thead>
         <tbody>
-          <tr><td>Cars and trucks</td><td class="num">2,729</td><td><span class="pname">Drive-off</span></td><td>Sales tax by state or city, dealer doc fee, title and plates, the trade-in rule. Filters for body, fuel, MPG and electric range.</td></tr>
+          <tr><td>Cars and trucks</td><td class="num">2,729</td><td><span class="pname">Drive-off</span></td><td>Sales tax by state or city, dealer fees, title and plates, the trade-in rule. Filters for body, fuel, MPG and electric range.</td></tr>
           <tr><td>Motorcycles and scooters</td><td class="num">1,444</td><td><span class="pname">Ride-away</span></td><td>Freight and setup, tax, plates, compulsory insurance, and the licence class you need: A1, A2, LAMS, CBT, M endorsement.</td></tr>
           <tr><td>Boats and jet skis</td><td class="num">556</td><td><span class="pname">On the water</span></td><td>Freight and commissioning, the boat sales-tax caps (Florida $18,000, Virginia $2,000), registration by length, trailer plates.</td></tr>
           <tr><td>Planes, jets and helicopters</td><td class="num">971</td><td><span class="pname">Delivered</span></td><td>Sales tax, VAT or GST with the aircraft exemptions and caps, duty, registration; insurance, hangar and annual costs as information.</td></tr>
@@ -318,7 +516,7 @@ pre.code .c{color:var(--muted)}
     </div>
     <div class="section-body">
       <ul class="countries">
-        <li><div class="hd"><span class="tag">US</span><h3>United States</h3><span class="n fig">952</span></div><p class="basis">MSRP</p><p>Sales tax by state, with every city and county in California and New York; the trade-in rule; Georgia's TAVT and North Carolina's highway use tax; typical doc fee, title and plates.</p><p class="fine">50 states and DC</p></li>
+        <li><div class="hd"><span class="tag">US</span><h3>United States</h3><span class="n fig">952</span></div><p class="basis">MSRP</p><p>Sales tax by state, with city and county rates in California, New York, Florida, Illinois, Ohio and eleven more; the trade-in rule; Georgia's TAVT and North Carolina's highway use tax; typical dealer fees, title and plates.</p><p class="fine">50 states and DC</p></li>
         <li><div class="hd"><span class="tag">IN</span><h3>India</h3><span class="n fig">497</span></div><p class="basis">Ex-showroom</p><p>RTO road tax by state, price slab and fuel, with EV waivers; registration, HSRP plates and FASTag; first-year insurance; 1% TCS above ₹10 lakh.</p><p class="fine">States and BH series</p></li>
         <li><div class="hd"><span class="tag">CN</span><h3>China</h3><span class="n fig">392</span></div><p class="basis">厂商指导价</p><p>Purchase tax (10%, half for NEVs with the ¥15,000 cap), insurance, registration, and the plate: Shanghai's auction, Beijing's lottery, free green plates for NEVs.</p><p class="fine">8 cities and everywhere else</p></li>
         <li><div class="hd"><span class="tag">UK</span><h3>United Kingdom</h3><span class="n fig">602</span></div><p class="basis">OTR</p><p>Typical broker and dealer discounts, the Electric Car Grant where the trim qualifies, first-year VED inside the OTR, the Expensive Car Supplement flagged.</p><p class="fine">GB and Northern Ireland</p></li>
@@ -336,36 +534,6 @@ pre.code .c{color:var(--muted)}
   </div>
 </section>
 
-<section class="section" id="tax" aria-labelledby="tax-h">
-  <div class="wrap cols">
-    <div class="section-head">
-      <h2 class="title" id="tax-h">Same car, same price, $3,002 apart</h2>
-      <p class="muted">A base RAV4 at sticker, driven off in eight states. Every state has its own page with the rate, the trade-in rule, a worked example and the document the rule comes from.</p>
-    </div>
-    <div class="section-body">
-      <table class="data-table states">
-        <thead><tr><th scope="col">State</th><th scope="col">Tax on the car</th><th scope="col">Trade-in credit</th><th scope="col" class="num">Doc fee</th><th scope="col" class="num">Drive-off</th></tr></thead>
-        <tbody>
-          <tr><td><a href="tax/montana/">Montana</a></td><td class="rule">None</td><td class="rule">No tax to reduce</td><td class="num">$300</td><td class="num total">$34,000</td></tr>
-          <tr><td><a href="tax/oregon/">Oregon</a></td><td class="rule">0.5% privilege tax</td><td class="rule">No</td><td class="num">$250</td><td class="num total">$34,117</td></tr>
-          <tr><td><a href="tax/north-carolina/">North Carolina</a></td><td class="rule">3% highway use tax</td><td class="rule">Yes</td><td class="num">$700</td><td class="num total">$35,401</td></tr>
-          <tr><td><a href="tax/texas/">Texas</a></td><td class="rule">6.25%</td><td class="rule">Yes</td><td class="num">$225</td><td class="num total">$36,009</td></tr>
-          <tr><td><a href="tax/florida/">Florida</a></td><td class="rule">6%</td><td class="rule">Yes</td><td class="num">$995</td><td class="num total">$36,696</td></tr>
-          <tr><td><a href="tax/california/">California</a></td><td class="rule">7.25–11.75% by city</td><td class="rule">No</td><td class="num">$85</td><td class="num total">$36,703</td></tr>
-          <tr><td><a href="tax/new-york/">New York</a></td><td class="rule">7–8.875% by county</td><td class="rule">Yes</td><td class="num">$175</td><td class="num total">$36,710</td></tr>
-          <tr><td><a href="tax/washington/">Washington</a></td><td class="rule">9.3% typical</td><td class="rule">Yes</td><td class="num">$200</td><td class="num total">$37,002</td></tr>
-        </tbody>
-      </table>
-      <p class="fine" style="margin-top:12px">Dealer price $33,350 in every row, title and plates about $350; California at its 8.75% average and New York at its 8.5% average. Rates as of 29 September 2026.</p>
-      <p class="prose" style="margin-top:24px">Enter a trade-in in the app and the tax is charged the way your state charges it: on the price less the trade-in in 42 states, on the full price in California, Virginia, Hawaii, Oregon and DC, with Michigan's credit capped at $12,000.</p>
-      <div class="links-row">
-        <a class="btn btn-secondary" href="tax/">Car sales tax in every state</a>
-        <a class="btn btn-secondary" href="trade-in-credit/">Trade-in tax credit by state</a>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section class="section" id="action" aria-labelledby="action-h">
   <div class="wrap cols">
     <div class="section-head">
@@ -376,20 +544,20 @@ pre.code .c{color:var(--muted)}
     </div>
     <div class="span-wide clips">
       <figure class="clip-main">
-        <div class="frame"><div class="frame-bar">destinjones.github.io/carfinder</div><video autoplay muted loop playsinline poster="brand/video/hero-poster.jpg" width="1280" height="720" aria-label="CarFinder in use: picking a state, opening a car, then switching to motorcycles, boats and aircraft"><source src="brand/video/hero.webm" type="video/webm"><source src="brand/video/hero.mp4" type="video/mp4"></video><img src="brand/shots/desktop-us.webp" width="1280" height="800" alt="The CarFinder car list for the United States with sticker and drive-off prices on each card" loading="lazy"></div>
-        <figcaption><b>The whole tour</b>Pick a state, open a car, then switch to motorcycles, boats and aircraft.</figcaption>
+        <div class="frame"><div class="frame-bar">destinjones.github.io/carfinder</div><div class="clip" data-clip="hero"><img src="brand/video/hero-poster.webp" width="1280" height="720" alt="CarFinder in use: picking Texas, opening a car and its cost breakdown, comparing two cars side by side, then switching to motorcycles, boats and aircraft" loading="lazy"></div></div>
+        <figcaption><b>The whole tour</b>Pick a state, open a car, compare two, then switch to motorcycles, boats and aircraft.</figcaption>
       </figure>
       <figure class="clip-phone">
-        <div class="frame"><img src="brand/video/phone.gif" width="300" height="649" alt="On a phone: tapping a card opens the cost breakdown, the trim slider raises the total from base to top trim, then a price preset in the filter sheet narrows the list" loading="lazy"></div>
+        <div class="frame"><div class="clip" data-clip="phone"><img src="brand/video/phone-poster.webp" width="390" height="844" alt="On a phone: tapping a car opens its cost breakdown, the trim slider raises the total from base to top trim, a pull closes the sheet, and a price range in the filters narrows the list" loading="lazy"></div></div>
         <figcaption><b>On a phone</b>Tap a card for the breakdown, drag the trim slider, set a budget. 44&nbsp;px targets, one hand.</figcaption>
       </figure>
       <div class="clip-pair">
       <figure class="clip-a">
-        <div class="frame"><img src="brand/video/state.gif" width="640" height="360" alt="Changing the state from California to Texas to Oregon: the drive-off price on every card recomputes; then the SUV and Hybrid chips narrow the list" loading="lazy"></div>
-        <figcaption><b>Pick a state, every price moves</b>The sticker stays; the drive-off changes with sales tax, doc fee and plates.</figcaption>
+        <div class="frame"><div class="clip" data-clip="state"><img src="brand/video/state-poster.webp" width="1280" height="720" alt="Changing the state from Florida to Texas to Oregon: the drive-off price on every card recomputes; then the SUVs and Hybrid buttons narrow the list" loading="lazy"></div></div>
+        <figcaption><b>Pick a state, every price moves</b>The sticker stays; the drive-off changes with sales tax and dealer fees.</figcaption>
       </figure>
       <figure class="clip-b">
-        <div class="frame"><img src="brand/video/verticals.gif" width="640" height="360" alt="Switching from Cars to Motorcycles to Boats to Aircraft: the body-type chips, filters and prices change to scooters and engine sizes, jet skis and boat lengths, then helicopters, knots and nautical miles" loading="lazy"></div>
+        <div class="frame"><div class="clip" data-clip="verticals"><img src="brand/video/verticals-poster.webp" width="1280" height="720" alt="Switching from cars to motorcycles to boats to aircraft: the drawing, the types and the prices change to scooters, then jet skis, then helicopters" loading="lazy"></div></div>
         <figcaption><b>Cars, bikes, boats, aircraft</b>Engine size for bikes, length and fuel burn for boats, range in nautical miles for aircraft.</figcaption>
       </figure>
       </div>
@@ -407,7 +575,7 @@ pre.code .c{color:var(--muted)}
     <div class="section-body">
       <ol class="steps">
         <li><b>Pick cars, motorcycles, boats or aircraft, then your country</b><p>The switch at the top changes the kind of vehicle; the country menu changes the vehicles, the price basis (MSRP, ex-showroom, OTR, RRP…), the tax rules and the glossary. World pools every country in one list.</p></li>
-        <li><b>Pick your state or city</b><p>Every drive-off price recomputes for its taxes and fees. In California and New York, pick the city or county too.</p></li>
+        <li><b>Pick your state or city</b><p>Every drive-off price recomputes for its taxes and fees. In California, New York, Florida, Illinois and other states, pick the city or county too.</p></li>
         <li><b>Narrow it down</b><p>Tap the body and fuel chips, or open <kbd>Filters</kbd> for price, size, seats, drivetrain, minimum MPG and electric range. Or press <kbd>Help me choose</kbd> and answer four questions.</p></li>
         <li><b>Sort by what matters to you</b><p>Price, yearly fuel cost, MPG, electric range, horsepower, price per horsepower, seats.</p></li>
         <li><b>Open a card, then compare</b><p>The sheet has the photo, the itemised breakdown and a trim slider from base to top trim. Add up to four cards to compare side by side.</p></li>
@@ -466,12 +634,13 @@ python3 -m http.server   <span class="c"># then open http://localhost:8000/</spa
       <h2 class="title" id="close-h">A starting point, not a quote</h2>
     </div>
     <div class="section-body">
-      <p class="prose">Car prices were compiled on 29 September 2026, motorcycles and boats on 10 October and aircraft on 12 October, from manufacturer price lists and the main listing sites in each country. Most bike and boat rows outside the US are estimates until a published price list is found, and aircraft outside the US are converted from the maker's dollar or euro list at a dated rate. Incentives, fuel prices and exchange rates move monthly; tax rules change with budgets.</p>
+      <p class="prose">Car prices were compiled on 29 September 2026 (some US models re-priced on 23 December), motorcycles and boats on 10 October and aircraft on 12 October, from manufacturer price lists and the main listing sites in each country. Most bike and boat rows outside the US are estimates until a published price list is found, and aircraft outside the US are converted from the maker's dollar or euro list at a dated rate. Incentives, fuel prices and exchange rates move monthly; tax rules change with budgets.</p>
       <p class="prose muted">Get the out-the-door price in writing from two or three dealers. If you spot a wrong price or rate, <a href="https://github.com/destinjones/carfinder/issues/new?template=wrong-price.yml">report it</a> or fix the JSON and send a pull request.</p>
       <p class="closing">The dealer hopes you never open this.</p>
       <a class="btn btn-primary" href="carfinder.html">Open CarFinder</a>
     </div>
   </div>
+  <div class="wrap"><div class="away" data-draw aria-hidden="true"><svg class="sil" viewBox="0 0 960 372" focusable="false"><use href="#hc"/></svg></div></div>
 </section>
 </main>
 
@@ -489,36 +658,70 @@ python3 -m http.server   <span class="c"># then open http://localhost:8000/</spa
 </footer>
 
 <script src="brand/site/site.js" defer></script>
+<script src="brand/site/graphics.js" defer></script>
 <script>
 (function () {
-  // Worked example per state: figures from tax/<state>/index.html (2026 RAV4 base trim at sticker, rates as of
-  // 29 September 2026). Texas is in the HTML so the sticker reads the same without JavaScript.
-  var S = {
-    TX: { n: 'Texas', s: 'texas', taxl: 'Sales tax, 6.25%', tax: '$2,084', doc: '$225', total: '$36,009', high: '$37,781', trade: 'A $15,000 trade-in saves $938 in tax.' },
-    CA: { n: 'California', s: 'california', taxl: 'Sales tax, 8.75% average', tax: '$2,918', doc: '$85', total: '$36,703', high: '$38,517', trade: 'No trade-in credit: California taxes the full price.' },
-    FL: { n: 'Florida', s: 'florida', taxl: 'Sales tax, 6%', tax: '$2,001', doc: '$995', total: '$36,696', high: '$38,464', trade: 'A $15,000 trade-in saves $900 in tax.' },
-    MT: { n: 'Montana', s: 'montana', taxl: 'Sales tax, none', tax: '$0', doc: '$300', total: '$34,000', high: '$35,668', trade: 'No sales tax, so a trade-in has none to reduce.' },
-    WA: { n: 'Washington', s: 'washington', taxl: 'Sales tax, 9.3% typical', tax: '$3,102', doc: '$200', total: '$37,002', high: '$38,824', trade: 'A $15,000 trade-in saves $1,395 in tax.' }
-  };
+  // The sticker's switch: each state's figures sit on its button (written by the build, src/home.js). Texas is in the
+  // HTML, so the sticker reads the same without JavaScript.
   var card = document.getElementById('sticker');
   if (!card) return;
-  var btns = card.querySelectorAll('[data-st]');
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var seg = card.querySelector('.seg'), btns = seg.querySelectorAll('[data-st]');
   function k(name) { return card.querySelector('[data-k="' + name + '"]'); }
-  function apply(code) {
-    var d = S[code];
-    k('taxl').textContent = d.taxl; k('tax').textContent = d.tax; k('doc').textContent = d.doc;
-    k('totl').textContent = 'Drive-off in ' + d.n; k('total').textContent = d.total;
-    k('high').textContent = d.high; k('trade').textContent = d.trade;
-    var a = k('link'); a.href = 'tax/' + d.s + '/'; a.textContent = d.n + ' car sales tax';
-    card.classList.remove('is-changing');
+  btns.forEach(function (b, i) {
+    b.addEventListener('click', function () {
+      var d = b.dataset;
+      btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      seg.style.setProperty('--at', i);
+      ['taxl', 'tax', 'doc', 'total', 'high', 'trade'].forEach(function (n) {
+        var el = k(n), was = el.textContent; el.textContent = d[n];
+        if (/^(tax|doc|total|high)$/.test(n) && window.rollFigure) rollFigure(el, was);
+      });
+      k('totl').textContent = 'Drive-off in ' + d.n;
+      var a = k('link'); a.href = 'tax/' + d.s + '/'; a.textContent = d.n + ' car sales tax';
+    });
+  });
+})();
+(function () {
+  // The clips: a still plays its clip while it is on screen, one clip at a time. When one ends the next in view takes over,
+  // and pointing at another gives it the turn. Pause stops them all. Where someone asked for less motion or less data,
+  // nothing starts by itself and a clip they start plays once.
+  if (!('IntersectionObserver' in window)) return;
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection || {}).saveData;
+  var auto = !calm, clips = [], now = null;
+  function play(c) {
+    if (now && now !== c) now.v.pause();
+    now = c; c.v.play().catch(function (e) {                // refused, or no file: its still stays, and the next one gets the turn
+      if (now === c && e.name !== 'AbortError') { c.off = true; pass(c); }
+    });
   }
-  for (var i = 0; i < btns.length; i++) btns[i].addEventListener('click', function () {
-    var code = this.getAttribute('data-st');
-    for (var j = 0; j < btns.length; j++) btns[j].setAttribute('aria-pressed', btns[j] === this ? 'true' : 'false');
-    if (reduce) return apply(code);
-    card.classList.add('is-changing');
-    setTimeout(function () { apply(code); }, 140);
+  function pass(c) {
+    var i = clips.indexOf(c) + 1;
+    var next = clips.slice(i).concat(clips.slice(0, i)).filter(function (x) { return x.seen && !x.off; })[0];
+    now = null; if (auto && next) play(next);
+  }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var c = clips.filter(function (x) { return x.box === e.target; })[0]; c.seen = e.isIntersecting;
+      if (c.seen) { if (auto && !now && !c.off) play(c); } else if (now === c) { c.v.pause(); pass(c); }
+    });
+  }, { threshold: .5 });
+  document.querySelectorAll('[data-clip]').forEach(function (box) {
+    var fig = box.closest('figure'), name = fig.querySelector('figcaption b').textContent, src = 'brand/video/' + box.dataset.clip;
+    box.insertAdjacentHTML('beforeend', '<video muted playsinline preload="none" aria-hidden="true"><source src="' + src + '.webm" type="video/webm"><source src="' + src + '.mp4" type="video/mp4"></video><i class="clip-at"></i>');
+    fig.querySelector('figcaption').insertAdjacentHTML('beforebegin', '<button class="clip-btn" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="go" d="M4 1.8v12.4L14 8z"/><path class="stop" d="M3 2h3.6v12H3zM9.4 2H13v12H9.4z"/></svg></button>');
+    var v = box.querySelector('video'), at = box.querySelector('.clip-at'), b = fig.querySelector('.clip-btn'), c = { box: box, v: v, seen: false };
+    function going(on) { fig.classList.toggle('going', on); b.setAttribute('aria-label', (on ? 'Pause' : 'Play') + ' the clip: ' + name); }
+    v.muted = true; going(false); clips.push(c); io.observe(box);
+    v.addEventListener('playing', function () { box.classList.add('on'); going(true); });
+    v.addEventListener('pause', function () { going(false); });
+    v.addEventListener('ended', function () { box.classList.remove('on'); at.style.transform = ''; pass(c); });
+    v.addEventListener('timeupdate', function () { if (!v.ended) at.style.transform = 'scaleX(' + v.currentTime / v.duration + ')'; });
+    box.addEventListener('pointerenter', function (e) { if (auto && e.pointerType === 'mouse' && now !== c) play(c); });
+    [box, b].forEach(function (el) {
+      el.addEventListener('click', function () {
+        if (fig.classList.contains('going')) { auto = false; v.pause(); } else { auto = !calm; play(c); }
+      });
+    });
   });
 })();
 </script>

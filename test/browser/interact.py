@@ -1,6 +1,6 @@
 """Interaction checks on a phone viewport: filters, sort, search, state change, detail sheet and trim slider, compare
 flow, show-more and auto-load, wizard, World-tab currency and units, the cars / motorcycles / boats / aircraft switch, persistence
-across reload, and the data pass (every card, efficiency string, breakdown and detail sheet for every vehicle in every
+across reload, the parts that move (and that they stay still for people who ask for that), the website's figures, and the data pass (every card, efficiency string, breakdown and detail sheet for every vehicle in every
 vertical renders without NaN/undefined/null).
 
     python3 test/browser/interact.py        (needs: pip install playwright && playwright install chromium)
@@ -14,6 +14,108 @@ fails = []
 def check(name, cond, info=''):
     print(('  ok   ' if cond else '  FAIL ') + name + ('' if cond else '  -> ' + str(info)))
     if not cond: fails.append(name)
+
+MOVING = "() => document.getAnimations().filter(a => a.playState === 'running').length"
+
+
+async def offline(browser, **kw):
+    ctx = await browser.new_context(**kw); page = await ctx.new_page()
+    page.on('pageerror', lambda e: fails.append('pageerror: ' + str(e)))
+    await page.route('**/*', lambda r: r.continue_() if '127.0.0.1' in r.request.url else r.abort())
+    return page
+
+
+async def moving_parts(browser, url):
+    """What moves in the app: the right text is there at once, cards that stay are the same elements, and nothing moves for people who ask for less."""
+    us = url + '#v=car&cc=US&r=TX'
+    page = await offline(browser, viewport={'width': 1280, 'height': 900})
+    await page.goto(us); await page.wait_for_selector('.card'); await page.wait_for_timeout(400)
+    kept = await page.evaluate("""() => {
+      const name = n => n.querySelector('h3, h2').textContent, before = new Map([...document.querySelectorAll('.card')].map(n => [name(n), n]));
+      document.querySelector('#bodyChips [data-body="SUV"]').click();
+      const after = [...document.querySelectorAll('.card')], stay = after.filter(n => before.has(name(n)));
+      return {stay: stay.length, same: stay.filter(n => before.get(name(n)) === n).length, moving: (%s)()};
+    }""" % MOVING)
+    check('a filter keeps the cards that stay, and moves them', kept['stay'] > 3 and kept['same'] == kept['stay'] and kept['moving'] > 0, kept)
+    check('the filter shows as a tag beside the results', await page.evaluate("() => [...document.querySelectorAll('#tokens .token')].map(b => b.textContent.trim()).join() === 'SUVs'"))
+    await page.click('#tokens .token'); await page.wait_for_timeout(50)
+    check('taking the tag away takes the filter off', await page.evaluate("() => document.getElementById('tokens').hidden && !S.body.size && lastList.length === CARS.length"))
+    rolled = await page.evaluate("""async () => {
+      const read = () => [...document.querySelectorAll('.card .pbox.otd .val')].slice(0, 3).map(e => e.innerText).join('|'), was = read(), s = document.getElementById('state');
+      s.value = 'CA'; s.dispatchEvent(new Event('change')); const now = read(), rolling = document.querySelectorAll('.roll').length;
+      await new Promise(r => setTimeout(r, 900)); return {was, now, end: read(), rolling, left: document.querySelectorAll('.roll').length};
+    }""")
+    check('a new state rolls the figures, with the new text there at once', rolled['was'] != rolled['now'] == rolled['end'] and rolled['rolling'] > 0 == rolled['left'], rolled)
+    low = await page.evaluate("""() => { compare = [0, 1, 2]; openCompare(); const rows = [...document.querySelectorAll('.cmp-t tr')].filter(r => r.querySelector('.best'));
+      return {rows: rows.length, one: rows.every(r => r.querySelectorAll('.best').length < 3)}; }""")
+    check('compare marks the lowest cost in its rows', low['rows'] > 1 and low['one'], low)
+    await page.context.close()
+
+    page = await offline(browser, viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+    await page.goto(us); await page.wait_for_selector('.card'); await page.click('.card [data-detail]'); await page.wait_for_timeout(400)
+    async def pull(by):
+        box = await page.evaluate("() => { const r = document.querySelector('#dlgDetail .dlg-head').getBoundingClientRect(); return [r.left + 60, r.top + 20]; }")
+        cdp = await page.context.new_cdp_session(page); at = lambda y: [{'x': box[0], 'y': box[1] + y}]
+        await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': at(0)})
+        for i in range(1, 9): await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': at(by * i / 8)}); await page.wait_for_timeout(30)
+        await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await page.wait_for_timeout(400)
+        return await page.evaluate("() => document.getElementById('dlgDetail').open")
+    check('a small pull on the detail sheet springs back', await pull(30))
+    check('pulling the detail sheet down closes it', not await pull(420))
+    arriving = await page.evaluate("""async () => { document.querySelector('.card [data-cmp]').click(); const bar = document.getElementById('cmpbar'), taps = () => getComputedStyle(bar).pointerEvents, first = taps();
+      await Promise.all(bar.getAnimations().map(a => a.finished)); return [first, taps()]; }""")
+    check('the compare bar takes no taps meant for a card while it slides in', arriving == ['none', 'auto'], arriving)
+    await page.context.close()
+
+    page = await offline(browser, viewport={'width': 1280, 'height': 900}, reduced_motion='reduce')
+    await page.goto(us); await page.wait_for_selector('.card'); still = {}
+    for name, act in (('filter', "document.querySelector('#bodyChips [data-body=\"SUV\"]').click()"), ('state', "(s => { s.value = 'CA'; s.dispatchEvent(new Event('change')); })(document.getElementById('state'))"),
+                      ('detail', "document.querySelector('.card [data-detail]').click()"), ('close', "document.getElementById('dlgDetail').close()"), ('theme', "document.getElementById('themeBtn').click()"), ('vehicle', "switchVertical('boat')")):
+        still[name] = await page.evaluate("() => { %s; return (%s)() + document.querySelectorAll('.roll').length; }" % (act, MOVING))
+    check('nothing in the app moves under prefers-reduced-motion', not any(still.values()), still)
+    await page.goto(url.replace('carfinder.html', 'index.html')); await page.wait_for_timeout(200)
+    check('nor on the landing page, where every figure is already drawn', await page.evaluate("() => (%s)() === 0 && !document.querySelector('.wait')" % MOVING))
+    await page.evaluate("() => document.querySelector('[data-clip]').scrollIntoView({block: 'center', behavior: 'instant'})"); await page.wait_for_timeout(500)
+    check('nor does a demo clip start by itself', await page.evaluate("() => [...document.querySelectorAll('[data-clip] video')].every(v => v.paused)"))
+    await page.context.close()
+
+
+async def website(browser, base):
+    """The figures on the website's pages: the sticker's switch, the state map, and room for all of it on a small phone."""
+    page = await offline(browser, viewport={'width': 1280, 'height': 900})
+    await page.goto(base + 'index.html'); await page.wait_for_timeout(300)
+    got = await page.evaluate("""() => { const b = document.querySelector('[data-st="FL"]'), t = k => { const e = document.querySelector(`[data-k="${k}"]`).cloneNode(true); e.querySelectorAll('.roll').forEach(x => x.remove()); return e.textContent; };
+      b.click(); return [t('total') === b.dataset.total, t('tax') === b.dataset.tax, t('totl') === 'Drive-off in Florida', b.getAttribute('aria-pressed') === 'true', document.querySelectorAll('[data-st][aria-pressed="true"]').length === 1]; }""")
+    check('landing page: the sticker switches state', all(got), got)
+    await page.evaluate("() => document.getElementById('tax').scrollIntoView({behavior: 'instant'})"); await page.wait_for_timeout(1600)
+    await page.hover('.map a[href="tax/hawaii/"]'); await page.wait_for_timeout(100)
+    said = await page.evaluate("() => [document.querySelector('.map-key').classList.contains('on'), document.querySelector('.map-now').textContent, document.querySelector('.map a[href=\"tax/hawaii/\"] span').textContent, document.querySelector('.statemap').className]")
+    check('landing page: the map is drawn, and its scale reads out the state under the pointer', said[0] and said[1].startswith('Hawaii') and said[1].endswith(said[2]) and 'wait' not in said[3], said)
+    over = """() => { const box = e => e.getBoundingClientRect(), key = box(document.querySelector('.map-key')), now = document.querySelector('.map-now');
+      return [...document.querySelectorAll('.map a')].filter(a => { a.focus({preventScroll: true}); const r = box(now); return r.left < key.left - 1 || r.right > key.right + 1; }).map(a => a.textContent); }"""
+    past = await page.evaluate(over); check('landing page: no state is read out past the ends of the scale', not past, past)
+    # the demo clips: stills that play while they are in view, one at a time, until someone pauses them
+    going = "() => [...document.querySelectorAll('.going [data-clip]')].map(e => e.dataset.clip)"
+    await page.evaluate("() => document.querySelector('[data-clip=hero]').scrollIntoView({block: 'center', behavior: 'instant'})")
+    await page.wait_for_function("() => document.querySelector('.going')"); one = await page.evaluate(going)
+    await page.hover('[data-clip=phone]'); await page.wait_for_function("() => document.querySelector('.clip-phone.going')"); two = await page.evaluate(going)
+    check('landing page: one demo clip plays at a time, and the one pointed at gets the turn', one == ['hero'] and two == ['phone'], [one, two])
+    said = await page.get_attribute('.clip-phone .clip-btn', 'aria-label'); await page.click('.clip-phone .clip-btn')
+    await page.hover('[data-clip=hero]'); await page.wait_for_timeout(400); now = await page.evaluate(going)
+    check('landing page: the pause button stops the clips', said == 'Pause the clip: On a phone' and not now, [said, now])
+    await page.goto(base + 'index.html'); await page.emulate_media(media='print')
+    blank = await page.evaluate("() => [...document.querySelectorAll('.climb i, .term .bar')].filter(e => getComputedStyle(e).clipPath !== 'none').length")
+    check('landing page: a figure that has not been scrolled to still prints', not blank, blank)
+    await page.context.close()
+    page = await offline(browser, viewport={'width': 360, 'height': 740}, is_mobile=True, has_touch=True)
+    for path in ('index.html', 'about.html', 'tax/', 'tax/texas/', 'tax/district-of-columbia/', 'trade-in-credit/', 'trade-in-credit/michigan/', 'methodology.html', 'data/'):
+        await page.goto(base + path); await page.wait_for_timeout(80)
+        wide = await page.evaluate("""() => { const w = document.documentElement.clientWidth, L = [...document.querySelectorAll('.map a, .climb-plot, .strip, .lineup, .receipt, .term')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > w + 1 || r.left < -1); });
+          return [document.documentElement.scrollWidth <= w, L.map(e => e.className).slice(0, 3), [...document.querySelectorAll('.map a')].every(e => e.getBoundingClientRect().height >= 44)]; }""")
+        check(f'{path} fits a 360 px phone', wide[0] and not wide[1] and wide[2], wide)
+        if path == 'index.html': past = await page.evaluate(over); check('nor on a 360 px phone', not past, past)
+    await page.context.close()
+
 
 async def main():
     httpd, url = serve(8789)
@@ -192,7 +294,12 @@ async def main():
         check('region shown in results count', 'Texas' in (await page.inner_text('#resCount')))
 
         # ---- card tap opens detail; trim slider updates in place
-        await page.click('.card .specs'); await page.wait_for_timeout(150)
+        rows_h = await page.evaluate("() => document.querySelector('.card').offsetHeight")
+        await page.click('#viewToggle [data-view="photos"]'); await page.wait_for_timeout(50)
+        big_h = await page.evaluate("() => document.querySelector('.card').offsetHeight")
+        check(f'phone rows are compact and Photos brings back large cards ({rows_h} -> {big_h})', rows_h < 250 < big_h)
+        await page.click('#viewToggle [data-view="rows"]'); await page.wait_for_timeout(50)
+        await page.click('.card .mk'); await page.wait_for_timeout(150)
         check('tapping the card body opens the detail sheet', await page.evaluate("() => document.getElementById('dlgDetail').open"))
         tid = await page.evaluate("() => { const t = document.getElementById('trimRange'); t.dataset.marker='same'; return !!t; }")
         tot0 = await page.inner_text('#dSticker .st-row.total .v')
@@ -269,6 +376,22 @@ async def main():
         await page.click('.ctab[data-country="AU"]'); await page.wait_for_timeout(200)
         check('Australia tab (last) scrolled into view', await page.evaluate("() => { const t = document.querySelector('.ctab[aria-selected=true]').getBoundingClientRect(); return t.left >= 0 && t.right <= innerWidth; }"))
 
+        # ---- monthly budget: only vehicles whose loan payment fits, linked, and re-priced when the terms change
+        await page.evaluate("() => { switchVertical('car'); switchCountry('US'); resetS(); syncChips(); render(); }")
+        total = await page.evaluate("() => lastList.length")
+        await page.evaluate("() => { const i = document.getElementById('mmax'); i.value = '500'; i.dispatchEvent(new Event('change')); }")
+        n500 = await page.evaluate("() => lastList.length")
+        check('monthly: narrows the list and every match fits', 0 < n500 < total and await page.evaluate("() => lastList.every(c => payOf(c) <= 500) && CARS.filter(c => payOf(c) <= 500).length === lastList.length"), (n500, total))
+        check('monthly: card, count line and link show it', await page.evaluate("() => /\\/mo/.test(document.querySelector('.card .permo').textContent) && /\\$500\\/mo/.test(document.getElementById('resCount').textContent) && /mo=500/.test(location.hash)"))
+        await page.evaluate("() => { const i = document.getElementById('a_down'); i.value = '30'; i.dispatchEvent(new Event('change')); }")
+        check('monthly: a bigger down payment fits more and the note follows', await page.evaluate("() => lastList.length") > n500 and '30% down' in await page.evaluate("() => document.getElementById('mmaxNote').textContent"))
+        await page.evaluate("() => { const i = document.getElementById('a_down'); i.value = '10'; i.dispatchEvent(new Event('change')); document.getElementById('clearMonthly').click(); }")
+        check('monthly: clear restores the list', await page.evaluate("() => lastList.length") == total and 'mo=' not in await page.evaluate("() => location.hash"))
+        for vt, cc in (('moto','IN'), ('boat','UK'), ('air','US'), ('car','ALL')):
+            ok = await page.evaluate("([vt, cc]) => { switchVertical(vt); switchCountry(cc); const v = CARS.map(c => payOf(c)).sort((a,b)=>a-b); S.mmax = v[v.length>>1]; render(); return v.every(isFinite) && lastList.length > 0 && lastList.length < CARS.length; }", [vt, cc])
+            check(f'monthly: works for {vt} {cc}', ok)
+        await page.evaluate("() => { switchVertical('car'); switchCountry('AU'); }")     # back to the tab the persistence check expects
+
         # ---- persistence
         await page.select_option('#state', 'VIC'); await page.wait_for_timeout(100)
         await page.reload(); await page.wait_for_selector('.card'); await page.wait_for_timeout(100)
@@ -281,6 +404,8 @@ async def main():
         check('desktop: no horizontal overflow', await page.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
 
         check('no console/page errors', not errors, errors[:5])
+        await moving_parts(browser, url)
+        await website(browser, url.rsplit('/', 1)[0] + '/')
         await browser.close()
     httpd.shutdown()
     print('\nFAILURES:', fails if fails else 'none')

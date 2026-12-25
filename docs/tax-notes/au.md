@@ -168,3 +168,11 @@ Taxes and fees: https://www.ato.gov.au/tax-rates-and-codes/luxury-car-tax-rate-a
 Incentives: https://www.novatedleaseaustralia.com.au/electric-cars/ev-incentives , https://www.whichcar.com.au/news/what-ev-incentives-still-available-in-my-state , https://zecar.com/reviews/ev-tax-break-under-review .
 
 Fuel, energy, finance: https://www.abc.net.au/news/2026-09-23/petrol-prices-rising-brent-crude-drops/107184536 , https://www.mynrma.com.au/cars-and-driving/fuel-finder/weekly-report , https://petrolmate.com.au/monthly-fuel-report , https://utilityclub.com.au/electricity/electricity-cost-per-kwh , https://savvy.com.au/car-loans/average-car-loan-interest-rate-in-australia/ , https://www.abs.gov.au/statistics/industry/tourism-and-transport/survey-motor-vehicle-use-australia/latest-release .
+
+## Rules from 1 January 2027 (checked 23 December 2026)
+
+Where this section differs from the text above, this section is current.
+
+- Nothing changes on 1 January. ACT duty changes on **1 February 2027**, **not applied in code yet**: per $100, then
+  fixed part and higher rate, B 3.25 / 1,462.50 / 5.59 / 3,419; C and non-rated 3.72 / 1,674 / 6.44 / 3,928;
+  D 4.83 / 2,173.50 / 8.00 / 4,973.50. https://www.revenue.act.gov.au/motor-vehicle-duty

@@ -27,7 +27,13 @@ the detail sheet and trim slider, the compare flow, show-more and auto-load, the
 switches and persistence across a reload, and runs the data pass (every card, efficiency string and detail sheet for
 all 2,729 cars) inside the page. Screenshots land in `test/browser/_out/` (ignored by git).
 
-Both run in CI (`.github/workflows/ci.yml`) on every push and pull request.
+```
+python3 test/browser/speed.py        # page weight (gzipped) and time to ready on a 4x-slowed phone, against budgets
+npm install --no-save axe-core@4.14.1
+python3 test/browser/a11y.py         # axe-core, WCAG A and AA, every kind of page, light and dark
+```
+
+All of these run in CI (`.github/workflows/ci.yml`) on every push and pull request.
 
 ## Site build (`test/build.test.mjs`)
 `node src/build.js --check` must agree with the committed `carfinder.html`, `methodology.html` and `sw.js`; the

@@ -1,0 +1,400 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- The vehicle drawings: one symbol per body type, `sil-<key>` (the keys are in silKey() in src/script.html).
+     src/build.js strips the comments and inlines the set into carfinder.html; the landing page carries the few it shows.
+
+     Every drawing is a side view facing right on a 320 x 180 sheet: wheels stand on y=150, hulls float on y=134.
+     Colour comes from the page, so one set serves paper and ink. The dr-* classes (CSS in src/head.html and
+     brand/site/graphics.css) read the --v-* tokens:
+       body  tone  glass  tyre  rim  prop      outlined and filled
+       shade  ink                              filled, no outline (shade is the lower-body tint)
+       line  fine  ground  wave  ripple        strokes only (fine detail is left out at thumbnail size)
+     A wheel's inner group is .dr-spin: it turns by the inherited --spin angle, so a drawing that rolls forward rolls
+     its wheels too. No orange in here: that colour is for the drive-off price. -->
+<!-- shared parts: alloy wheel, spoked wheel, outboard motor, water line -->
+<g id="dw-wheel"><circle class="dr-tyre" r="20"/><g class="dr-spin"><circle class="dr-rim" r="13.6"/><path class="dr-fine" d="M0-3.2V-13.2M3-1l9.4-3.1M1.9 2.6l5.8 8M-1.9 2.6l-5.8 8M-3-1l-9.4-3.1"/><circle class="dr-ink" r="2.6"/></g></g>
+<symbol id="sil-suv" viewBox="0 0 320 180">
+<path class="dr-ground" d="M26 150h272"/>
+<path class="dr-body" d="M27 133.5l-6-2q-4-2.5-4.3-10l1.3-20q.6-7 4-12l4.5-9 12-26.5q2-4.5 8-5.2c26-2.6 56-3.8 84-3.3 20 .4 34 3 45 8.8L214 81c26 1 52 4 71 10.5 8.5 3 12 8 13 15l1.8 13q.7 8-3 11.5l-5 2.5h-20.7a27 27 0 1 0-53.2 0L103.6 134.5a27 27 0 1 0-53.2-1z"/>
+<path class="dr-shade" d="M105 123h111l1 11-113 .8zM19 118l24 1 5 14-21 .5-6-2q-2.5-2-2-13.5zM299 116l-24 2.5-2 15h18.5l5-2.5q3-3 2.5-15z"/>
+<path class="dr-glass" d="M136 51.5c18 0 30 2.5 39 8L203 80.5l-66 .8zM131 51.5l.8 29.9-45 .4 4.6-28.3q18-1.8 39.6-2zM85.5 54l-4.7 27.9-24-.3 8.7-22q1.7-4 6.5-4.5z"/>
+<path class="dr-fine" d="M20 99c56-5 180-6 268 4M134 81.5l1.5 41.5M207 82c5 12 5 28 1 41M83.5 82c-3 10-1 18 5 24M88 91.5h11M142 92.5h11M288 121h11M62 47.5l4-2.5h84l6 3"/>
+<path class="dr-ink" d="M20.5 92l12-2.2 2.5 6-15.5 3.7zM297.5 103.5L280 97q-4-.5-1.5 2.5l19.5 9z"/>
+<path class="dr-body" d="M199 80l3.5-7q7-2 9 1l-1.5 6z"/>
+<use href="#dw-wheel" transform="translate(77 128)scale(1.1)"/><use href="#dw-wheel" transform="translate(244 128)scale(1.1)"/>
+</symbol>
+<symbol id="sil-sedan" viewBox="0 0 320 180">
+<path class="dr-ground" d="M22 150h278"/>
+<path class="dr-body" d="M23 134.5l-6-2.5q-4-3-4-11l1.5-16q.8-7 4.5-11l5.5-4c11-2 22-2.5 32-5.5 18-13 36-20.5 56-22.5 22-2 44-.5 60 6L213 90c27 1.5 57 6.5 77 14.5q10 4 12 13 1.8 9.5-2 13.5l-5 3.5h-21.5a25 25 0 1 0-49 0L102.5 135.5a25 25 0 1 0-49-1z"/>
+<path class="dr-shade" d="M101.5 126h124l-1 8.5-122 1zM15 121l33 2 4 11.5H23l-6-2.5q-3-3-2-11zM302.5 120l-27 4-2 10.5H295l5-3.5q3-4 2.5-11z"/>
+<path class="dr-glass" d="M136 67c14-.3 24 1 33 5L201 89.5l-64 1.2zM131.5 67l.9 23.8-44-.2c1-8 6-15 13-20.2 8-2.4 18-3.3 30.1-3.4zM95 72.5C88 78 84.5 84 83.5 90.5L68 88.6c8-6.5 17-12.1 27-16.1z"/>
+<path class="dr-fine" d="M17 103c60-7 190-7 281 7M134.5 91l2 35M206 91c5 11 5 24 2 35M86 91c-2 9-1 15 5 21M92 98.5h11M143 99.5h11M285 126l16-1"/>
+<path class="dr-ink" d="M17.5 95.5l17-2 3.5 6-22 3zM301 115.5L280 105q-4-1-2 2l24 13z"/>
+<path class="dr-body" d="M196 88l4-6.5q7-1.5 9 1l-2 5.5z"/>
+<use href="#dw-wheel" transform="translate(78 129.5)scale(1.025)"/><use href="#dw-wheel" transform="translate(249 129.5)scale(1.025)"/>
+</symbol>
+<symbol id="sil-hatch" viewBox="0 0 320 180">
+<path class="dr-ground" d="M38 150h248"/>
+<path class="dr-body" d="M41 134.5l-6-2.5q-4-3-4.5-11l1.2-18q.8-8 4.3-13L49 66q2.5-6 9-7c26-3 54-3.5 80-1 13 1.3 23 4 32 9l36 22c24 1.5 50 6 69 14q10 4.5 12 14 1.5 10-2.5 14l-5 3.5H259.5a25 25 0 1 0-49 0L100.5 135.5a25 25 0 1 0-49-1z"/>
+<path class="dr-shade" d="M99.5 126h112l-1 8.5-110 1zM31.5 121l16 1 4 12.5H41l-6-2.5q-3-3-3.5-11zM287.4 119l-26 5-2 10.5H279.5l5-3.5q3.8-4.5 2.9-12z"/>
+<path class="dr-glass" d="M134 62.5c14 .3 23 2.5 32 7L194.5 88l-58.5 1.6zM129.5 62.3l2 27.5-46.5.2 5-26.3q18-1.5 39.5-1.4zM84.5 64l-5 26-24-1 10-20q2-4 6.5-4.3z"/>
+<path class="dr-fine" d="M33 104c56-7 160-8 249 5M133.7 90l2 36M200 90c5 11 5 25 1 36M82 90c-3 9-1 16 5 22M88 98h11M141 98.5h11M271 126l16-1"/>
+<path class="dr-ink" d="M34 95l13-3.5 4 6-18 4.5zM286.5 114.5L266 104q-4-1-2 2l23.5 13.5z"/>
+<path class="dr-body" d="M190 87l4-6.5q7-1.5 9 1l-2 5.5z"/>
+<use href="#dw-wheel" transform="translate(76 129.5)scale(1.025)"/><use href="#dw-wheel" transform="translate(235 129.5)scale(1.025)"/>
+</symbol>
+<symbol id="sil-wagon" viewBox="0 0 320 180">
+<path class="dr-ground" d="M22 150h278"/>
+<path class="dr-body" d="M23 134.5l-6-2.5q-4-3-4-11l1.5-17q.8-7 4-12L36 67q3-5 10-5.7c34-3 80-4 112-1.3 11 1 19 3.5 27 8L217 90c25 1.5 53 6.5 73 14.5q10 4 12 13 1.8 9.5-2 13.5l-5 3.5h-21.5a25 25 0 1 0-49 0L102.5 135.5a25 25 0 1 0-49-1z"/>
+<path class="dr-shade" d="M101.5 126h124l-1 8.5-122 1zM15 121l33 2 4 11.5H23l-6-2.5q-3-3-2-11zM302.5 120l-27 4-2 10.5H295l5-3.5q3-4 2.5-11z"/>
+<path class="dr-glass" d="M146 64.5c14 .2 24 2 33 6L205 89l-58 1.7zM141.5 64.4l1.2 26.4-46.7.2 3-25.3q20-1.3 42.5-1.3zM94 66l-3 25-46-1.5 10-18q2.5-4 8-4.5z"/>
+<path class="dr-fine" d="M17 104c60-7 190-7 281 6M144.7 91l2 35M211 91c5 11 5 24 2 35M94 91c-3 9-2 15 4 21M100 98.5h11M153 99.5h11M285 126l16-1M56 60l5-2.5h88l6 2"/>
+<path class="dr-ink" d="M17.5 96l15-3.5 4 6.5-20.5 4zM301 115.5L280 105q-4-1-2 2l24 13z"/>
+<path class="dr-body" d="M200 88l4-6.5q7-1.5 9 1l-2 5.5z"/>
+<use href="#dw-wheel" transform="translate(78 129.5)scale(1.025)"/><use href="#dw-wheel" transform="translate(249 129.5)scale(1.025)"/>
+</symbol>
+<symbol id="sil-coupe" viewBox="0 0 320 180">
+<path class="dr-ground" d="M22 150h278"/>
+<path class="dr-body" d="M24 135l-6-2.5q-4-3-4-11l1.8-14q1-6 5-9l6-3.5c12-1.5 22-3.5 31-8 18-10 38-16.5 62-17 22-.4 38 3.5 52 10l31 15c32 1.5 64 6.5 86 14.5q10 4 11.5 11 1.2 8-2.3 11.5l-5 3H268.5a26 26 0 1 0-51 0L101.5 136a26 26 0 1 0-51-1z"/>
+<path class="dr-shade" d="M100.5 127h118l-1 8-116 1zM15.5 121l30 2 5 12H24l-6-2.5q-3-3-2.5-11.5zM302 121l-32 4-1.5 10H293l5-3q4-4 4-11z"/>
+<path class="dr-glass" d="M112 75.5c22-.5 38 2.5 52 8.5l22 10.5-76 1.5zM107 75.8l-2 20.4-42-4.7c13-8.5 27-14 44-15.7z"/>
+<path class="dr-fine" d="M19 108c60-8 190-8 278 7M106 96.5l1 14q1 8 6 16M193 96c5 10 5 21 2 31M113 104h12M284 128l16-1.5M200 104l14 3M203 109l11 2.5"/>
+<path class="dr-ink" d="M18 99.5l24-3 2 5.5-27 4zM300 117.5l-22-9.5q-4-1-2 2l25.5 12z"/>
+<path class="dr-body" d="M182 92.5l4-6q7-1.5 9 1l-2 5z"/>
+<use href="#dw-wheel" transform="translate(76 129)scale(1.05)"/><use href="#dw-wheel" transform="translate(243 129)scale(1.05)"/>
+</symbol>
+<symbol id="sil-conv" viewBox="0 0 320 180">
+<path class="dr-ground" d="M22 150h278"/>
+<path class="dr-tone" d="M108 95l2-13q1-4 6-4t7 4l4 13zM146 95l2-13q1-4 6-4t7 4l4 13z"/>
+<path class="dr-line" d="M168 89l11-7"/>
+<path class="dr-glass" d="M207 94.5L172 70l-3.5 1.2 22 23.8z"/>
+<path class="dr-body" d="M24 135l-6-2.5q-4-3-4-11l1.8-14q1-6 5-9l6-3.5c14-1.5 30-4.5 44-4.5 12 0 18 3.5 28 4.5H204c32 1.5 62 5 84 13q10 4 11.5 11 1.2 8-2.3 11.5l-5 3H268.5a26 26 0 1 0-51 0L101.5 136a26 26 0 1 0-51-1z"/>
+<path class="dr-shade" d="M100.5 127h118l-1 8-116 1zM15.5 121l30 2 5 12H24l-6-2.5q-3-3-2.5-11.5zM299.6 120l-29.6 4.5-1.5 10H292.2l5-3.5q3-3.5 2.4-11z"/>
+<path class="dr-fine" d="M19 108c60-8 190-8 278 7M106 95.5l1 15q1 8 6 16M193 95.5c5 10 5 21 2 31M113 104h12M284 128l14-1.5M62 92.5c14-2.5 28-2 38 2.5"/>
+<path class="dr-ink" d="M18 99.5l24-3 2 5.5-27 4zM299 117.5l-22-9.5q-4-1-2 2l25.5 12z"/>
+<path class="dr-body" d="M184 93.5l4-6q7-1.5 9 1l-2 5z"/>
+<use href="#dw-wheel" transform="translate(76 129)scale(1.05)"/><use href="#dw-wheel" transform="translate(243 129)scale(1.05)"/>
+</symbol>
+<symbol id="sil-truck" viewBox="0 0 320 180">
+<path class="dr-ground" d="M18 150h286"/>
+<path class="dr-body" d="M14 128l-.5-36q0-3.5 3.5-3.5L121 88l3-29q.6-4.5 5-5c20-1.8 44-1.8 62-.3 7 .6 12 3 16 8L223 82.5c22 .5 47 2.5 66 6 7 1.3 10.5 5 11.5 11l1.8 19q.5 8-2.5 11.5l-3 2h-17.5a27 27 0 1 0-52.6 0L99.3 133a27 27 0 1 0-52.6-1L18 131.5q-3.7-.3-4-3.5z"/>
+<path class="dr-shade" d="M100 124h126.5l.2 8-127.4 1zM14 122h32l.7 10-28.7-.5q-3.7-.3-4-3.5zM302.5 119l-24 2 1 11h17.5l3-2q3.3-3.5 2.5-11z"/>
+<path class="dr-glass" d="M171 58.5c9 0 18 .5 22 1.5q5 1.5 8 5.5L212.5 82l-40.5.5zM166.5 58.5l.7 24-37.7.3 2.5-21.3q.3-2.5 3-2.7 15-.5 31.5-.3z"/>
+<path class="dr-fine" d="M121.5 88l1 36M14 98h107M169.4 83l1.4 41M216.5 83c4 12 4 28 .5 41M128 83c-2 14-2 28 0 41M135 92.5h12M177 92.5h12M126 101c60-1.5 118-1 172 4M283 105h18M284 111h18M27 92.5h84"/>
+<path class="dr-ink" d="M13.5 94h7v13h-7zM301 100l-13-2.5q-3.5 0-3 3l.6 4 16 1z"/>
+<path class="dr-body" d="M206 82l2-11q9-2 10.5 1l-1 10z"/>
+<use href="#dw-wheel" transform="translate(73 126.5)scale(1.17)"/><use href="#dw-wheel" transform="translate(253 126.5)scale(1.17)"/>
+</symbol>
+<symbol id="sil-van" viewBox="0 0 320 180">
+<path class="dr-ground" d="M20 150h282"/>
+<path class="dr-body" d="M23 134l-5-2q-4-2.5-4.3-10L14 92q.3-9 3-16l7.5-20q2.5-6 9.5-6.7c40-3.5 96-4.5 138-2.3 14 .7 23 4 32 11l34 27c17 2.5 34 7 48 14 8 4 12 9.5 13 17q1 9.5-3 13.5l-5 4H271.5a25.5 25.5 0 1 0-50 0L99.5 135a25.5 25.5 0 1 0-50-1z"/>
+<path class="dr-shade" d="M98.5 126h124l-1 8-122 1zM14 119l32 2 3.5 13H23l-5-2q-4-2.5-4-13zM299 120l-26 4-1.5 10H291l5-4q3.5-3.5 3-10z"/>
+<path class="dr-glass" d="M160 52.5c18 0 31 2 40 9L228 84.5l-68.5.5zM154.5 52.5L154 85H91.5V54q30-1.7 63-1.5zM86.5 54.3V85H27q-2-.2-1.4-3.2L32.5 60q1.5-4 6-4.3 22-1.5 48-1.4z"/>
+<path class="dr-fine" d="M15 100c60-5 180-6 270 5M156.7 85v41M89 85v41M89 91.5H20M233 86c4 12 3 28-2 40M144 94h-11M163 94.5h11M285 125l14-1M200 62l-1 22.5"/>
+<path class="dr-ink" d="M14.5 78l5-12 3 1-1.5 21-7 1zM297.5 112.5L277 101q-4-1-2 2.5l23.5 14z"/>
+<path class="dr-body" d="M222 84l3.5-9q8-1.8 9.5 1l-1.5 8z"/>
+<use href="#dw-wheel" transform="translate(74.5 128.5)scale(1.07)"/><use href="#dw-wheel" transform="translate(246.5 128.5)scale(1.07)"/>
+</symbol>
+<g id="dw-spoke"><circle class="dr-tyre" r="20"/><g class="dr-spin"><circle class="dr-rim" r="15.4"/><path class="dr-fine" d="M0-15V15M15 0H-15M-10.6-10.6l21.2 21.2M10.6-10.6l-21.2 21.2"/><circle class="dr-tone" r="6"/><circle class="dr-ink" r="2"/></g></g>
+<symbol id="sil-moto" viewBox="0 0 320 180">
+<path class="dr-ground" d="M44 150h232"/>
+<use href="#dw-spoke" transform="translate(78 114)scale(1.8)"/><use href="#dw-spoke" transform="translate(244 114)scale(1.8)"/>
+<path class="dr-body" d="M75 118.5l-1.5-7L138 95l10 4-4 11z"/>
+<path class="dr-tone" d="M146 78l50-6 9 20-10 28-46 4-11-18z"/>
+<path class="dr-fine" d="M160 82l30-4M161 88l31-4M162 94l32-4M163 100l32-4M152 112l44-3"/>
+<path class="dr-body" d="M196 98c2 14-4 22-16 24l-78 3.5q-8 0-14 6l-17-6q14-13 32-13l62-2.5c10-.5 14-5 15-13z"/>
+<path class="dr-line" d="M204 56l-54 48M150 66l-4 38M204 56l-8 44"/>
+<path class="dr-body" d="M240 117l-30.5-74 7-2.5 34 72.5q-4 6-10.5 4z"/>
+<path class="dr-body" d="M206 86a47 47 0 0 1 62-7l-3.5 5a41 41 0 0 0-54 6z"/>
+<path class="dr-tone" d="M212 41q12-6 19 1 3 9-3 17l-12 2z"/><path class="dr-ink" d="M229.5 43q3 7-2 14.5l-4-14z"/>
+<path class="dr-tone" d="M144 60c-14-1-26-5-38-10L70 40l-7 4 9 9 32 12 42 7z"/>
+<path class="dr-body" d="M142 61c4-13 18-20 38-19 16 .8 25 6 27 14l-9 17-48 4q-8-6-8-16z"/>
+<path class="dr-fine" d="M152 62c12-7 28-9 44-6M70 47l34 10M63 46L44 72l-5 1"/>
+<path class="dr-line" d="M214 41l-7-8-18-3"/><path class="dr-ink" d="M194 28.5l-13-2.5-.8 4.5 13 2.7z"/>
+<path class="dr-line" d="M207 33l-9-11"/><path class="dr-tone" d="M190 16l10-1 2 7-9 2z"/>
+<path class="dr-line" d="M136 120l-9 7"/>
+</symbol>
+<symbol id="sil-sport" viewBox="0 0 320 180">
+<path class="dr-ground" d="M46 150h230"/>
+<use href="#dw-spoke" transform="translate(80 114)scale(1.8)"/><use href="#dw-spoke" transform="translate(242 114)scale(1.8)"/>
+<path class="dr-body" d="M77 118.5l-1.5-7L136 93l12 5-4 12z"/>
+<path class="dr-tone" d="M96 98l26-22 6 4-20 28z"/>
+<path class="dr-body" d="M238 117l-28-66 7-3 32 65q-4 6-11 4z"/>
+<path class="dr-body" d="M204 88a46 46 0 0 1 60-8l-3.5 5a40 40 0 0 0-51 7z"/>
+<path class="dr-tone" d="M136 62c-14-3-28-9-42-18L62 30l-7 3 8 9 34 20 40 12z"/>
+<path class="dr-body" d="M136 63c5-14 18-22 36-22 18 0 30 6 36 16l-14 18-48 4q-8-6-10-16z"/>
+<path class="dr-body" d="M250 57c-8-13-20-20-32-21-6 7-10 14-13 21l-14 19-46 6-6 22 14 24 42-2c12-12 20-26 23-41l10-14q12-2 22-14z"/>
+<path class="dr-glass" d="M218 36c-8-3.5-16-3-22-.5q-3 9-2 18l12 3q4-11 12-20.5z"/>
+<path class="dr-ink" d="M247 56l-17-6q-3 5 0 8l12 4q4-2 5-6z"/>
+<path class="dr-fine" d="M148 88l44-7q10-2 16-12M152 100l34-4M156 112l24-2M226 64q-8 26-28 48M62 36l34 20M146 66q14-10 34-8"/>
+<path class="dr-ink" d="M56 33.5l8-3 6 4-10 3.5z"/>
+<path class="dr-line" d="M206 47l-13 3"/>
+<path class="dr-line" d="M134 116l-9 7"/>
+</symbol>
+<symbol id="sil-cruiser" viewBox="0 0 320 180">
+<path class="dr-ground" d="M34 150h256"/>
+<use href="#dw-spoke" transform="translate(70 117)scale(1.65)"/><use href="#dw-spoke" transform="translate(258 116)scale(1.7)"/>
+<path class="dr-tone" d="M148 88l12-22 14 4-4 24zM178 92l0-25 14-3 6 24z"/>
+<path class="dr-fine" d="M155 74l15 4M152 80l17 4M150 86l18 4M178 72l15-2M178 78l17-2M178 84l18-2"/>
+<path class="dr-body" d="M142 92h58q8 2 8 12t-10 14h-56q-10-3-10-13t10-13z"/><circle class="dr-rim" cx="170" cy="105" r="8.5"/>
+<path class="dr-body" d="M196 90q8 20-8 32H52q-9 0-9-4.5t9-4.5h118q10-6 10-20z"/>
+
+<path class="dr-body" d="M254 119L216 45l7-3 42 72q-4 7-11 5z"/>
+<path class="dr-body" d="M216 104a46 46 0 0 1 78-6l-5 3.5a40 40 0 0 0-66 5z"/>
+<path class="dr-body" d="M30 98a43 43 0 0 1 68-20l16-2 2 16-14 3a37 37 0 0 0-65 6z"/>
+<path class="dr-tone" d="M150 72c-12 6-26 8-40 4l-14-12q-4-7 3-7 20 1 34 6 10 2 18 1z"/>
+<path class="dr-body" d="M146 74c6-16 22-25 42-24 15 .8 25 6 28 14l-12 12-50 6q-7-2-8-8z"/>
+<path class="dr-fine" d="M156 72c12-9 30-13 48-8M42 92a34 34 0 0 1 46-8"/>
+<path class="dr-tone" d="M222 48q3-9 13-8 7 2 7 10t-7 10q-9 0-13-12z"/><path class="dr-ink" d="M236 41q6 2 6 9t-6 9q-2-9 0-18z"/>
+<path class="dr-line" d="M218 45l-6-17q-9-3-20 1"/><path class="dr-ink" d="M194 26l-14 3.5 1 4.5 14-3.5z"/>
+<path class="dr-line" d="M206 122l12 4"/>
+</symbol>
+<symbol id="sil-adv" viewBox="0 0 320 180">
+<path class="dr-ground" d="M42 150h238"/>
+<use href="#dw-spoke" transform="translate(76 115)scale(1.75)"/><use href="#dw-spoke" transform="translate(248 112)scale(1.9)"/>
+<path class="dr-body" d="M73 119l-1.5-7L138 92l10 5-4 12z"/>
+<path class="dr-tone" d="M146 78l48-6 8 20-8 24-46 4-12-16z"/>
+<path class="dr-fine" d="M158 82l32-4M159 88l32-4M160 94l32-4M146 122l46-4 8-8"/>
+<path class="dr-body" d="M196 94c2 12-4 20-14 21l-70 2-46-21 6-10 46 17 52-1c8 0 11-3 12-9z"/>
+<path class="dr-body" d="M58 44h42l8 34q-10 8-24 8H64q-8 0-8-8z"/><path class="dr-fine" d="M58 54h44M64 44v42M94 44l6 40"/>
+<path class="dr-body" d="M244 115l-32-82 7-2.5 36 80.5q-4 6-11 4z"/>
+<path class="dr-tone" d="M148 58c-12 0-22-3-34-8l-30-6-6 4 36 14 34 8z"/>
+<path class="dr-body" d="M144 60c4-16 20-26 42-25 14 .6 22 6 26 14l-6 26-14 8-6-14-32 8q-8-6-10-17z"/>
+<path class="dr-body" d="M210 48l22-8 30 12q4 3 0 4l-34 2-14 8z"/>
+<path class="dr-glass" d="M212 36c-4-10-10-18-17-22-6 4-7 12-4 22l12 6z"/>
+<path class="dr-ink" d="M233 42l8 3-3 9-12 1q0-8 7-13z"/>
+<path class="dr-fine" d="M156 58c12-9 28-12 44-8M192 70l16-8M196 78l8-6"/>
+<path class="dr-line" d="M204 36l-8-7-14-1"/><path class="dr-ink" d="M186 25.5l-14-.8v5l14 .8z"/>
+<path class="dr-line" d="M138 118l-9 7M78 48L52 68"/>
+</symbol>
+<symbol id="sil-scooter" viewBox="0 0 320 180">
+<path class="dr-ground" d="M56 150h206"/>
+<use href="#dw-spoke" transform="translate(88 123)scale(1.35)"/><use href="#dw-spoke" transform="translate(234 123)scale(1.35)"/>
+<path class="dr-body" d="M231 126L206 42l7-2.5 28 83q-4 6-10 3.5z"/>
+<path class="dr-body" d="M206 104a34 34 0 0 1 52-6l-4 5a28 28 0 0 0-42 6z"/>
+<path class="dr-tone" d="M130 116h66l-4 14h-60z"/>
+<path class="dr-body" d="M58 74c0-7 4-10 12-10l64 4c4 12 6 26 12 42h40c8-2 12-10 13-24l2-26q1-10 8-14l8 1c6 20 8 40 4 62-3 14-12 22-26 24l-76 .5a30 30 0 0 0-55-20q-6-20-4-39.5z"/>
+<path class="dr-tone" d="M62 64c-4-7 0-11 8-10l58 1q12 1 14 7-2 7-12 7l-56-1z"/>
+<path class="dr-fine" d="M58 84c24 6 50 6 78-2M202 60q4 30-6 50M150 118h34"/>
+<path class="dr-ink" d="M56 78l9 1v9l-8.5-2zM222 60l8 1q2 7-1 12l-7-3z"/>
+<path class="dr-body" d="M202 46q0-14 12-17 11 0 14 9l-2 10q-12 3-24-2z"/>
+<path class="dr-line" d="M210 30l-14-7"/><path class="dr-ink" d="M198 21l-13-4-1.5 4.5 13 4z"/>
+<path class="dr-line" d="M212 29l-3-12"/><path class="dr-tone" d="M202 9l12-1 1 8-11 1.5z"/>
+</symbol>
+<symbol id="sil-trike" viewBox="0 0 320 180">
+<path class="dr-ground" d="M34 150h252"/>
+<use href="#dw-spoke" transform="translate(252 119)scale(1.55)"/>
+<path class="dr-tone" d="M150 90l12-24 14 4-4 24zM180 92v-25l14-3 6 24z"/><path class="dr-fine" d="M157 76l15 4M154 82l17 4M180 72l15-2M180 79l17-2"/>
+<path class="dr-body" d="M146 92h56q8 2 8 12t-10 14h-54z"/><circle class="dr-rim" cx="176" cy="105" r="8"/>
+<path class="dr-body" d="M248 122L214 45l7-3 38 75q-4 7-11 5z"/>
+<path class="dr-body" d="M214 106a42 42 0 0 1 72-6l-5 3.5a36 36 0 0 0-60 5z"/>
+<path class="dr-body" d="M36 132l-6-3q-4-24 4-44 3-9 14-10l66-3q16 2 22 14l16 34-6 12h-36a33 33 0 0 0-66 0z"/>
+<use href="#dw-wheel" transform="translate(77 122)scale(1.4)"/>
+<path class="dr-body" d="M44 75l4-30q1-5 7-5h34q5 0 6 5l3 28z"/><path class="dr-fine" d="M47 56h48M34 96c30-8 70-10 104-6"/>
+<path class="dr-tone" d="M150 74c-12 4-30 5-46-1l-8-30q2-6 8-5 8 2 10 14 16 6 36 8z"/>
+<path class="dr-body" d="M148 76c6-16 22-25 42-24 14 .8 23 6 26 14l-12 12-48 6q-7-2-8-8z"/>
+<path class="dr-body" d="M208 44c4-12 14-16 24-14 8 6 10 18 6 32l-18 4z"/><path class="dr-glass" d="M212 38c-3-9-7-16-12-20-4 6-4 16 0 26l8 2z"/><path class="dr-ink" d="M233 34q6 6 5 18l-9-2z"/>
+<path class="dr-ink" d="M30 98h6v12h-7z"/>
+<path class="dr-line" d="M206 40l-12-4"/><path class="dr-ink" d="M196 33l-13-2-.6 4.7 13 2z"/>
+</symbol>
+<g id="dw-water"><path class="dr-wave" d="M8 134q10-5 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0"/><path class="dr-ripple" d="M40 144h60M118 144h110M250 144h34M80 153h96M196 153h30"/></g>
+<g id="dw-outboard"><path class="dr-body" d="M-24-46q-1-13 10-14H-2q9 1 8 11L4-34h-26z"/><path class="dr-tone" d="M-20-34H2l1 26h-20z"/><path class="dr-fine" d="M-22-40H5"/></g>
+<symbol id="sil-boat" viewBox="0 0 320 180">
+<use href="#dw-outboard" transform="translate(31 142)"/>
+<path class="dr-tone" d="M84 95l3-14q1-4 5-4h7q4 0 5 4l3 14zM36 95q1-9 9-9h26q7 0 8 9z"/>
+<path class="dr-glass" d="M206 91.5L181 67q-2-1.6-5-1.2l-25 4.2q-3 .5-4.5 3.5L137 95z"/>
+<path class="dr-body" d="M30 94.5L37 134h224c24-9 39-28 46-51-8-.6-20 .2-34 2.5-42 6.5-86 9-134 9.3z"/>
+<path class="dr-shade" d="M32.5 107c80 3 190 1.5 268.5-8l-4 9c-72 9.5-186 11-262.7 8.5z"/>
+<path class="dr-fine" d="M176 66l5 27M35.5 126c74 3 160 2.5 238-1"/>
+<path class="dr-line" d="M216 89l5-12 62-8 6 13M246 86l2-12M272 82.5l1.5-12"/>
+<use href="#dw-water"/>
+</symbol>
+<symbol id="sil-wake" viewBox="0 0 320 180">
+<path class="dr-body" d="M12 121h28v6H12z"/>
+<path class="dr-tone" d="M36 95q1-10 10-10h34q8 0 9 10zM100 95l3-14q1-4 5-4h7q4 0 5 4l3 14z"/>
+<path class="dr-glass" d="M214 90L191 68q-2-1.6-5-1.2l-22 4q-3 .5-4.5 3.5L149 94.5z"/>
+<path class="dr-body" d="M30 94.5L37 134h222c26-9 40-28 47-52-8-.6-20 .2-34 2.5-42 6.5-86 9.5-134 10z"/>
+<path class="dr-shade" d="M33 110c40-12 90 6 140-2s90-6 126-13l-5 10c-60 9-120 20-170 20-36 0-60-6-88.5-4z"/>
+<path class="dr-body" d="M121 95l22-50q2-4 6-4h58q6 1 5 6h-58q-4 0-6 4l-19 44z"/><path class="dr-line" d="M196 89l-14-42M166 47l-22 46"/>
+<path class="dr-tone" d="M136 35h54q5 0 5 3t-5 3h-54q-5 0-5-3t5-3z"/>
+<path class="dr-fine" d="M184 67l5 25M36 127c74 3 160 2.5 236-1"/>
+<use href="#dw-water"/>
+</symbol>
+<symbol id="sil-console" viewBox="0 0 320 180">
+<use href="#dw-outboard" transform="translate(30 142)scale(1.1)"/>
+<path class="dr-line" d="M138 47l8 47M150 47l-8 47M184 47l12 46M172 47l-4 20M127 41l-7-17M136 40l-6-17M145 39l-5-17"/>
+<path class="dr-body" d="M118 42q46-7 92 1l-1.5 5H120z"/>
+<path class="dr-glass" d="M160 67l4-15h16l10 16z"/>
+<path class="dr-body" d="M156 95l3-26q.4-2.5 3-2.5h26q3 0 4 3l8 25z"/>
+<path class="dr-tone" d="M112 95V75q0-4 4-4h16q4 0 4 4v20z"/><path class="dr-fine" d="M112 81h24M164 76h20M165 83h22"/>
+<path class="dr-body" d="M30 95L36 134h226c24-10 39-31 46-56-8-.6-20 .8-34 4-42 9-86 12-134 12.5z"/>
+<path class="dr-shade" d="M35 126c80 3 160 2 239-1-4 4-8 7-13 9H36z"/>
+<path class="dr-fine" d="M32 104c90 2 190-1 271-15M60 113h40"/>
+<path class="dr-line" d="M226 90l4-11 52-9 7 10"/>
+<use href="#dw-water"/>
+</symbol>
+<symbol id="sil-bass" viewBox="0 0 320 180">
+<use href="#dw-outboard" transform="translate(33 144)scale(1.05)"/>
+<path class="dr-line" d="M92 106V95M254 103V90"/>
+<path class="dr-tone" d="M80 95V81q0-4 4-4h3q4 0 4 4v9h12q4 0 4 5zM243 90V77q0-4 4-4h3q4 0 4 4v8h11q4 0 4 5z"/>
+<path class="dr-tone" d="M122 106V92q0-4 4-4h4q4 0 4 4v7h10q4 0 4 7z"/>
+<path class="dr-glass" d="M186 96l-16-14q-2-1-4 0l-2 14z"/><path class="dr-body" d="M158 106l4-10h26l10 10z"/>
+<path class="dr-line" d="M296 96l10-34"/><path class="dr-ink" d="M301 61l3-9 6 2-3 9z"/><path class="dr-body" d="M283 101l7-9h16l-4 8z"/>
+<path class="dr-body" d="M30 105L38 134h218c24-4 42-16 52-35-30 5-80 6.5-140 6.5z"/>
+<path class="dr-shade" d="M33 116c90 3 180 1 262-6-10 9-20 14-34 17-70 3-150 3-225 0z"/>
+<use href="#dw-water"/>
+</symbol>
+<symbol id="sil-pwc" viewBox="0 0 320 180">
+<path class="dr-line" d="M200 74l-12-10"/><path class="dr-ink" d="M190 60l-15-4-1.5 5 15 4z"/>
+<path class="dr-body" d="M206 92l-14-26q8-6 16 0 16 10 24 26z"/>
+<path class="dr-tone" d="M80 104c2-14 9-22 22-24l22-2q8 0 14 7 10-3 20-3 16 0 24 16l-4 8z"/>
+<path class="dr-body" d="M58 122l6-16q2-4 8-5l86-3c22-.8 28-12 50-12 24 0 48 8 70 20-10 12-24 18-44 20z"/>
+<path class="dr-body" d="M58 122l10 12h166c18-3 34-13 44-28-46 10-140 14-220 16z"/>
+<path class="dr-shade" d="M70 126c60-1 130-4 186-10-8 7-16 12-24 14H78z"/>
+<path class="dr-fine" d="M92 101c30 6 70 4 96-4M214 91q18 2 36 11M102 90h30"/>
+<path class="dr-tone" d="M58 108h-8q-4 6 0 12h9z"/>
+<use href="#dw-water"/>
+</symbol>
+<symbol id="sil-pontoon" viewBox="0 0 320 180">
+<use href="#dw-outboard" transform="translate(30 142)scale(.95)"/>
+<path class="dr-line" d="M112 36l-14 56M112 36l30 56M184 36l-36 56M184 36l10 56"/>
+<path class="dr-body" d="M92 32q56-9 112 0l-1 6H93z"/>
+<path class="dr-tone" d="M42 63h52v28H42zM100 63h84v28h-84zM214 63h78v28h-78z"/><path class="dr-body" d="M190 91V66q0-4 4-4h8l8 29z"/>
+<path class="dr-glass" d="M196 62l3-11 8 1 1 11z"/>
+<path class="dr-line" d="M42 58h52M100 58h84M214 58h72q6 0 6 6"/><path class="dr-fine" d="M42 77h52M100 77h84M214 77h78M68 63v28M142 63v28M253 63v28"/>
+<path class="dr-body" d="M32 91h266q3 3 0 7H32z"/>
+<path class="dr-line" d="M58 98v10M118 98v10M178 98v10M238 98v10"/>
+<path class="dr-body" d="M40 108h208c22 0 38 5 50 15-12 7-28 11-50 11H40q-11-1-11-13t11-13z"/>
+<path class="dr-shade" d="M31 124h264c-12 6-26 10-47 10H40q-7-1-9-10z"/>
+<use href="#dw-water"/>
+</symbol>
+<symbol id="sil-sail" viewBox="0 0 320 180">
+<path class="dr-body" d="M158 12C146 50 120 82 78 97q40 6 80 3z"/>
+<path class="dr-body" d="M170 14c8 40 40 74 100 92-34 2-66 0-96-6z"/>
+<path class="dr-fine" d="M150 34l8 2M139 53l19 5M122 72l36 8M176 46l12 6M184 74l26 14M284 107L166 8"/>
+<path class="dr-body" d="M162 6h5v106h-5z"/><path class="dr-body" d="M76 99h87v4H76z"/>
+<path class="dr-tone" d="M112 113l10-9h64l20 9z"/><path class="dr-fine" d="M136 109h12M156 109h12"/>
+<path class="dr-body" d="M44 112c70 3 166 2 246-6-8 16-22 25-42 28H66c-12-2-19-9-22-22z"/>
+<path class="dr-shade" d="M49 122c70 3 160 2 230-3-8 8-18 13-31 15H66q-11-2-17-12z"/>
+<path class="dr-line" d="M40 106l8 7M52 112V96M52 98l24 2"/>
+<use href="#dw-water"/>
+</symbol>
+<symbol id="sil-dinghy" viewBox="0 0 320 180">
+<use href="#dw-outboard" transform="translate(66 142)scale(.8)"/>
+<path class="dr-tone" d="M112 103V95h22v8zM168 102v-8h22v8z"/>
+<path class="dr-body" d="M66 102l5 32h146c20-6 34-20 41-42-50 8-122 11-192 10z"/>
+<path class="dr-shade" d="M69 118c60 3 120 1 176-7-6 10-16 18-29 23H71z"/>
+<path class="dr-fine" d="M67 108c64 2 130 0 188-10"/>
+<path class="dr-line" d="M90 88l106 34"/><path class="dr-body" d="M192 118l26 8q8 4 6 8-6 2-12-1l-22-10z"/>
+<path class="dr-wave" d="M28 134q10-5 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0"/><path class="dr-ripple" d="M60 144h50M126 144h92M100 153h70"/>
+</symbol>
+<symbol id="sil-rib" viewBox="0 0 320 180">
+<use href="#dw-outboard" transform="translate(34 142)"/>
+<path class="dr-line" d="M52 92l8-42q1-4 5-4h20q4 0 5 4l6 42M58 60h34"/>
+<path class="dr-glass" d="M168 74l6-15q14 0 22 15z"/><path class="dr-body" d="M160 95l4-19q.6-3 4-3h26q3 0 5 3l10 19z"/>
+<path class="dr-tone" d="M112 95V80q0-4 4-4h20q4 0 4 4v15z"/>
+<path class="dr-body" d="M44 112l10 22h176c24-6 42-18 54-34z"/><path class="dr-shade" d="M48 121c70 3 150 2 220-5-10 8-22 14-38 18H54z"/>
+<path class="dr-tone" d="M28 103q0-11 12-11h184c26 0 46-6 64-18q10-6 16 0 4 5-2 12c-18 20-44 29-78 29H40q-12 0-12-12z"/>
+<path class="dr-fine" d="M76 92v23M128 92v23M182 92v23M234 91l4 23M36 103h190c28 0 48-6 68-19"/>
+<use href="#dw-water"/>
+</symbol>
+<symbol id="sil-cabin" viewBox="0 0 320 180">
+<path class="dr-body" d="M10 120h24v6H10z"/>
+<path class="dr-line" d="M92 42l-6-12h40l8 14M106 30V18M98 18h16M150 44l8-14 20 4"/>
+<path class="dr-body" d="M66 62V46q0-4 5-4h98l22 20z"/><path class="dr-glass" d="M150 42l10-11q14 0 24 14l6 9z"/>
+<path class="dr-body" d="M60 92V66q0-5 6-5h124c18 6 36 18 50 31z"/>
+<path class="dr-glass" d="M76 69h38v15H76zM120 69h40v15h-40zM166 69h22c12 4 22 9 31 16h-53z"/>
+<path class="dr-body" d="M24 90l10 44h226c24-10 40-32 48-56-22 6-50 9-82 11z"/>
+<path class="dr-shade" d="M31 121c84 4 170 2 246-3-6 7-11 12-18 16H34z"/>
+<path class="dr-fine" d="M27 101c90 3 190 0 275-12M150 107h16M180 106h16M210 104h14M58 80H30"/>
+<path class="dr-line" d="M30 89V74h30M236 88l3-12 56-10 6 12M262 85l2-13M284 81l1-13"/>
+<use href="#dw-water"/>
+</symbol>
+<symbol id="sil-plane" viewBox="0 0 320 180">
+<path class="dr-ground" d="M64 152h196"/>
+<path class="dr-tone" d="M44 86l-16-42q-.8-3 2.2-3h15q3 0 4.8 3l19 40z"/><path class="dr-fine" d="M38 41l18 42"/>
+<path class="dr-body" d="M28 91q-1-4 3-4.5l28-2.5 4 9H31q-2.5 0-3-2z"/>
+<path class="dr-body" d="M52 84l72-12 18-20q3-3 8-3h36q6 0 10 4l19 18 46 7q14 3 15 14 0 12-15 14-60 8-111 5C116 109 76 100 48 93q-3-5 4-9z"/>
+<path class="dr-glass" d="M136 72l12-14.5q2-2 5-2h13V72zM171 72V55.5h13q4 0 7 2.5L206 72z"/>
+<path class="dr-shade" d="M60 96c30 7 62 12 90 13.5 38 2 74 0 109-4.5q8-1 11-5c-60 5-140 6-210-4z"/>
+<path class="dr-fine" d="M172 72v32M206 72l-4 32M240 76v31M118 74l-6 28M247 84h18"/>
+<path class="dr-body" d="M118 100h72q5 0 5 3.5t-5 3.5h-68q-6 0-7-3.5t3-3.5z"/>
+<path class="dr-line" d="M140 107l-6 28M241 108l3 27"/><circle class="dr-tyre" cx="133" cy="142" r="8.5"/><circle class="dr-rim" cx="133" cy="142" r="3.2"/><circle class="dr-tyre" cx="245" cy="142.5" r="8"/><circle class="dr-rim" cx="245" cy="142.5" r="3"/>
+<path class="dr-body" d="M121 135q12-8 24 0l2 5h-28zM234 136q11-8 22 0l2 5h-26z"/>
+<path class="dr-ink" d="M276 86q9 1 11 6.5-2 5.5-11 6.5z"/>
+<path class="dr-prop" d="M279 92.5q-4-22 0-44 4 22 0 44zM279 92.5q-4 22 0 44 4-22 0-44z"/>
+</symbol>
+<symbol id="sil-turboprop" viewBox="0 0 320 180">
+<path class="dr-ground" d="M56 152h206"/>
+<path class="dr-tone" d="M42 80L26 34q-.8-3 2.2-3h17q3 0 4.8 3l25 42z"/><path class="dr-fine" d="M38 31l20 45"/>
+<path class="dr-body" d="M18 37q-1-4 3-4h34q4 0 4 3.5t-4 3.5H22q-3 0-4-3z"/>
+<path class="dr-body" d="M44 80l54-12q50-9 92-7 14 1 24 9l12 8 36 5q17 3 18 13 0 11-18 13-70 6-124 4C100 112 66 100 42 90q-4-6 2-10z"/>
+<path class="dr-glass" d="M194 82l-1-13q10 0 17 6l10 9q-12 2-26-2z"/>
+<path class="dr-glass" d="M94 77h11q3 0 3 3v7q0 3-3 3H94q-3 0-3-3v-7q0-3 3-3zM116 75h11q3 0 3 3v8q0 3-3 3h-11q-3 0-3-3v-8q0-3 3-3zM138 74h11q3 0 3 3v8q0 3-3 3h-11q-3 0-3-3v-8q0-3 3-3zM160 73.5h11q3 0 3 3v8q0 3-3 3h-11q-3 0-3-3v-8q0-3 3-3z"/>
+<path class="dr-shade" d="M56 95c30 10 60 15 90 16 40 1.5 78 0 116-3.5q9-1 13-5C200 107 120 108 56 95z"/>
+<path class="dr-fine" d="M182 66v42M228 80v29M88 74v32"/><path class="dr-line" d="M238 98q8 0 12-3h11M236 101q12 1 17-2"/>
+<path class="dr-body" d="M104 99h80q5 0 5 3.5t-5 3.5h-76q-6 0-7-3.5t3-3.5z"/>
+<path class="dr-line" d="M134 106l-6 30M236 109l2 27"/><circle class="dr-tyre" cx="127" cy="142" r="9"/><circle class="dr-rim" cx="127" cy="142" r="3.4"/><circle class="dr-tyre" cx="238" cy="143" r="7.5"/><circle class="dr-rim" cx="238" cy="143" r="2.8"/>
+<path class="dr-ink" d="M280 87q11 2 14 9-3 7-14 9z"/>
+<path class="dr-prop" d="M284 96q-4-24 0-48 4 24 0 48zM284 96q-4 24 0 48 4-24 0-48z"/>
+</symbol>
+<symbol id="sil-jet" viewBox="0 0 320 180">
+<path class="dr-ground" d="M60 152h210"/>
+<path class="dr-tone" d="M42 82L18 30q-1-3 2.5-3h18q3 0 5 3l32 46z"/><path class="dr-fine" d="M31 27l28 50"/>
+<path class="dr-body" d="M4 33q-1-4 3-4h39q4 0 4 3.5T46 36H8q-3 0-4-3z"/>
+<path class="dr-body" d="M38 88q0-6 8-8l54-11q50-5 118-4c30 .6 52 10 76 27q4 4-2 6-28 9-70 11-64 3-118-1C76 105 38 96 38 88z"/>
+<path class="dr-glass" d="M238 80l4-10q14 3 26 11-14 3-30-1z"/>
+<path class="dr-glass" d="M118 78h5q3 0 3 3v5q0 3-3 3h-5q-3 0-3-3v-5q0-3 3-3zM138 77.5h5q3 0 3 3v5q0 3-3 3h-5q-3 0-3-3v-5q0-3 3-3zM158 77h5q3 0 3 3v5q0 3-3 3h-5q-3 0-3-3v-5q0-3 3-3zM178 77h5q3 0 3 3v5q0 3-3 3h-5q-3 0-3-3v-5q0-3 3-3zM198 77h5q3 0 3 3v5q0 3-3 3h-5q-3 0-3-3v-5q0-3 3-3z"/>
+<path class="dr-shade" d="M56 97c16 5 34 8 54 10 38 3 76 3 112 1 30-1.6 52-5 68-10-70 7-170 8-234-1z"/>
+<path class="dr-fine" d="M216 68h12v36h-12zM282 88q-3 5 1 10"/>
+<path class="dr-body" d="M52 66q2-6 10-6h32q8 0 10 8 0 9-10 10H60q-8-1-8-6z"/><path class="dr-tone" d="M96 60.5q7 1 8 7.5 0 8-8 9.5-4-8 0-17z"/><path class="dr-fine" d="M62 60.5q-4 8 0 17"/>
+<path class="dr-body" d="M110 101h86l8 5q-4 4-12 4h-74q-12 0-16-5 0-4 8-4z"/>
+<path class="dr-line" d="M142 110v24M252 105l2 30"/><circle class="dr-tyre" cx="136" cy="142.5" r="8"/><circle class="dr-rim" cx="136" cy="142.5" r="3"/><circle class="dr-tyre" cx="150" cy="142.5" r="8"/><circle class="dr-rim" cx="150" cy="142.5" r="3"/><circle class="dr-tyre" cx="254" cy="143.5" r="7"/><circle class="dr-rim" cx="254" cy="143.5" r="2.6"/>
+</symbol>
+<symbol id="sil-heli" viewBox="0 0 320 180">
+<path class="dr-ground" d="M124 148h144"/>
+<path class="dr-tone" d="M20 78L10 46q-1-3 2-3h10q3 0 4 3l14 28zM26 90l-6 18q-.6 2 1.5 2h8q2 0 3-2l9-15z"/>
+<path class="dr-body" d="M18 82q0-5 6-5.5L142 70v24L24 88q-6-1-6-6z"/>
+<path class="dr-body" d="M126 66q4-14 20-14h42c34 0 60 18 72 42q5 12-6 17-14 6-44 6h-36c-26 0-44-14-50-32q-2-9 2-19z"/>
+<path class="dr-tone" d="M136 52l8-10q2-2 5-2h40q4 0 6 3l7 9z"/>
+<path class="dr-glass" d="M200 60c22 3 42 16 52 34q-16 6-40 5l-12-6zM160 62h32v30h-28q-4 0-4-4z"/>
+<path class="dr-shade" d="M134 98c8 11 22 18 40 18h36q28 0 42-6 8-3 7-10c-40 9-90 9-125-2z"/>
+<path class="dr-fine" d="M196 56v56M154 58v50M226 66l6 32M40 77v11"/>
+<path class="dr-line" d="M168 40V30M160 117l-8 21M220 116l8 22"/>
+<path class="dr-line" d="M118 144l4-6h138q14 0 18-12"/>
+<path class="dr-ink" d="M160 26h16v5h-16z"/><path class="dr-body" d="M30 25q70-5 138 1.5V29Q98 30 30 27zM306 25q-70-5-138 1.5V29q70 1 138-2z"/>
+<circle class="dr-line" cx="21" cy="80" r="17" opacity=".55"/><path class="dr-ink" d="M20 63h2.4l1 34h-4.4z"/>
+</symbol>
+<symbol id="sil-evtol" viewBox="0 0 320 180">
+<path class="dr-ground" d="M118 144h138"/>
+<path class="dr-tone" d="M34 74L20 38q-1-3 2-3h12q3 0 4.6 3L62 72z"/>
+<path class="dr-body" d="M30 80q-1-6 7-7l95-7q12-12 34-12h22c30 0 56 16 70 38q5 11-7 16-16 6-44 6h-41c-30 0-46-10-56-20L38 86q-7-1-8-6z"/>
+<path class="dr-glass" d="M196 60c24 3 42 14 54 31q-16 6-40 5l-14-5zM156 62h32v28h-32q-4 0-4-4V66q0-4 4-4z"/>
+<path class="dr-shade" d="M118 99c12 9 28 14 48 14h42q26 0 42-6 8-3 8-9c-44 9-100 9-140 1z"/><path class="dr-fine" d="M192 58v52M146 64v42"/>
+<path class="dr-body" d="M66 48h178q5 0 5 3.5t-5 3.5H66q-5 0-5-3.5T66 48z"/>
+<path class="dr-line" d="M82 48V37M126 48V37M184 48V37M228 48V37"/><path class="dr-ink" d="M78 36h8v5h-8zM122 36h8v5h-8zM180 36h8v5h-8zM224 36h8v5h-8z"/>
+<path class="dr-prop" d="M82 36q-13-4-26 0 13 4 26 0zM82 36q13-4 26 0-13 4-26 0zM126 36q-9-4-18 0 9 4 18 0zM126 36q13-4 26 0-13 4-26 0zM184 36q-13-4-26 0 13 4 26 0zM184 36q9-4 18 0-9 4-18 0zM228 36q-13-4-26 0 13 4 26 0zM228 36q13-4 26 0-13 4-26 0z"/>
+<path class="dr-line" d="M158 114l-10 26M218 114l10 26M118 140h136"/>
+</symbol>
+<symbol id="sil-glider" viewBox="0 0 320 180">
+<path class="dr-ground" d="M150 141h70"/>
+<path class="dr-tone" d="M32 84L20 38q-.6-3 2.4-3H34q3 0 4 3l14 45z"/><path class="dr-body" d="M10 40q-1-4 3-4h32q3 0 3 3t-3 3H14q-3 0-4-2z"/>
+<path class="dr-body" d="M30 85q4-4 12-3l96 6q20-16 54-16c34 0 70 12 92 27q4 4-2 7c-24 9-58 13-92 13-26 0-44-6-60-16L34 93q-6-3-4-8z"/>
+<path class="dr-glass" d="M176 91q8-13 26-13c26 0 48 7 64 18-28 4-62 3-90-5z"/><path class="dr-fine" d="M212 78l4 18M54 83l2 13"/>
+<path class="dr-shade" d="M130 103c18 10 36 16 60 16 34 0 68-4 92-13q3-1 3-3c-50 7-110 8-155 0z"/>
+<path class="dr-body" d="M126 89h62q5 0 5 3.5t-5 3.5h-58q-8 0-10-3.5t6-3.5z"/>
+<circle class="dr-tyre" cx="196" cy="128" r="9.5"/><circle class="dr-rim" cx="196" cy="128" r="3.6"/><path class="dr-body" d="M181 118h30l-3 7q-12-7-24 0z"/>
+</symbol>
+<symbol id="sil-gyro" viewBox="0 0 320 180">
+<path class="dr-ground" d="M66 152h170"/>
+<path class="dr-tone" d="M46 104L34 66q-1-3 2-3h14q3 0 4 3l16 38z"/>
+<path class="dr-body" d="M44 104h92v7H44q-4 0-4-3.5t4-3.5z"/>
+<path class="dr-body" d="M128 118q-8-6-6-16 2-10 14-12l58-6c24 0 46 10 60 24q4 6-4 10-20 9-50 9h-46q-16 0-26-9z"/>
+<path class="dr-tone" d="M112 74h34q5 0 5 5v14h-44V79q0-5 5-5z"/><path class="dr-fine" d="M116 80h28M116 86h28"/>
+<path class="dr-ink" d="M100 80h8v10h-8z"/><path class="dr-prop" d="M103 85q-4-18 0-36 4 18 0 36zM103 85q-4 18 0 36 4-18 0-36z"/>
+<path class="dr-line" d="M150 90l10-54M170 88l-8-52"/><path class="dr-ink" d="M152 32h18v5h-18z"/>
+<path class="dr-body" d="M26 27q68-3 135 4v2.5Q94 33 26 29zM296 37q-68-7-135-6v2.5q68 5 135 5z"/>
+<path class="dr-glass" d="M200 84l8-20q16 6 24 27z"/><path class="dr-tone" d="M172 86l4-16q1-4 5-3l6 1 3 17z"/>
+<path class="dr-shade" d="M124 111c40 5 90 4 131-3-1 4-4 7-9 9-14 5-30 8-46 8h-46q-20 0-30-14z"/>
+<path class="dr-line" d="M150 127l-9 10M220 125l8 10"/><circle class="dr-tyre" cx="138" cy="142" r="8.5"/><circle class="dr-rim" cx="138" cy="142" r="3.2"/><circle class="dr-tyre" cx="230" cy="143" r="7.5"/><circle class="dr-rim" cx="230" cy="143" r="2.8"/>
+</symbol>
+</svg>

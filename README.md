@@ -25,9 +25,11 @@ Thailand, Russia, Brazil and Canada, most with a photo. It runs in your browser
   fees for the place you live.
 - **Pick your state or city.** 50 US states, 20+ Indian states, 8 Chinese cities, Australian states, Mexican estados,
   Spanish regions, Russian regions, Brazilian states and Canadian provinces, each with its own sales tax, road tax,
-  plates, insurance, levies and rebates. Everything recomputes when you change it. In California and New York you
-  pick your city or county too (every one, from the states' own rate tables), and the breakdown names each state's
+  plates, insurance, levies and rebates. Everything recomputes when you change it. In California, New York, Florida,
+  Illinois, Ohio, Washington and ten more states you pick your city or county too (from the states' own rate tables), and the breakdown names each state's
   real tax: Georgia's TAVT, North Carolina's highway use tax, South Carolina's capped fee, DC's excise by weight and mpg.
+- **Check a dealer's quote.** In the US, type the dealer's price, tax and fees into a car's sheet and see which look
+  high and which to ask about.
 - **Know your state's trade-in rule.** Enter a trade-in and the tax is charged the way your state charges it: on the
   price less the trade-in in most states, on the full price in California, Virginia, Hawaii, Oregon and DC, with
   Michigan's $12,000 cap. Every state has a [sales-tax page](https://destinjones.github.io/carfinder/tax/) and a
@@ -42,7 +44,7 @@ Thailand, Russia, Brazil and Canada, most with a photo. It runs in your browser
   caps, duty, registration, plus insurance, hangar and annual costs as information). Deep links:
   `carfinder.html?v=moto&cc=IN`, `?v=air&cc=UK`.
 - **A photo of each.** 4,228 vehicles show their Wikipedia lead photo from Wikimedia Commons, credited to the
-  photographer with its licence; the rest show a silhouette of their body type until a photo is found.
+  photographer with its licence; the rest show a drawing of their body type until a photo is found.
 - **Filter like a buyer.** Body type, fuel, price range, size, brand tier, seats, drivetrain, minimum MPG, minimum
   electric range, brand, model year. Or answer four questions ("Help me choose") and let it set the filters for you.
 - **Open a window sticker.** Drag the trim slider from base to fully loaded and watch every line of the cost breakdown
@@ -78,6 +80,7 @@ Thailand, Russia, Brazil and Canada, most with a photo. It runs in your browser
 flowchart LR
   data["data/cars_*.json · moto_*.json · boat_*.json · air_*.json\n(one file per country and vertical)\ndata/states_*.json · vfees.json · images.json"] --> build["src/build.js"]
   head["src/head.html\nmarkup + CSS"] --> build
+  draw["src/drawings.svg\n31 vehicle drawings"] --> build
   script["src/script.html\nnormalise · money · tax rules per country\nfilters · cards · detail · compare · wizard"] --> build
   build --> page["carfinder.html\none self-contained page"]
   notes["docs/tax-notes/*.md\nthe research behind each country's rules"] -.-> script
@@ -97,12 +100,13 @@ flowchart LR
 
 ## Accuracy
 Dealer prices are **bands by demand level**, not quotes: at or above sticker for waiting-list models, a few percent off
-for most, 10–35% off where a model is being cleared (the band and the reason are on every card). Taxes and fees follow
-the published rules on the compile date, **29 September 2026**. Motorcycle and boat prices were compiled on
+for most, 10–35% off where a model is being cleared (the band and the reason are on every card). Car prices were compiled on
+**29 September 2026**, and 42 US car rows were re-priced on 23 December ([list](docs/PRICES.md)). Taxes and fees follow
+the rules in force on **1 January 2027**, as published by 23 December 2026. Motorcycle and boat prices were compiled on
 **10 October 2026**; outside the US most are *estimated* until a published price list is found. Aircraft
 prices were compiled on **12 October 2026** from manufacturer price lists and the trade press; outside the US they are
-the maker's dollar or euro list converted at the ECB rates of that day and shown before VAT, GST and duty (the
-breakdown adds them), so every one of them is *converted*. The World tab converts at the ECB rates of **14 October
+the maker's dollar or euro list converted at the ECB rates of 22 December and shown before VAT, GST and duty (the
+breakdown adds them), so every one of them is *converted*. The World tab converts at the ECB rates of **22 December
 2026** (rubles at the Bank of Russia rate) and says how far a currency has moved since the row's list was compiled.
 Across all 5,700 rows, 2,517 are *listed* (the maker's published price on the compile date), 865 are *converted*
 (a published list in another currency at a dated rate) and 2,318 are *estimated*; none is *checked* by a person yet.
@@ -131,10 +135,10 @@ provenance of each row (source, compile date, state and why) is in its detail sh
 | `carfinder.html` | the app, built; `methodology.html` (how we calculate), `sw.js` and `docs/DATA-QUALITY.md` are built too; `index.html` and `about.html` are the website |
 | `src/` | `head.html` (markup + CSS), `script.html` (all code), `build.js`, `methodology.js` + `methodology.html` (the generated methodology page), `quality.js` (the scorecard), `sw.js` (service worker template) |
 | `data/` | `cars_<cc>.json`, `moto_<cc>.json`, `boat_<cc>.json`, `air_<cc>.json` per country, `states_us.json` and `states_in.json` (with a citation per row), `vfees.json` (bike, boat and aircraft fee rules), `images.json` (photo index), `sources.json` (compile dates, dated exchange-rate tables, price sources, makers' sites and build-and-price pages), `quality-floor.json` (the scorecard's floors) |
-| `tools/` | `air.py` (regenerates the aircraft rows from the dollar master list at the recorded rates), `fx.mjs` (pulls an ECB and Bank of Russia rate table for a compile date) |
+| `tools/` | `air.py` (regenerates the aircraft rows from the dollar master list at the recorded rates), `fx.mjs` (pulls an ECB and Bank of Russia rate table for a compile date), `dataset.mjs` (the CSV dataset published to Kaggle and Hugging Face), `release.mjs` (version bump, tag check and release notes: [docs/RELEASING.md](docs/RELEASING.md)) |
 | `docs/` | [data schema](docs/DATA.md), [architecture](docs/ARCHITECTURE.md), [testing](docs/TESTING.md), [data quality](docs/DATA-QUALITY.md) and its [history](docs/data-quality-history.csv) (both generated), [tax research notes](docs/tax-notes/) per country, for US bikes and boats, and for aircraft |
 | `test/` | Node tests (`*.test.mjs`) and the Playwright browser checks (`browser/`) |
-| `brand/` | emblem, screenshots, social card, fonts, the portrait, the demo video and GIFs (`video/`), and `tools/` to regenerate them (`shots.py`, `record.py`) |
+| `brand/` | emblem, screenshots, social card, fonts, the portrait, the demo clips (`video/`), and `tools/` to regenerate them (`shots.py`, `record.py`) |
 
 ## Contributing
 Found a wrong price, a missing model or an out-of-date tax rule? Open an issue with a source, or edit the JSON row (the

@@ -4,11 +4,13 @@
   --bg:#f3f0e8; --surface:#fffdf7; --surface-2:#ece8de; --ink:#17140f; --muted:#5f594f; --faint:#8a8377;
   --line:#dcd5c6; --line-strong:#c4bba8; --accent:#b03a0b; --accent-ink:#ffffff; --accent-soft:#f7e3d6;
   --good:#2f6f4a; --warn:#7e560f; --bad:#a8261b;
+  --v-line:#17140f; --v-body:#fffdf7; --v-shade:#d8d1c1; --v-glass:#b9b1a0; --v-tire:#2b2720; --v-rim:#ece8de; --v-shadow:rgba(23,20,15,.16);   /* the vehicle drawings */
+  --q0:#f5d3c0; --q1:#edb99c; --q2:#e69e79; --q3:#db845a; --q4:#cf6a3e; --q5:#ac4923; --q6:#853115; --q4-ink:#17140f; --q6-ink:#fffdf7;   /* state map, cheap to dear (website only) */
   --display:"Big Shoulders Display","Arial Narrow",sans-serif;
   --text:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
   --r-ctl:3px; --r-card:6px; --tap:44px;
-  --ease:cubic-bezier(.2,.7,.2,1); --t-fast:140ms; --t-sheet:220ms;
+  --ease:cubic-bezier(.2,.7,.2,1); --ease-out:cubic-bezier(.16,1,.3,1); --t-fast:140ms; --t-sheet:280ms; --t-move:340ms;
   --shadow-float:0 1px 0 var(--line),0 24px 48px -24px rgba(0,0,0,.35);
   --gut:16px; --max:1240px;
   color-scheme:light;
@@ -18,10 +20,14 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0e0f11; --surface:#16181b; --surface-2:#1d2024; --ink:#ece8e0; --muted:#9b968d; --faint:#6d6961;
   --line:#2a2d31; --line-strong:#3a3e44; --accent:#ff7a3d; --accent-ink:#160b05; --accent-soft:#2e1a10;
+  --v-line:#d9d4ca; --v-body:#34383e; --v-shade:#25282d; --v-glass:#0e0f11; --v-tire:#0b0c0e; --v-rim:#4a4f56; --v-shadow:rgba(0,0,0,.5);
+  --q0:#3e281e; --q1:#5d3421; --q2:#7e4124; --q3:#9f4e26; --q4:#cd632d; --q5:#f27937; --q6:#ff9d5f; --q4-ink:#160b05; --q6-ink:#160b05;
   --good:#5cc48a; --warn:#e0a83a; --bad:#ff6b5b; color-scheme:dark;
 }}
 :root[data-theme="dark"]{
   --bg:#0e0f11; --surface:#16181b; --surface-2:#1d2024; --ink:#ece8e0; --muted:#9b968d; --faint:#6d6961;
   --line:#2a2d31; --line-strong:#3a3e44; --accent:#ff7a3d; --accent-ink:#160b05; --accent-soft:#2e1a10;
+  --v-line:#d9d4ca; --v-body:#34383e; --v-shade:#25282d; --v-glass:#0e0f11; --v-tire:#0b0c0e; --v-rim:#4a4f56; --v-shadow:rgba(0,0,0,.5);
+  --q0:#3e281e; --q1:#5d3421; --q2:#7e4124; --q3:#9f4e26; --q4:#cd632d; --q5:#f27937; --q6:#ff9d5f; --q4-ink:#160b05; --q6-ink:#160b05;
   --good:#5cc48a; --warn:#e0a83a; --bad:#ff6b5b; color-scheme:dark;
 }

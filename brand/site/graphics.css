@@ -1,0 +1,109 @@
+/* CarFinder drawn parts and shared movement, for every page of the website: the vehicle drawings, the state map, the strip
+   that places one state among the rest, and how one page or theme gives way to the next. Load after brand/tokens.css; docs/DESIGN.md has the rules. The markup comes
+   from src/drawings.svg and src/graphics.js at build time. The app is one self-contained file, so src/head.html carries
+   its own copy of the drawing rules: change both.
+   Vocabulary
+     .sil           a drawing (inherits --v-* colours, --v-w line weight, --v-detail, --spin wheel angle)
+     .hc-*          the finer parts of the landing page's large car
+     .q0 to .q6     price classes, cheap to dear
+     .statemap      > ul.map > li > a.q0..q6 (b code, span price) + .map-key (scale, read-out) + figcaption
+     .strip         one line of ticks, a tick per state, with this page's state marked
+     .wait          set by graphics.js on a [data-draw] figure until it scrolls into view */
+
+/* ---- vehicle drawings ---- */
+@property --spin{syntax:"<angle>";inherits:true;initial-value:0deg}
+.sil{display:block;width:100%;height:auto;overflow:visible;fill:none}
+.dr-body,.dr-tone,.dr-glass,.dr-tyre,.dr-rim,.dr-prop,.dr-line,.dr-fine,.dr-ground,.dr-wave,.dr-ripple{stroke:var(--v-line);stroke-width:var(--v-w,1.5);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.dr-body{fill:var(--v-body)} .dr-tone,.dr-prop{fill:var(--v-shade)} .dr-glass{fill:var(--v-glass)} .dr-tyre{fill:var(--v-tire)} .dr-rim{fill:var(--v-rim)}
+.dr-glass,.dr-rim,.dr-prop,.dr-fine,.dr-ripple{stroke-width:1}
+.dr-shade{fill:var(--v-shade)} .dr-ink{fill:var(--v-line)}
+.dr-line,.dr-fine,.dr-ground,.dr-wave,.dr-ripple{fill:none}
+.dr-fine{opacity:var(--v-detail,.75)} .dr-wave{opacity:.6} .dr-ripple{opacity:.35}
+.dr-ground{stroke:var(--v-shadow);stroke-width:5;vector-effect:none}
+.dr-spin{transform:rotate(var(--spin))}
+.sil.sm{--v-w:1.1;--v-detail:0}
+
+/* the large car: a sticker in its window, paper in both themes */
+.hc-part{fill:var(--v-body);stroke:var(--v-line);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.hc-under{fill:var(--v-tire)} .hc-lamp{fill:var(--v-body);opacity:.5}
+.hc-wall{fill:none;stroke:var(--v-rim);opacity:.3;vector-effect:non-scaling-stroke}
+.hc-seat{fill:var(--v-line);opacity:.26} .hc-shine{fill:#fff;opacity:.16}
+.hc-label{visibility:var(--hc-label,visible)}
+.hc-paper{fill:#fffdf7;stroke:#17140f;stroke-width:1;vector-effect:non-scaling-stroke}
+.hc-print,.hc-total{fill:none;stroke:#17140f;stroke-width:2.4;opacity:.75} .hc-total{stroke:#b03a0b;stroke-width:6;opacity:1}
+
+/* ---- price classes: a fill and the text colour that reads on it (4.5:1 or more in both themes) ---- */
+.q0{--q:var(--q0)} .q1{--q:var(--q1)} .q2{--q:var(--q2)} .q3{--q:var(--q3)}
+.q4{--q:var(--q4);--qi:var(--q4-ink)} .q5{--q:var(--q5);--qi:var(--q6-ink)} .q6{--q:var(--q6);--qi:var(--q6-ink)}
+
+/* ---- the state map ---- */
+.statemap{container-type:inline-size;display:grid;margin:0}
+.map{grid-area:1/1;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin:0;padding:0;list-style:none}
+.map a{display:flex;flex-direction:column;justify-content:space-between;height:100%;min-height:56px;padding:7px 7px 6px;border-radius:var(--r-ctl);text-decoration:none;
+  transition:background-color 260ms var(--ease),color 260ms var(--ease)}
+.map a,.map a:hover{background:var(--q);color:var(--qi,var(--ink))}
+.map a:hover{outline:2px solid var(--ink);outline-offset:1px}
+.map a:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:var(--r-ctl)}
+.map b{font:600 15px/1 var(--text)}
+.map span{font:500 12.5px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.map-key{grid-area:1/1;align-self:start;position:relative;margin-left:calc(100% / 11 + 14px);width:calc(100% * 8 / 11 - 44px)}
+.map-ends,.map-now{display:flex;justify-content:space-between;gap:16px;margin:0;font:500 13.5px/18px var(--text);color:var(--muted);transition:opacity var(--t-fast) var(--ease)}
+.map-ends b,.map-now b{display:block;font:500 22px/26px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--ink)}
+.map-ends span:last-child{text-align:right}
+.map-now{position:absolute;top:0;left:50%;max-width:100%;display:block;overflow:hidden;text-overflow:ellipsis;transform:translateX(-50%);white-space:nowrap;text-align:center;opacity:0}
+.ramp{position:relative;display:flex;gap:2px;height:10px;margin:8px 0 4px}
+.ramp i{flex:var(--w) 0 0;background:var(--q)}
+.ramp i:first-child{border-radius:2px 0 0 2px} .ramp i:nth-last-of-type(2){border-radius:0 2px 2px 0}
+.ramp .at{position:absolute;flex:none;top:-5px;bottom:-5px;left:var(--x,50%);width:3px;margin-left:-1.5px;border-radius:1px;background:var(--ink);box-shadow:0 0 0 2px var(--bg);opacity:0;transition:opacity var(--t-fast) var(--ease),left var(--t-fast) var(--ease)}
+.map-key.on .map-ends{opacity:0} .map-key.on .map-now,.map-key.on .at{opacity:1}
+.map-ticks{position:relative;height:16px;margin:0;font:400 11px/16px var(--mono);color:var(--muted)}
+.map-ticks span{position:absolute;left:var(--x);transform:translateX(-50%)}
+.statemap figcaption{margin-top:20px;max-width:44em}
+@container (max-width:679px){
+  .map a{padding:6px 5px 5px} .map b{font-size:14px} .map span{font-size:11.5px;letter-spacing:-.05em}
+}
+@container (max-width:559px){                      /* a phone: the code alone, a thumb tall; the price is in the scale, the table and each state's page */
+  .map{gap:2px}
+  .map a{min-height:var(--tap);padding:0;align-items:center;justify-content:center}
+  .map span{display:none} .map b{font-size:13px}
+  .map-key{margin-left:calc(100% / 11 + 8px);width:calc(100% * 8 / 11 - 18px)}
+  .map-ends b,.map-now b{font-size:16px;line-height:20px} .map-ends,.map-now{font-size:12px;line-height:15px}
+  .ramp{height:8px;margin:7px 0 2px} .map-ticks span:nth-child(even){display:none}
+}
+/* the trade-in rules: ink where the full price is taxed */
+.k-full{--q:var(--surface);--b:1px solid var(--line-strong)} .k-none{--q:var(--ink);--qi:var(--bg)} .k-cap{--q:linear-gradient(var(--surface) calc(100% - 8px),var(--ink) 0);--b:1px solid var(--ink)} .k-notax{--q:none;--qi:var(--muted);--b:1px dashed var(--line-strong)}
+.rules .map a,.rule-key i{border:var(--b,1px solid var(--ink))} .rules .map .k-cap{padding-bottom:13px}
+.rule-key{display:grid;grid-template-columns:repeat(2,max-content);gap:10px 32px;margin-block:0;padding:0;list-style:none;font:400 15px/20px var(--text)}
+.rule-key li{display:flex;align-items:center;gap:10px} .rule-key i{flex:none;width:18px;height:18px;border-radius:2px;background:var(--q)}
+.rule-key b{font:500 13.5px/20px var(--mono);color:var(--muted)}
+@container (max-width:679px){.rule-key{font-size:13.5px;gap:8px 20px}}
+@container (max-width:559px){.rules .map .k-cap{padding-bottom:7px} .rule-key{grid-template-columns:max-content;gap:3px;font-size:13px;line-height:18px} .rule-key li{gap:8px} .rule-key i{width:14px;height:14px}}
+@media (forced-colors:active){.map a{border:1px solid} .ramp i,.rule-key i{forced-color-adjust:none}}
+/* waiting: blank at once while the figure is still below the screen. The map waits as paper tiles, then the ink arrives from
+   the cheapest state to the dearest */
+.wait,.wait *{transition:none!important}
+.wait .map a{background:var(--surface-2);color:var(--ink)}
+.statemap:not(.wait) .map a{transition-delay:calc(var(--i,0) * 9ms)}
+.statemap.done .map a{transition-delay:0s}
+
+/* ---- the strip: a tick per state along the price, this state's in ink ---- */
+.strip{margin:28px 0 24px;max-width:620px}
+.strip-plot{position:relative;padding-top:52px}
+.strip svg{display:block;width:100%;height:18px;overflow:visible}
+.strip path{fill:none;stroke:var(--faint);stroke-width:1.5;vector-effect:non-scaling-stroke;opacity:.75}
+.strip-base{height:1px;background:var(--line-strong)}
+.strip-at{position:absolute;left:var(--x);bottom:-5px;width:3px;height:34px;margin-left:-1.5px;background:var(--accent)}
+.strip-lbl{position:absolute;top:0;left:var(--x);margin:0;transform:translateX(calc(var(--k,.5) * -100%));font:500 13.5px/18px var(--text);color:var(--muted);white-space:nowrap}
+.strip-lbl b{display:block;font:500 18px/24px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--accent)}
+.strip-ends{display:flex;justify-content:space-between;gap:16px;margin:12px 0 0;font:400 13.5px/18px var(--text);color:var(--muted)}
+.strip-ends b{display:block;font:400 13.5px/18px var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)} .strip-ends span:last-child{text-align:right}
+.strip figcaption{margin-top:12px}
+
+/* ---- one page gives way to the next where the browser can do it, and the other theme spreads from its toggle, as in the app ---- */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:180ms}
+.inking::view-transition-old(root),.inking::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.inking::view-transition-new(root){z-index:1}
+
+@media (prefers-reduced-motion:reduce){.map a,.map-ends,.map-now,.ramp .at{transition:none!important}}
+@media print{.wait .map a{background:var(--q);color:var(--qi,var(--ink))}}

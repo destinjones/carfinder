@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* Assemble the app from its three parts: src/head.html (markup + CSS), src/script.html (the code) and data/*.json.
+/* Assemble the app from its parts: src/head.html (markup + CSS), src/script.html (the code), src/drawings.svg (the vehicle
+   drawings) and data/*.json.
 
      node src/build.js               -> carfinder.html   (complete page for the website; self-hosted fonts)
      node src/build.js --artifact    -> dist/carfinder-artifact.html  (bare fragment for a claude.ai artifact,
@@ -22,6 +23,17 @@ const crypto = require('crypto');
 const CCS = ['US','IN','CN','UK','AU','MX','ES','TH','RU','BR','CA'];
 const exists = p => fs.existsSync(path.join(ROOT, p));
 
+/* the vehicle drawings as inline SVG: all of them for the app, or the named ones and the shared parts they use for a page */
+function drawings(keys){
+  const src = read('src/drawings.svg').replace(/<!--[\s\S]*?-->\s*/g, '').replace(/^\s*<svg[^>]*>\s*|<\/svg>\s*$/g, '');
+  if (!keys) return src;
+  const part = id => { const m = src.match(new RegExp(`<(g|symbol) id="${id}"[\\s\\S]*?\\n(?=<g id=|<symbol id=|$)`)); if (!m) throw new Error('no such drawing: ' + id); return m[0].trim(); };
+  const out = keys.map(k => part('sil-' + k)), shared = new Set();
+  const uses = s => { for (const m of s.matchAll(/href="#(dw-[a-z]+)"/g)) if (!shared.has(m[1])){ shared.add(m[1]); uses(part(m[1])); } };
+  out.forEach(uses);
+  return [...[...shared].map(part), ...out].join('\n');
+}
+
 function assemble(){
   let script = read('src/script.html');
   /* four verticals × eleven countries; a missing motorcycle, boat or aircraft file is an empty tab, a missing car file is an error */
@@ -39,12 +51,15 @@ function assemble(){
   obj('/*__STATES_IN__*/{}', 'data/states_in.json');
   obj('/*__US_TAX__*/{}', 'data/us_tax.json');
   obj('/*__US_LOCAL__*/{}', 'data/us_local.json');
+  obj('/*__US_DOC__*/{}', 'data/us_doc.json');
   obj('/*__VFEES__*/{}', 'data/vfees.json');
   obj('/*__IMAGES__*/{}', 'data/images.json');
   obj('/*__SOURCES__*/{}', 'data/sources.json');
   if (!script.includes('/*__APP_VERSION__*/')) throw new Error('placeholder missing: /*__APP_VERSION__*/');
   script = script.replace('/*__APP_VERSION__*/', VERSION);
-  const body = read('src/head.html').replace('/*__VERSION__*/', 'v' + VERSION) + script;
+  const head = read('src/head.html');
+  if (!head.includes('<!--__DRAWINGS__-->')) throw new Error('placeholder missing: <!--__DRAWINGS__-->');
+  const body = head.replace('/*__VERSION__*/', 'v' + VERSION).replace('<!--__DRAWINGS__-->', () => drawings().trim()) + script;
   const js = body.match(/<script>([\s\S]*)<\/script>/)[1];
   new Function(js);                                   // syntax check; throws on a parse error
   return body;
@@ -95,7 +110,7 @@ ${body}
 const mode = process.argv[2] || '';
 const body = assemble();
 const methodology = () => require('./methodology.js').build(body);
-const staticPages = () => require('./pages.js').build(body);       // tax/<state>/, trade-in-credit/<state>/, their hubs, data/ and sitemap.xml
+const staticPages = () => require('./pages.js').build(body, {drawings});       // tax/<state>/, trade-in-credit/<state>/, their hubs, data/ and sitemap.xml, and the figures in index.html
 const quality = () => { const Q = require('./quality.js'); const m = Q.measure(); const hist = exists('docs/data-quality-history.csv') ? read('docs/data-quality-history.csv') : ''; return {md:Q.markdown(m, JSON.parse(read('data/quality-floor.json'))), csv:Q.historyCsv(hist, m, VERSION)}; };
 const serviceWorker = pageHTML => read('src/sw.js').replace('/*__SW_VERSION__*/', VERSION + '-' + crypto.createHash('sha1').update(pageHTML).digest('hex').slice(0, 10));
 if (mode === '--artifact'){
@@ -135,5 +150,5 @@ if (mode === '--artifact'){
   console.log('wrote docs/DATA-QUALITY.md and docs/data-quality-history.csv');
   const P = staticPages();
   for (const [f, h] of Object.entries(P)){ fs.mkdirSync(path.dirname(path.join(ROOT, f)), {recursive: true}); fs.writeFileSync(path.join(ROOT, f), h); }
-  console.log('wrote', Object.keys(P).length, 'generated pages (tax/, trade-in-credit/, data/, sitemap.xml)');
+  console.log('wrote', Object.keys(P).length, 'pages (tax/, trade-in-credit/, data/, sitemap.xml, the figures in index.html)');
 }

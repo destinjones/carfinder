@@ -3,7 +3,7 @@
 Measured by `src/quality.js` at build time from the data files; `node src/build.js` rewrites this page and
 `test/quality.test.mjs` fails the build when a number drops below its floor in `data/quality-floor.json`.
 One row per release is kept in `data-quality-history.csv`, so the trajectory survives rebuilds.
-Data as of **12 Oct 2026** (the newest compile date); exchange rates of **14 Oct 2026**.
+Data as of **12 Oct 2026** (the newest compile date); exchange rates of **22 Dec 2026**.
 
 ## Four states
 
@@ -22,15 +22,15 @@ Every row is in exactly one state, each true of the row and nothing more:
 |---|---:|---:|
 | Rows | 5,700 | |
 | Checked by a person | 0 (0.0%) | |
-| Listed (maker’s published price) | 2,517 (44.2%) | |
+| Listed (maker’s published price) | 2,519 (44.2%) | |
 | Converted (published list at a dated rate) | 865 (15.2%) | |
-| Estimated | 2,318 (40.7%) | |
-| From a published list, all rows | 3,382 (59.3%) | per vertical, below |
+| Estimated | 2,316 (40.6%) | |
+| From a published list, all rows | 3,384 (59.4%) | per vertical, below |
 | Rows whose maker page is linked | 5,407 (94.9%) | 92% |
 | Makers without a linked page | 159 | at most 159 |
 | US car rows with a build-and-price link | 337 of 414 (81.4%) | 78% |
 | Car rows with a build-and-price link, all markets | 1,215 of 2,729 (44.5%) | 42% |
-| Rows with a photo | 4,228 (74.2%) | per vertical, below |
+| Rows with a photo | 4,544 (79.7%) | per vertical, below |
 | Price sources that cite a page | 34 of 49 | at most 15 unlinked |
 | US state rows with a citation | 52 of 52 | all |
 | Indian state rows with a citation | 27 of 27 | all |
@@ -40,7 +40,7 @@ Every row is in exactly one state, each true of the row and nothing more:
 
 | Vertical | Rows | From a published list | Floor | Photos | Floor |
 |---|---:|---:|---:|---:|---:|
-| Cars & trucks | 2,729 | 71.1% | 68% | 86.2% | 84% |
+| Cars & trucks | 2,729 | 71.1% | 68% | 97.8% | 95% |
 | Motorcycles | 1,444 | 35.6% | 32% | 64.2% | 62% |
 | Boats | 556 | 11.3% | 10% | 3.6% | 3% |
 | Aircraft | 971 | 89.2% | 86% | 95.7% | 93% |
@@ -51,29 +51,29 @@ Raise a floor when a vertical improves; a change that lowers one is the regressi
 
 | Dataset | Prices compiled | Tax rules as of | Rates on the compile day | Converted at |
 |---|---|---|---|---|
-| Cars & trucks | 29 Sept 2026 | 29 Sept 2026 | 29 Sept 2026 | home-currency list, not converted |
-| Motorcycles | 10 Oct 2026 | 10 Oct 2026 | 9 Oct 2026 | home-currency list, not converted |
-| Boats | 10 Oct 2026 | 10 Oct 2026 | 9 Oct 2026 | home-currency list, not converted |
-| Aircraft | 12 Oct 2026 | 12 Oct 2026 | 12 Oct 2026 | 12 Oct 2026 (from the maker’s dollar or euro list) |
+| Cars & trucks | 29 Sept 2026 | 23 Dec 2026 | 29 Sept 2026 | home-currency list, not converted |
+| Motorcycles | 10 Oct 2026 | 23 Dec 2026 | 9 Oct 2026 | home-currency list, not converted |
+| Boats | 10 Oct 2026 | 23 Dec 2026 | 9 Oct 2026 | home-currency list, not converted |
+| Aircraft | 12 Oct 2026 | 23 Dec 2026 | 12 Oct 2026 | 22 Dec 2026 (from the maker’s dollar or euro list) |
 
-The World tab converts at the ECB rates of 14 Oct 2026; the rate tables in `data/sources.json` hold 29 Sept 2026, 9 Oct 2026, 12 Oct 2026, 14 Oct 2026. There are no per-row verification dates yet: "compiled" is the date of the whole dataset.
+The World tab converts at the ECB rates of 22 Dec 2026; the rate tables in `data/sources.json` hold 29 Sept 2026, 9 Oct 2026, 12 Oct 2026, 14 Oct 2026, 22 Dec 2026. There are no per-row verification dates yet: "compiled" is the date of the whole dataset.
 
 ## Per dataset
 
 | Dataset | Rows | Checked | Listed | Converted | Estimated | Maker linked | Build & price | Photos |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Cars & trucks** | **2,729** | **0** | **1,939 (71.1%)** | **0** | **790 (28.9%)** | **95.6%** | **44.5%** | **86.2%** |
-| USA | 414 | 0 | 365 (88.2%) | 0 | 49 (11.8%) | 100.0% | 81.4% | 93.5% |
-| India | 208 | 0 | 165 (79.3%) | 0 | 43 (20.7%) | 100.0% | 41.3% | 82.7% |
-| China | 188 | 0 | 185 (98.4%) | 0 | 3 (1.6%) | 82.4% | 21.3% | 88.8% |
-| United Kingdom | 280 | 0 | 222 (79.3%) | 0 | 58 (20.7%) | 100.0% | 51.4% | 86.1% |
-| Australia | 302 | 0 | 176 (58.3%) | 0 | 126 (41.7%) | 100.0% | 35.4% | 86.8% |
-| Mexico | 324 | 0 | 135 (41.7%) | 0 | 189 (58.3%) | 96.9% | 32.7% | 82.4% |
-| Spain | 164 | 0 | 127 (77.4%) | 0 | 37 (22.6%) | 99.4% | 40.2% | 90.9% |
-| Thailand | 211 | 0 | 82 (38.9%) | 0 | 129 (61.1%) | 96.2% | 33.6% | 88.6% |
-| Russia | 159 | 0 | 84 (52.8%) | 0 | 75 (47.2%) | 62.3% | 26.4% | 58.5% |
-| Brazil | 233 | 0 | 214 (91.8%) | 0 | 19 (8.2%) | 97.0% | 28.8% | 83.7% |
-| Canada | 246 | 0 | 184 (74.8%) | 0 | 62 (25.2%) | 100.0% | 60.6% | 94.3% |
+| **Cars & trucks** | **2,729** | **0** | **1,941 (71.1%)** | **0** | **788 (28.9%)** | **95.6%** | **44.5%** | **97.8%** |
+| USA | 414 | 0 | 367 (88.6%) | 0 | 47 (11.4%) | 100.0% | 81.4% | 100.0% |
+| India | 208 | 0 | 165 (79.3%) | 0 | 43 (20.7%) | 100.0% | 41.3% | 92.8% |
+| China | 188 | 0 | 185 (98.4%) | 0 | 3 (1.6%) | 82.4% | 21.3% | 97.9% |
+| United Kingdom | 280 | 0 | 222 (79.3%) | 0 | 58 (20.7%) | 100.0% | 51.4% | 99.3% |
+| Australia | 302 | 0 | 176 (58.3%) | 0 | 126 (41.7%) | 100.0% | 35.4% | 96.4% |
+| Mexico | 324 | 0 | 135 (41.7%) | 0 | 189 (58.3%) | 96.9% | 32.7% | 97.2% |
+| Spain | 164 | 0 | 127 (77.4%) | 0 | 37 (22.6%) | 99.4% | 40.2% | 99.4% |
+| Thailand | 211 | 0 | 82 (38.9%) | 0 | 129 (61.1%) | 96.2% | 33.6% | 99.1% |
+| Russia | 159 | 0 | 84 (52.8%) | 0 | 75 (47.2%) | 62.3% | 26.4% | 94.3% |
+| Brazil | 233 | 0 | 214 (91.8%) | 0 | 19 (8.2%) | 97.0% | 28.8% | 97.0% |
+| Canada | 246 | 0 | 184 (74.8%) | 0 | 62 (25.2%) | 100.0% | 60.6% | 99.6% |
 | **Motorcycles** | **1,444** | **0** | **514 (35.6%)** | **0** | **930 (64.4%)** | **93.1%** | **–** | **64.2%** |
 | USA | 270 | 0 | 220 (81.5%) | 0 | 50 (18.5%) | 98.5% | – | 61.9% |
 | India | 175 | 0 | 142 (81.1%) | 0 | 33 (18.9%) | 97.7% | – | 53.1% |
@@ -321,5 +321,5 @@ No maker is spelled two ways in the data or the source maps.
 
 - USA: 52 of 52 state rows cite the state revenue department or DMV page (`data/states_us.json`, 5th and 6th elements).
 - India: 27 of 27 state rows cite the transport department or the Act (`data/states_in.json`, `src` and `srcName`).
-- Other countries: the per-region rules are documented in `docs/tax-notes/<cc>.md` with their sources: CN (31 links), UK (29 links), AU (75 links), MX (27 links), ES (58 links), TH (126 links), RU (99 links), BR (51 links), CA (47 links), us-bikes-boats (57 links), aircraft (22 links).
+- Other countries: the per-region rules are documented in `docs/tax-notes/<cc>.md` with their sources: US (23 links), CN (32 links), UK (30 links), AU (76 links), MX (28 links), ES (60 links), TH (128 links), RU (104 links), BR (59 links), CA (53 links), us-bikes-boats (57 links), aircraft (24 links).
 

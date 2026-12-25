@@ -10,8 +10,9 @@
 <link rel="icon" href="/carfinder/brand/emblem/favicon.svg" type="image/svg+xml">
 <script>try{var t=JSON.parse(localStorage.getItem('cf_theme'));if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="stylesheet" href="/carfinder/brand/fonts/fonts.css">
-<link rel="stylesheet" href="/carfinder/brand/tokens.css">
-<link rel="stylesheet" href="/carfinder/brand/site/site.css">
+<link rel="stylesheet" href="/carfinder/brand/tokens.css?v=cdfc52594a">
+<link rel="stylesheet" href="/carfinder/brand/site/site.css?v=cdfc52594a">
+<link rel="stylesheet" href="/carfinder/brand/site/graphics.css?v=cdfc52594a">
 <style>
 /* Absolute /carfinder/ paths: GitHub Pages serves this file at any missing URL, at any depth. */
 body{min-height:100vh;display:flex;flex-direction:column}
@@ -25,10 +26,26 @@ main>.wrap{width:100%}
 .nf .receipt-row>:first-child{flex:0 0 auto}
 .nf .amt{overflow:hidden;text-overflow:ellipsis;max-width:60%}
 .nf .receipt-total .amt{color:var(--ink)}
+/* the car has turned round: it comes in from the right and stops on the receipt's rule */
+.turn{margin:0;border-bottom:2px solid var(--ink);--v-shadow:transparent;overflow:hidden;overflow:clip;overflow-clip-margin:2px}
+.turn .sil{width:200px;margin-left:8px;transform:scaleX(-1)}
+@media (prefers-reduced-motion:no-preference){.turn .sil{animation:turn 1.1s var(--ease-out) backwards}}
+@keyframes turn{from{transform:translateX(560px) scaleX(-1);--spin:-1100deg}}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><!--build:drawings--><g id="dw-wheel"><circle class="dr-tyre" r="20"/><g class="dr-spin"><circle class="dr-rim" r="13.6"/><path class="dr-fine" d="M0-3.2V-13.2M3-1l9.4-3.1M1.9 2.6l5.8 8M-1.9 2.6l-5.8 8M-3-1l-9.4-3.1"/><circle class="dr-ink" r="2.6"/></g></g>
+<symbol id="sil-suv" viewBox="0 0 320 180">
+<path class="dr-ground" d="M26 150h272"/>
+<path class="dr-body" d="M27 133.5l-6-2q-4-2.5-4.3-10l1.3-20q.6-7 4-12l4.5-9 12-26.5q2-4.5 8-5.2c26-2.6 56-3.8 84-3.3 20 .4 34 3 45 8.8L214 81c26 1 52 4 71 10.5 8.5 3 12 8 13 15l1.8 13q.7 8-3 11.5l-5 2.5h-20.7a27 27 0 1 0-53.2 0L103.6 134.5a27 27 0 1 0-53.2-1z"/>
+<path class="dr-shade" d="M105 123h111l1 11-113 .8zM19 118l24 1 5 14-21 .5-6-2q-2.5-2-2-13.5zM299 116l-24 2.5-2 15h18.5l5-2.5q3-3 2.5-15z"/>
+<path class="dr-glass" d="M136 51.5c18 0 30 2.5 39 8L203 80.5l-66 .8zM131 51.5l.8 29.9-45 .4 4.6-28.3q18-1.8 39.6-2zM85.5 54l-4.7 27.9-24-.3 8.7-22q1.7-4 6.5-4.5z"/>
+<path class="dr-fine" d="M20 99c56-5 180-6 268 4M134 81.5l1.5 41.5M207 82c5 12 5 28 1 41M83.5 82c-3 10-1 18 5 24M88 91.5h11M142 92.5h11M288 121h11M62 47.5l4-2.5h84l6 3"/>
+<path class="dr-ink" d="M20.5 92l12-2.2 2.5 6-15.5 3.7zM297.5 103.5L280 97q-4-.5-1.5 2.5l19.5 9z"/>
+<path class="dr-body" d="M199 80l3.5-7q7-2 9 1l-1.5 6z"/>
+<use href="#dw-wheel" transform="translate(77 128)scale(1.1)"/><use href="#dw-wheel" transform="translate(244 128)scale(1.1)"/>
+</symbol><!--/build--></defs></svg>
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="/carfinder/" aria-label="CarFinder home"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.75" y="2.75" width="14.5" height="18.5" rx="1.5"/><path d="M8 7.5h8M8 11h8"/><path class="mark-total" d="M8 16.25h8"/></svg><span>CarFinder</span></a>
@@ -40,6 +57,7 @@ main>.wrap{width:100%}
     <div class="nf">
       <h1>Wrong turn</h1>
       <p class="lede">That page isn't here. The cars are: every new car, bike, boat and aircraft in 11 countries, priced for your state.</p>
+      <div class="turn" aria-hidden="true"><svg class="sil" viewBox="0 30 320 121"><use href="#sil-suv" width="320" height="180"/></svg></div>
       <ul class="receipt" aria-label="What happened">
         <li class="receipt-row"><span>Address asked for</span><span class="leader"></span><span class="amt" id="path">this page</span></li>
         <li class="receipt-row receipt-total"><span>Found</span><span class="leader"></span><span class="amt">Nothing (404)</span></li>

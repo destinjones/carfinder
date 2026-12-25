@@ -164,3 +164,12 @@ Mechanics a buyer will meet: **"descuento por financiación"** (€1,000–3,000
 - Fuel: https://www.democrata.es/en/economy/price-of-gasoline-today-tuesday-september-29-the-95-rises-to-1934-euros-and-the-diesel-falls-to-1930/ , https://www.deia.eus/economia/2026/09/24/gasolina-diesel-tocan-nuevo-maximo-11579249.html , https://gasolineracerca.es/informes/precios-carburantes-2026-09 , https://www.rmotion.es/noticias/precio-combustible-espana/
 - Electricity: https://tarifaluzhora.es/info/precio-kwh , https://tarifaluzhora.es/comparador/tarifas-luz-coches-electricos , https://www.xatakahome.com/iluminacion-y-energia/tarifas-luz-baratas-para-empezar-septiembre-2026-ahorrando-asi-queda-pvpc-respecto-a-mercado-libre
 - Insurance and finance: https://www.helloprima.es/seguros-coche/guias/precio-seguro-coche , https://www.kelisto.es/prestamos/mejor-compra/financiar-coche , https://www.motor.es/noticias/financiar-coche-intereses-tin-tae-2026115340.html
+
+## Rules from 1 January 2027 (checked 23 December 2026)
+
+Where this section differs from the text above, this section is current.
+
+- IVTM is charged for the full year (January purchase).
+- Plan Auto+ ran out of money and its call closes on 31 December 2026, when the IRPF deduction also ends unless a decree
+  extends it; neither is subtracted from the total. https://www.carwow.es/noticias/8723/plan-auto-acabado-ayudas-coche-electrico-aun-puedes-optar ,
+  https://ecomovilidad.es/que-cambia-enero-2027-conductores/ . Recheck for a late-December decree.

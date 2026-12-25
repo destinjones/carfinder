@@ -76,10 +76,13 @@ price (5% EVs, 18% small cars, 40% larger ones, since 22 September 2025). `size`
 ARAI claimed mileage (km per kg for CNG); L/100 km for unit companions is 100 / kmpl.
 
 ## State tables
-- `states_us.json`: `code → [name, sales tax %, typical dealer doc fee $, note, source URL, source name]`, 50 states +
+- `states_us.json`: `code → [name, sales tax %, typical dealer fees $, note, source URL, source name]`, 50 states +
   DC + `US` (nationwide average). The source is the state revenue department, DMV or statute page the rate was read
   from (the nationwide row cites the Tax Foundation's midyear table); the methodology page prints it as a Source
-  column and the detail sheet links it next to the region's rules. Connecticut's 7.75% above $50,000 and South
+  column and the detail sheet links it next to the region's rules. The fee is the doc fee alone where the state limits
+  it, sets a filing threshold (Texas) or publishes the filings (South Carolina); elsewhere it is an estimate of every
+  fee the dealer keeps, doc fee included. `usState(code).docOnly` says which, and every label follows it; the sources
+  are in `us_doc.json`. Connecticut's 7.75% above $50,000 and South
   Carolina's $500 cap are special-cased in `usTax()`, and DC's excise (a rate by weight class and city mpg on the NADA
   value, since February 2025) is `DC_EXCISE` / `dcRate()`.
 - `us_tax.json`: `{asof, states: code → {tax, trade, why, src}}`: what the state calls the tax on a car purchase (sales
@@ -88,11 +91,21 @@ ARAI claimed mileage (km per kg for CNG); L/100 km for unit companions is 100 / 
   Michigan; `"notax"`), one sentence of why, and the source of the trade-in rule (`[url, label]`). Every state and DC
   has a row; `test/data.test.mjs` fails otherwise. Sales Tax Handbook is the compiled source except where a state
   document is cited (it was out of date for Maryland, Kentucky and Michigan when checked).
-- `us_local.json`: `state → {asof, src, basis, places: [[label, combined rate %]]}`: the state's own table of combined
-  state and local rates for states where a car's rate depends on where it is registered (California from CDTFA, every
-  city and unincorporated county; New York from Publication 718, every county, city and NYC borough). Copied from the
-  published table and checksummed against it; refresh it the same way when the state publishes a new table. A state
-  without a table uses the average in `states_us.json`.
+- `us_local.json` (Georgia and North Carolina also tax the doc fee: `US_DOC_TAXED` in `src/script.html`): `state → {asof, src, basis, places, typ?, band?, where?}`. `places` is `[label, combined rate %]`, or
+  `[label, rate %, price, rate % above it]` where the rate changes above a price (Florida's surtax stops at $5,000,
+  Arkansas local tax at $2,500, some Arizona cities charge less above a set price). `typ` is the `[rate, price, above]`
+  used until a place is picked, where the state average alone would be wrong (the local part is an estimate). `band` is
+  `[from, to, extra %]` (Tennessee, which needs no table). `where: "buy"` means the dealer's location sets the rate
+  (Washington, Illinois, Arizona); otherwise it is the buyer's. Each table is copied from the publication in `src` on
+  `asof` (`checked: true` where that is the day it was read rather than the day it took effect); refresh it the same way. A state with no entry uses the average in `states_us.json`.
+- `us_doc.json`: `{asof, typical: {src, note}, states: code → {cap, soft?, note, src}, rules: code → {note, src, ask?, typ?}}`,
+  every `src` a `[url, label]`. `states` are the legal limits on the dealer doc fee, only where the figure was checked
+  against a source. `soft` is the level above which a fee is called high while the current indexed limit may be above
+  `cap`. `rules` are states without a limit: what the law says about advertising or posting the fee, a filing threshold
+  (`ask`, Texas) or whose filings the typical figure comes from (`typ`, South Carolina). `typical` cites the report
+  behind the other figures in `states_us.json`. A limit is also quoted in that file's note (`doc fee capped at $X`);
+  the tests keep the two equal. The quote check calls a fee high only above a limit. `docs/UPKEEP.md` says when each
+  indexed limit changes.
 - `states_in.json`: `code → {name, p, d, c, ev, mult, fixed, cap, min, preGst, city, note, src, srcName}`: road-tax
   slabs by price (lakh) for petrol (`p`), diesel (`d`), CNG (`c`) and EVs (`ev`, empty = exempt), a cess multiplier,
   fixed and capped amounts, whether the slab applies to the pre-GST price, a city surcharge, and the citation (`src`:
@@ -221,6 +234,11 @@ vertical in `data/quality-floor.json`).
 ## Photo index: `images.json`
 `files` lists each Wikimedia Commons file once as `[name, host, md5 prefix, author, licence, "o"?]` and `map` goes from
 `"vt/cc"` to `"make|model"` to `[file index, approx]` (approx = the photo may show an earlier generation or another
-market's version). The index was built from the English Wikipedia API on 10 October 2026 (lead image of the article
+market's version, including a re-badged twin). The index was built from the English Wikipedia API on 10 October 2026 (lead image of the article
 found for the make and model, author and licence from `imageinfo`); re-run the lookup when models are added. Only
 page titles containing the make were accepted, brand pages and photos dated before 2005 were rejected.
+
+That automatic match put wrong pictures on cars (earlier generations, interiors, once a machine gun for the MG3), so
+on 25 December 2026 the car photos were looked at and corrected from a Wikimedia Commons file search. When adding or
+changing a car photo, look at it: an article's lead image or a filename does not show which generation it is. A car
+with no usable photo shows the drawing; multi-model "Range" rows have none.
