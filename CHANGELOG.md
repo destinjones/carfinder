@@ -29,6 +29,8 @@ a schema change is a major).
 - Exchange rates of 22 December 2026; aircraft outside the US re-converted.
 - 42 US car rows re-priced and 26 destination charges updated, listed with sources in `docs/PRICES.md`. All other
   prices are still those of September and October.
+- Car photos checked by eye: wrong models, old generations and missing photos replaced with Wikimedia Commons photos.
+  Car rows with a photo: 97.8%.
 
 ## [1.4.0] - 2026-10-31
 

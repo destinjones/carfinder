@@ -227,6 +227,11 @@ vertical in `data/quality-floor.json`).
 ## Photo index: `images.json`
 `files` lists each Wikimedia Commons file once as `[name, host, md5 prefix, author, licence, "o"?]` and `map` goes from
 `"vt/cc"` to `"make|model"` to `[file index, approx]` (approx = the photo may show an earlier generation or another
-market's version). The index was built from the English Wikipedia API on 10 October 2026 (lead image of the article
+market's version, including a re-badged twin). The index was built from the English Wikipedia API on 10 October 2026 (lead image of the article
 found for the make and model, author and licence from `imageinfo`); re-run the lookup when models are added. Only
 page titles containing the make were accepted, brand pages and photos dated before 2005 were rejected.
+
+That automatic match put wrong pictures on cars (earlier generations, interiors, once a machine gun for the MG3), so
+on 25 December 2026 the car photos were looked at and corrected from a Wikimedia Commons file search. When adding or
+changing a car photo, look at it: an article's lead image or a filename does not show which generation it is. A car
+with no usable photo keeps the silhouette; multi-model "Range" rows have none.
