@@ -707,10 +707,11 @@ python3 -m http.server   <span class="c"># then open http://localhost:8000/</spa
   }, { threshold: .5 });
   document.querySelectorAll('[data-clip]').forEach(function (box) {
     var fig = box.closest('figure'), name = fig.querySelector('figcaption b').textContent, src = 'brand/video/' + box.dataset.clip;
-    box.insertAdjacentHTML('beforeend', '<video muted playsinline preload="none" aria-hidden="true"><source src="' + src + '.webm" type="video/webm"><source src="' + src + '.mp4" type="video/mp4"></video><i class="clip-at"></i>');
+    box.insertAdjacentHTML('beforeend', '<video muted playsinline preload="none" aria-hidden="true"></video><i class="clip-at"></i>');
     fig.querySelector('figcaption').insertAdjacentHTML('beforebegin', '<button class="clip-btn" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="go" d="M4 1.8v12.4L14 8z"/><path class="stop" d="M3 2h3.6v12H3zM9.4 2H13v12H9.4z"/></svg></button>');
     var v = box.querySelector('video'), at = box.querySelector('.clip-at'), b = fig.querySelector('.clip-btn'), c = { box: box, v: v, seen: false };
     function going(on) { fig.classList.toggle('going', on); b.setAttribute('aria-label', (on ? 'Pause' : 'Play') + ' the clip: ' + name); }
+    ['webm', 'mp4'].forEach(function (t) { var s = document.createElement('source'); s.src = src + '.' + t; s.type = 'video/' + t; v.appendChild(s); });
     v.muted = true; going(false); clips.push(c); io.observe(box);
     v.addEventListener('playing', function () { box.classList.add('on'); going(true); });
     v.addEventListener('pause', function () { going(false); });

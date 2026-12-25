@@ -28,6 +28,7 @@ test('every page links to files that exist', () => {
     const html = fs.readFileSync(path.join(ROOT, page), 'utf8');
     const refs = [...html.matchAll(/(?:href|src|srcset|poster)="([^"#?]+)/g)].map(m => m[1]).filter(u => !/^(https?:|mailto:|data:)/.test(u));
     for (const u of refs) for (const part of u.split(',')) { const f = part.trim().split(' ')[0].replace(/^\/carfinder\//, ''); if (f) assert.ok(fs.existsSync(path.join(ROOT, f)), `${page} -> ${f}`); }   // 404.html uses site-absolute paths
+    for (const [, clip] of html.matchAll(/data-clip="([^"]+)"/g)) for (const t of ['webm', 'mp4']) assert.ok(fs.existsSync(path.join(ROOT, `brand/video/${clip}.${t}`)), `${page} plays ${clip}.${t}`);   // the page's script adds these two
   }
 });
 
