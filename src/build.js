@@ -39,6 +39,7 @@ function assemble(){
   obj('/*__STATES_IN__*/{}', 'data/states_in.json');
   obj('/*__US_TAX__*/{}', 'data/us_tax.json');
   obj('/*__US_LOCAL__*/{}', 'data/us_local.json');
+  obj('/*__US_DOC__*/{}', 'data/us_doc.json');
   obj('/*__VFEES__*/{}', 'data/vfees.json');
   obj('/*__IMAGES__*/{}', 'data/images.json');
   obj('/*__SOURCES__*/{}', 'data/sources.json');

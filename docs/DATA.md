@@ -95,6 +95,10 @@ ARAI claimed mileage (km per kg for CNG); L/100 km for unit companions is 100 / 
   `[from, to, extra %]` (Tennessee, which needs no table). `where: "buy"` means the dealer's location sets the rate
   (Washington, Illinois, Arizona); otherwise it is the buyer's. Each table is copied from the publication in `src` on
   `asof` (`checked: true` where that is the day it was read rather than the day it took effect); refresh it the same way. A state with no entry uses the average in `states_us.json`.
+- `us_doc.json`: `{asof, states: code → {cap, soft?, note, src: [url, label]}}`: legal limits on dealer doc fees, only
+  where the figure was checked against a source. `soft` is the level above which a fee is called high when the current
+  indexed figure may be above `cap`. States not listed are compared with the typical fee and never called high. Illinois
+  and Ohio carry the 2027 figure; re-check the indexed states (IL, IN, LA, MI, OH) each January.
 - `states_in.json`: `code → {name, p, d, c, ev, mult, fixed, cap, min, preGst, city, note, src, srcName}`: road-tax
   slabs by price (lakh) for petrol (`p`), diesel (`d`), CNG (`c`) and EVs (`ev`, empty = exempt), a cess multiplier,
   fixed and capped amounts, whether the slab applies to the pre-GST price, a city surcharge, and the citation (`src`:

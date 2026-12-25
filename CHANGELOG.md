@@ -11,6 +11,12 @@ a schema change is a major).
   Nevada, Kansas and Arkansas, following each state's vehicle rule (buyer's or dealer's location, and local tax on only
   part of the price in Florida and Arkansas). Tennessee's local cap and single-article tax. Illinois without a place is
   now 7.5% (was 8.8%).
+- Dealer quote check (US cars): type a dealer's price, tax and fees into a car's detail sheet and see which look high
+  and which to ask about. Doc fee limits for 13 states, with sources, in `data/us_doc.json`.
+
+### Fixed
+- Typical doc fee for Minnesota ($125 to $350), Illinois ($358 to $392) and Michigan ($290 to $280), matching the
+  current legal limits.
 
 ### Changed
 - Tax and fee rules in force on 1 January 2027: California local rates, Washington's rate and luxury tax, Quebec's

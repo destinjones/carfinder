@@ -90,6 +90,12 @@ Everything between `//<<core` and `//core>>` in `src/script.html` is DOM-free so
   `airRangeTxt()` / `powerLbl()` (knots and nautical miles with their mph, km/h, mile or km twins; horsepower or
   pounds of thrust) and the unit helpers `usMpg()` / `usMi()`.
 
+## Dealer quote check (US cars)
+The detail sheet has a panel where a buyer types the dealer's numbers. `usQuoteCheck()` in the core judges each line:
+`high` only above the window sticker, a checked doc fee limit (`data/us_doc.json`) or a single statewide tax rate
+(`US_ONE_RATE`, or a chosen city or county); anything measured against an estimate is `ask`. What the buyer types stays
+in memory: it is not stored and not put in the link.
+
 ## The World tab
 `DATA[vt].ALL` pools every country's vehicles of that vertical with the vocabulary merged (`Truck` → `Pickup`, `Gas` → `Petrol`, size names
 unified) and a `home` reference to the original object. `worldPrices()` precomputes each car's list and on-road range

@@ -28,6 +28,8 @@ Thailand, Russia, Brazil and Canada, most with a photo. It runs in your browser
   plates, insurance, levies and rebates. Everything recomputes when you change it. In California, New York, Florida,
   Illinois, Ohio, Washington and seven more states you pick your city or county too (from the states' own rate tables), and the breakdown names each state's
   real tax: Georgia's TAVT, North Carolina's highway use tax, South Carolina's capped fee, DC's excise by weight and mpg.
+- **Check a dealer's quote.** In the US, type the dealer's price, tax and fees into a car's sheet and see which look
+  high and which to ask about.
 - **Know your state's trade-in rule.** Enter a trade-in and the tax is charged the way your state charges it: on the
   price less the trade-in in most states, on the full price in California, Virginia, Hawaii, Oregon and DC, with
   Michigan's $12,000 cap. Every state has a [sales-tax page](https://destinjones.github.io/carfinder/tax/) and a
