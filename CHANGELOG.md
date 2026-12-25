@@ -25,6 +25,11 @@ a schema change is a major).
   current legal limits.
 
 ### Changed
+- Phones list vehicles as compact rows, so a drive-off price is on the first screen. A "Photos" button brings back
+  the large cards. The lede line is hidden on phones.
+- The default price sort, now "Cheapest, 2025 last" where there are leftovers, lists discontinued 2025 models after
+  current ones.
+- The desktop toolbar stays on one row from 960 to 1199 px wide.
 - Tax and fee rules in force on 1 January 2027: California local rates, Washington's rate and luxury tax, Quebec's
   rebate, contribution and surcharge, Brazil's IPVA (a full year, and São Paulo flex hybrids at 1%), Spain's IVTM and
   ended EV aid, Russian VAT and transport tax, Telangana's EV road tax. Sources are in `docs/tax-notes/`.

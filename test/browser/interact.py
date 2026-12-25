@@ -192,7 +192,12 @@ async def main():
         check('region shown in results count', 'Texas' in (await page.inner_text('#resCount')))
 
         # ---- card tap opens detail; trim slider updates in place
-        await page.click('.card .specs'); await page.wait_for_timeout(150)
+        rows_h = await page.evaluate("() => document.querySelector('.card').offsetHeight")
+        await page.click('#viewToggle [data-view="photos"]'); await page.wait_for_timeout(50)
+        big_h = await page.evaluate("() => document.querySelector('.card').offsetHeight")
+        check(f'phone rows are compact and Photos brings back large cards ({rows_h} -> {big_h})', rows_h < 250 < big_h)
+        await page.click('#viewToggle [data-view="rows"]'); await page.wait_for_timeout(50)
+        await page.click('.card .mk'); await page.wait_for_timeout(150)
         check('tapping the card body opens the detail sheet', await page.evaluate("() => document.getElementById('dlgDetail').open"))
         tid = await page.evaluate("() => { const t = document.getElementById('trimRange'); t.dataset.marker='same'; return !!t; }")
         tot0 = await page.inner_text('#dSticker .st-row.total .v')

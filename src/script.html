@@ -1145,7 +1145,7 @@ function sortList(list){
   const fc = {}; const fuel = c => { if (!(c.id in fc)) fc[c.id] = annualFuel(c); return fc[c.id]; };
   const effv = c => { const e = C.eff.get(c); return e==null ? null : e; };
   const cmp = {
-    'price-asc': (a,b)=>P(a)-P(b),
+    'price-asc': (a,b)=>(a.year===2025)-(b.year===2025) || P(a)-P(b),     // discontinued 2025 leftovers go after current models
     'price-desc':(a,b)=>P(b)-P(a),
     'fuel': (a,b)=>{ const x=fuel(a), y=fuel(b); if (x==null&&y==null) return P(a)-P(b); if (x==null) return 1; if (y==null) return -1; return x-y; },
     'mpg': (a,b)=>{ const x=effv(a), y=effv(b); if (x==null&&y==null) return P(a)-P(b); if (x==null) return 1; if (y==null) return -1; return (C.eff.mode==='min' ? y-x : x-y) || P(a)-P(b); },
@@ -1561,6 +1561,7 @@ function applySliders(){
   $('effLbl').textContent = C.eff.label; $('effHint').textContent = C.eff.hint; $('mpg').max = C.eff.max; $('mpg').step = C.eff.step;
   $('rngLbl').textContent = C.rng.label || 'Minimum electric range'; $('rngHint').textContent = C.rng.hint || 'EVs & plug-ins only';
   $('rng').max = C.rng.max; $('rng').step = C.rng.step; $('rng').setAttribute('aria-label', C.rng.label || 'Minimum electric range');
+  $('sort').options[0].text = CARS.some(c => c.year===2025) ? 'Cheapest, 2025 last' : 'Price: low to high';
   $('optMpg').textContent = C.eff.sort; $('optRng').textContent = C.rangeSort;
   $('optHp').textContent = C.powerSort || 'Most horsepower'; $('optPerhp').textContent = C.perSort || 'Cheapest per horsepower';
 }
@@ -1822,6 +1823,9 @@ function init(){
   $('clearMakes').addEventListener('click', () => { S.make.clear(); syncChips(); page=1; render(); });
   let qt; $('q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(()=>{ S.q = e.target.value.trim().toLowerCase(); page=1; render(); }, 150); });
   $('q').addEventListener('keydown', e => { if (e.key==='Enter') e.target.blur(); });   // Enter dismisses the phone keyboard
+  const setView = v => { $('grid').classList.toggle('rows', v!=='photos'); $('viewToggle').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view===(v==='photos'?'photos':'rows')))); };     // only the phone stylesheet reads .rows
+  setView(load('view','rows'));
+  $('viewToggle').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ store('view', b.dataset.view); setView(b.dataset.view); } });
   $('sort').addEventListener('change', e => { S.sort = e.target.value; page=1; render(); });
   $('bodyChips').addEventListener('click', e => { const b = e.target.closest('[data-body]'); if (!b) return; const v=b.dataset.body; if (v==='') S.body.clear(); else if (S.body.has(v)) S.body.delete(v); else S.body.add(v); syncChips(); page=1; render(); });
   $('fuelChips').addEventListener('click', e => { const b = e.target.closest('[data-fuel]'); if (!b) return; const v=b.dataset.fuel; if (v==='') S.fuel.clear(); else if (S.fuel.has(v)) S.fuel.delete(v); else S.fuel.add(v); syncChips(); page=1; render(); });
