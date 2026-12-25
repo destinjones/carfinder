@@ -17,6 +17,8 @@ a schema change is a major).
 ### Fixed
 - Typical doc fee for Minnesota ($125 to $350), Illinois ($358 to $392) and Michigan ($290 to $280), matching the
   current legal limits.
+- Monthly budget: enter the most you would pay a month and see only the vehicles whose loan payment on the drive-off
+  price fits. Loans only, using the APR, term, down payment and trade-in in the cost assumptions.
 
 ### Changed
 - Tax and fee rules in force on 1 January 2027: California local rates, Washington's rate and luxury tax, Quebec's

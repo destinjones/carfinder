@@ -1088,7 +1088,7 @@ const $ = id => document.getElementById(id);
 function store(k,v){ try{ localStorage.setItem('cf_'+k, JSON.stringify(v)); }catch(e){} }
 function load(k,d){ try{ const v = localStorage.getItem('cf_'+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } }
 function esc(s){ return String(s).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])); }
-function resetS(){ Object.assign(S, {q:'', body:new Set(), fuel:new Set(), size:new Set(), cls:new Set(), make:new Set(), countries:new Set(), pmin:0, pmax:0, seats:0, drive:'any', eff:0, rng:0, years:{2025:true,2026:true,2027:true}, onlyNew:false, est:true, sort:'price-asc'}); }
+function resetS(){ Object.assign(S, {q:'', body:new Set(), fuel:new Set(), size:new Set(), cls:new Set(), make:new Set(), countries:new Set(), pmin:0, pmax:0, mmax:0, seats:0, drive:'any', eff:0, rng:0, years:{2025:true,2026:true,2027:true}, onlyNew:false, est:true, sort:'price-asc'}); }
 resetS();
 const money = n => M.money(n), moneyK = n => M.k(n);
 function fuelLbl(f){ return C.fuelLabel[f] || f; }
@@ -1100,6 +1100,17 @@ function bd(c, price){
   if (CC!=='ALL') return breakdown(CC, c, price, S.state, M, CC==='US' ? {trade:A.trade||0, loc:S.loc} : null);
   const o = breakdown(c.cc, c.home, price, regionDefault(c.cc), MONEY[c.cc]);
   return Object.assign(o, {lo:toWorld(o.lo, c.cc), hi:toWorld(o.hi, c.cc), dlo:toWorld(o.dlo, c.cc), dhi:toWorld(o.dhi, c.cc), head:`${CC_NAME[c.cc]} · ${o.head} · in ${CUR[c.cc]}`});
+}
+/* monthly budget: the loan payment on the base variant's drive-off price (midpoint of the range), the same sum the detail sheet shows.
+   The World tab uses each home country's default loan terms on the converted price. */
+function payOf(c, o){ if (!o) o = CC==='ALL' ? {lo:c.wlo, hi:c.whi} : bd(c, c.price); return monthlyPay((o.lo+o.hi)/2, CC==='ALL' ? DEFA(c.cc, VT) : A); }
+function budgetNote(){
+  if (CC==='ALL') return 'Loan on the drive-off price, at each country’s usual rate, term and down payment.';
+  return `Loan on the drive-off price: ${A.apr}% APR, ${A.term} months, ${A.down}% down${A.trade ? ', '+money(A.trade)+' trade-in' : ''}.`;
+}
+function syncBudget(){
+  const cur = M.money(0).replace(/[\d.,\s]/g, '');
+  $('mmax').placeholder = `Most you’d pay, ${cur}`; $('mmaxNote').textContent = budgetNote(); $('mmaxEdit').hidden = CC==='ALL';
 }
 function trimPrice(c, t){ return c.price + (c.top - c.price)*(t||0); }
 function rngShown(c){ if (CC==='ALL') return WUNIT==='mpg' ? c.rng/1.609 : c.rng; return CC==='UK' ? c.rng/1.609 : c.rng; }
@@ -1119,6 +1130,7 @@ function passes(c){
   if (S.countries.size && !S.countries.has(c.cc)) return false;
   if (S.pmin && TOP(c) < S.pmin) return false;
   if (S.pmax && P(c) > S.pmax) return false;
+  if (S.mmax && payOf(c) > S.mmax) return false;
   if (S.seats && c.seats < S.seats) return false;
   if (S.drive!=='any' && C.driveTest[S.drive] && !C.driveTest[S.drive](c)) return false;
   if (S.eff && !(c.fuel==='EV'||c.fuel==='Hydrogen'||c.fuel==='Sail'||(c.vt==='air' && !c.hp))){ const e = C.eff.get(c); if (C.eff.mode==='min' ? !(e && e >= S.eff) : !(e && e <= S.eff)) return false; }
@@ -1143,7 +1155,7 @@ function sortList(list){
 }
 function activeCount(){
   let n = 0;
-  if (S.size.size) n++; if (S.cls.size) n++; if (S.make.size) n++; if (S.countries.size) n++; if (S.pmin||S.pmax) n++; if (S.seats) n++; if (S.drive!=='any') n++; if (S.eff) n++; if (S.rng) n++;
+  if (S.size.size) n++; if (S.cls.size) n++; if (S.make.size) n++; if (S.countries.size) n++; if (S.pmin||S.pmax) n++; if (S.mmax) n++; if (S.seats) n++; if (S.drive!=='any') n++; if (S.eff) n++; if (S.rng) n++;
   if (CC==='US' && VT==='car' && !(S.years[2025]&&S.years[2026]&&S.years[2027])) n++; if (!(CC==='US' && VT==='car') && S.onlyNew) n++; if (!S.est) n++;
   return n;
 }
@@ -1263,7 +1275,7 @@ function cardHTML(c){
       <div class="kind">${kind}</div>
       <div class="prices">
         <div class="pbox"><div class="lbl">${C.cardPriceLabel}</div><div class="val">${VT!=='air' && (CC==='US'||CC==='UK'||(CC==='ALL'&&['USD','GBP','EUR','CAD','AUD'].includes(WCUR)))?money(P(c)):moneyK(P(c))}</div><div class="sub">${sub}</div></div>
-        <div class="pbox otd"><div class="lbl">${C.otdLabel} · ${esc(CC==='ALL'?WCUR:C.stateShort(S.state))}</div><div class="val${otdSize(otd)}">${otd.replace('–','–<wbr>')}</div><div class="sub">${C.otdSub}</div></div>
+        <div class="pbox otd"><div class="lbl">${C.otdLabel} · ${esc(CC==='ALL'?WCUR:C.stateShort(S.state))}</div><div class="val${otdSize(otd)}">${otd.replace('–','–<wbr>')}</div><div class="sub">${S.mmax ? `<b class="permo">≈ ${money(payOf(c, o))}/mo</b> on a loan` : C.otdSub}</div></div>
       </div>
       <div class="specs"><div class="sp">${specsHTML(c)}${fuelCostV!=null?`<span class="fuelyr">~${moneyK(fuelCostV)}/yr fuel</span>`:''}</div></div>
     </div>
@@ -1280,7 +1292,9 @@ function render(){
   lastList = sortList(CARS.filter(passes));
   $('grid').innerHTML = lastList.slice(0, page*PAGE).map(cardHTML).join('');
   updateMore();
-  $('resCount').textContent = `${lastList.length.toLocaleString('en-US')} of ${CARS.length.toLocaleString('en-US')} ${VERT[VT].noun} · ${regionName(CC, S.state)}`;
+  $('resCount').textContent = `${lastList.length.toLocaleString('en-US')} of ${CARS.length.toLocaleString('en-US')} ${VERT[VT].noun} · ${regionName(CC, S.state)}${S.mmax ? ` · up to ${money(S.mmax)}/mo` : ''}`;
+  $('empty').textContent = S.mmax ? `Nothing fits ${money(S.mmax)} a month with these filters. Raise the budget, or change the down payment or loan term.` : 'Nothing matches those filters. Loosen the price range or clear a filter.';
+  syncBudget();
   const so = $('sort').selectedOptions[0]; $('sortedLbl').textContent = so ? 'Sorted by ' + so.text.charAt(0).toLowerCase() + so.text.slice(1) : '';
   const parts = [];
   if (S.body.size) parts.push([...S.body].map(b=>C.bodyPlural[b]||b).join(', '));
@@ -1646,6 +1660,7 @@ function syncChips(){
   setPressed($('sizeOpts'), b => S.size.has(b.dataset.v));
   setPressed($('clsOpts'), b => S.cls.has(b.dataset.v));
   $('pmin').value = S.pmin ? S.pmin/C.priceUnit : ''; $('pmax').value = S.pmax ? S.pmax/C.priceUnit : '';
+  $('mmax').value = S.mmax || '';
   $('seats').value = S.seats; $('drive').value = S.drive; $('sort').value = S.sort;
   $('mpg').value = S.eff; $('mpgOut').textContent = effOut(S.eff);
   $('rng').value = S.rng; $('rngOut').textContent = rngOut(S.rng);
@@ -1682,6 +1697,7 @@ function viewHash(opts){
   const list = (k, set) => { if (set.size) p.set(k, [...set].join(',')); };
   list('b', S.body); list('f', S.fuel); list('s', S.size); list('t', S.cls); list('m', S.make); list('k', S.countries);
   if (S.pmin) p.set('pmin', S.pmin); if (S.pmax) p.set('pmax', S.pmax);
+  if (S.mmax) p.set('mo', S.mmax);
   if (S.seats) p.set('seats', S.seats); if (S.drive !== 'any') p.set('drive', S.drive);
   if (S.eff) p.set('eff', S.eff); if (S.rng) p.set('rng', S.rng);
   if (S.sort !== 'price-asc') p.set('sort', S.sort);
@@ -1725,7 +1741,7 @@ function applyHashFilters(p){
   S.q = (p.get('q') || '').trim().toLowerCase(); $('q').value = S.q;
   sets('b', S.body); sets('f', S.fuel); sets('s', S.size); sets('t', S.cls); sets('m', S.make); sets('k', S.countries);
   const num = k => Math.max(0, parseFloat(p.get(k)) || 0);
-  S.pmin = num('pmin'); S.pmax = num('pmax'); S.seats = num('seats'); S.eff = num('eff'); S.rng = num('rng');
+  S.pmin = num('pmin'); S.pmax = num('pmax'); S.mmax = num('mo'); S.seats = num('seats'); S.eff = num('eff'); S.rng = num('rng');
   const dr = p.get('drive'); if (dr && C.driveOpts.some(([v]) => v === dr)) S.drive = dr;
   const so = p.get('sort'); if (SORTS.includes(so)) S.sort = so;
   const y = p.get('y'); if (y) { const on = new Set(y.split(',').map(Number)); [2025, 2026, 2027].forEach(yy => S.years[yy] = on.has(yy)); if (![2025, 2026, 2027].some(yy => S.years[yy])) S.years[2026] = true; }
@@ -1782,7 +1798,7 @@ function init(){
   $('vertTabs').addEventListener('click', e => { const b = e.target.closest('.vtab'); if (b && b.dataset.vt!==VT){ switchVertical(b.dataset.vt); window.scrollTo({top:0}); } });
   $('countryTabs').innerHTML = countryTabsHTML();
   $('countryTabs').addEventListener('click', e => { const b = e.target.closest('.ctab'); if (b && b.dataset.country!==CC){ switchCountry(b.dataset.country); window.scrollTo({top:0}); } });
-  $('state').addEventListener('change', e => { S.state = e.target.value; store('state_'+CC, S.state); syncLoc(); if (CC==='ALL'){ WCUR = S.state; worldPrices(); worldPresets(); refreshPriceUI(); S.pmin = 0; S.pmax = 0; syncChips(); updateAsof(); } render(); if (detailCar && $('dlgDetail').open) renderDetail(); });
+  $('state').addEventListener('change', e => { S.state = e.target.value; store('state_'+CC, S.state); syncLoc(); if (CC==='ALL'){ WCUR = S.state; worldPrices(); worldPresets(); refreshPriceUI(); S.pmin = 0; S.pmax = S.mmax = 0; syncChips(); updateAsof(); } render(); if (detailCar && $('dlgDetail').open) renderDetail(); });
   const onLoc = () => { const v = $('loc').value.trim(); const hit = usLocal(S.state, v) ? v : ''; if (hit === S.loc){ locNote(); return; } S.loc = hit; store('loc_'+S.state, S.loc); locNote(); render(); syncHash(); if (detailCar && $('dlgDetail').open) renderDetail(); };
   $('loc').addEventListener('input', onLoc); $('loc').addEventListener('change', onLoc);
   // phones: the state picker gets its own row under the sticky search bar; wider screens keep it in the toolbar
@@ -1807,6 +1823,9 @@ function init(){
   $('clsOpts').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; const v=b.dataset.v; if (S.cls.has(v)) S.cls.delete(v); else S.cls.add(v); syncChips(); page=1; render(); });
   const priceChange = () => { S.pmin = Math.max(0, (parseFloat($('pmin').value)||0)*C.priceUnit); S.pmax = Math.max(0, (parseFloat($('pmax').value)||0)*C.priceUnit); page=1; render(); };
   $('pmin').addEventListener('change', priceChange); $('pmax').addEventListener('change', priceChange);
+  $('mmax').addEventListener('change', () => { S.mmax = Math.max(0, parseFloat($('mmax').value)||0); page=1; render(); });
+  $('clearMonthly').addEventListener('click', () => { S.mmax=0; syncChips(); page=1; render(); });
+  $('mmaxEdit').addEventListener('click', () => { $('assume').open = true; const f = $('a_apr'); if (f){ f.scrollIntoView({block:'center'}); f.focus({preventScroll:true}); } });
   $('clearPrice').addEventListener('click', () => { S.pmin=0; S.pmax=0; syncChips(); page=1; render(); });
   $('pricePresets').addEventListener('click', e => { const b = e.target.closest('[data-min]'); if (!b) return; S.pmin = +b.dataset.min; S.pmax = +b.dataset.max; syncChips(); page=1; render(); });
   $('seats').addEventListener('change', e => { S.seats = +e.target.value; page=1; render(); });

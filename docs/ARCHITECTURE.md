@@ -22,7 +22,8 @@ data/*.json      cars, bikes, boats, aircraft, state  ─┘                    
   loan and distance assumptions, lede). `countryConfig(cc, vt)` lays it over `COUNTRIES[cc]` so every downstream
   function reads one object `C` whatever the vertical; cars get `COUNTRIES[cc]` unchanged.
 - **Filter state** lives in one object `S` (search, body, fuel, size, class, make, countries, price range, seats,
-  drivetrain, efficiency, range, model years, launch flag, preliminary flag, sort). `passes(c)` applies it to a car,
+  drivetrain, efficiency, range, model years, launch flag, preliminary flag, sort). `passes(c)` applies it to a car (a monthly
+  budget, `S.mmax`, compares `payOf(c)`, the loan payment on the drive-off midpoint),
   `sortList()` orders the result, `render()` draws the first page of cards and `renderMore()` appends the next (also
   triggered by an IntersectionObserver up to 150 cards).
 - **Cards** (`cardHTML`) show the photo (`photoHTML`: the Wikimedia Commons rendition from `IMAGES`, or the body-type

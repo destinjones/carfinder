@@ -256,6 +256,9 @@ select{min-height:var(--tap);max-width:100%;width:100%;padding:9px 36px 9px 12px
 .fgroup .flbl .hint{text-transform:none;letter-spacing:0;font-family:var(--text);font-size:12.5px;font-weight:400;flex-basis:100%}
 .fgroup .chips{flex-wrap:wrap}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
+.linkish{align-self:flex-start;min-height:var(--tap);margin-block:-10px;padding:0;border:0;background:none;color:var(--ink);font-size:13.5px;font-weight:500;text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px}
+.linkish[hidden]{display:none}
+.pbox .sub .permo{font:500 13px var(--mono);color:var(--ink);white-space:nowrap}
 .range-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
 .range-row .muted{font:400 12.5px/1 var(--mono)}
 .range-row input{font-family:var(--mono)}
@@ -625,6 +628,13 @@ footer.about b{color:var(--ink);font-weight:600}
           <input type="number" id="pmax" placeholder="Max" inputmode="decimal" min="0" aria-label="Maximum price">
         </div>
         <div class="opts" id="pricePresets"></div>
+      </div>
+
+      <div class="fgroup" id="monthlyGroup">
+        <div class="flbl"><span>Monthly budget</span><button type="button" id="clearMonthly">Clear</button></div>
+        <input type="number" id="mmax" inputmode="decimal" min="0" step="any" aria-label="Maximum monthly loan payment" aria-describedby="mmaxNote">
+        <p class="sm" id="mmaxNote"></p>
+        <button type="button" class="linkish" id="mmaxEdit">Change loan terms</button>
       </div>
 
       <div class="fgroup">
