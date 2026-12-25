@@ -7,6 +7,8 @@ a schema change is a major).
 ## [Unreleased]
 
 ### Added
+- The detail sheet shows the drive-off total right under the photo, and follows the trim slider. The photo is shorter
+  and shows the whole car.
 - Local car tax by city or county in Florida, Illinois, Ohio, Washington, Arizona, Missouri, Wisconsin, Pennsylvania,
   Nevada, Kansas and Arkansas, following each state's vehicle rule (buyer's or dealer's location, and local tax on only
   part of the price in Florida and Arkansas). Tennessee's local cap and single-article tax. Illinois without a place is

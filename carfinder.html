@@ -274,7 +274,11 @@ select{min-height:var(--tap);max-width:100%;width:100%;padding:9px 36px 9px 12px
 .photo.ph-none .sil{display:block}
 .photo .credit{position:absolute;right:0;bottom:0;z-index:1;font:400 10px/1 var(--mono);letter-spacing:.02em;padding:4px 6px;background:rgba(14,15,17,.62);color:#f3f0e8;border-top-left-radius:var(--r-ctl);pointer-events:none}
 .photo.ph-none .credit{display:none}
-.photo.big{aspect-ratio:16/9;max-height:40vh;max-height:40dvh;width:100%;border:1px solid var(--line);border-radius:var(--r-card)}
+.photo.big{aspect-ratio:16/9;max-height:32vh;max-height:32dvh;width:100%;border:1px solid var(--line);border-radius:var(--r-card)}
+.photo.big img{object-fit:contain}
+.d-total{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:10px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.d-total .k{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.d-total .v{font:500 28px/1.2 var(--mono);letter-spacing:-.01em;color:var(--accent)}
 .credit-line{font:400 11.5px/1.45 var(--mono);color:var(--muted);margin-top:-12px}
 
 /* ---------- filters: the left column of the form ---------- */
@@ -2204,11 +2208,12 @@ function detailDynamic(){
   return {
     trimVal: `<b>${ML.money(price)}</b> <span class="sm muted">${HC.cardPriceLabel} for the ${HC.trimWord} you picked</span>`,
     world: CC==='ALL' ? `<div class="panel"><h4>Converted to ${CUR_NAME[WCUR]}</h4><div class="big">${money(o.lo)} –<wbr> ${money(o.hi)}</div><p class="sm">Estimated on-road in ${CC_NAME[c.cc]} (${regionName(c.cc, regionDefault(c.cc))}) at ECB reference rates of ${fmtDate(FX_DATE)}. List price ${money(toWorld(price, c.cc))}. Open the ${CC_NAME[c.cc]} tab for other regions.</p></div>` : '',
+    total: `<span class="k">${HC.otdLabel} · ${esc(CC==='ALL' ? CC_NAME[c.cc] : o.head)}</span><b class="v">${money(o.lo)} –<wbr> ${money(o.hi)}</b>`,
     sticker: stickerHTML(o, HC.otdLabel, ML),
     pay: `<h4>Est. monthly payment</h4><div class="big">${money(monthlyPay(mid, AA))}<span class="sm"> / mo</span></div><p class="sm">${AA.down}% down${AA.trade ? ' plus your '+money(AA.trade)+' trade-in' : ''}, ${AA.apr}% rate, ${AA.term} months, on the midpoint ${HC.otdLabel.replace('Est. ','')} price${CC==='ALL'?' with '+CC_NAME[c.cc]+' loan norms':''}. ${CC==='ALL'?'':'Change these under “Cost assumptions”.'}</p>`
   };
 }
-function updateDetailPrice(){ const d = detailDynamic(); $('dTrimVal').innerHTML = d.trimVal; $('dWorld').innerHTML = d.world; $('dSticker').innerHTML = d.sticker; $('dPay').innerHTML = d.pay; }
+function updateDetailPrice(){ const d = detailDynamic(); $('dTotal').innerHTML = d.total; $('dTrimVal').innerHTML = d.trimVal; $('dWorld').innerHTML = d.world; $('dSticker').innerHTML = d.sticker; $('dPay').innerHTML = d.pay; }
 function updateDetailCmpBtn(){ const b = $('dCmpBtn'); if (!b) return; const on = compare.includes(detailCar.id); b.className = 'btn' + (on ? '' : ' primary'); b.textContent = on ? 'Remove from compare' : 'Add to compare'; }
 function renderDetail(){
   const c = detailCar; const ML = localM(c); const AA = CC==='ALL' ? DEFA(c.cc, VT) : A; const HC = homeConfig(c); const HCC = CC==='ALL' ? c.cc : CC;
@@ -2240,6 +2245,7 @@ function renderDetail(){
   const industry = c.vt==='air' ? 'GAMA\u2019s shipment reports show business-jet backlogs at two to three years of output and piston deliveries at a two-decade high in 2026, so discounts are rare on anything in production and the bargains are types being replaced.' : {US:'Industry-wide, incentives averaged about 6.6% of MSRP in August 2026 (about $3,100 per gas or hybrid vehicle, over $9,000 per EV).', IN:'Discounts peak at month-end, quarter-end and before Diwali; corporate, exchange and loyalty bonuses stack on top of the dealer’s own discount.', CN:'CPCA’s August 2026 data: retail down 24% year on year, NEV share a record 65%, pure-petrol sales down 40%, so petrol cars are being cleared and NEVs discounted less.', UK:'Carwow’s September 2026 sale headlined savings up to £7,700; pre-registered stock at quarter-end (March, June, September, December) is the cheapest route.', AU:'August 2026: EVs outsold petrol for the first time (24.9% share) after the fuel shock; Chinese brands hold 40% of the market and are cutting hardest.', MX:'El Buen Fin (mid-November) and the December remate de modelos are the two big discount windows; 0% interest for 12 to 36 months is the usual form.', ES:'Ganvam reports record average promotions of 12% to 14.5% in 2026; Plan Auto+ money for private buyers ran out in November.', TH:'Motor Show (March-April) and Motor Expo (December) bring the year’s best packages; the last week of a quarter is the next best time.', RU:'Dealer stocks sit at 2 to 3 months of sales, the key rate is 14% and the utilisation fee went up 10% in January 2027, so cars imported in 2026 are the ones to bargain for.', BR:'Fenabrave counts a 15% sales rise in 2026 and Chinese brands at 22% of the market; the price war shows up as bônus, taxa zero and CNPJ tabelas rather than list cuts.', CA:'August 2026 sales rose 5.4%; 0% over 84 months is common at GM, Ram, VW and Nissan while Toyota hybrids sell at sticker.'}[HCC];
   $('dBody').innerHTML = `
     ${photoHTML(c, 'detail')}${creditHTML(c)}
+    <div class="d-total" id="dTotal">${d.total}</div>
     <div class="tags">${CC==='ALL'?`<span class="tag cc">${CC_NAME[c.cc]}</span>`:''}<span class="tag">${C.bodyLabel[c.body]||c.body} · ${c.size}</span><span class="tag f-${c.fuel}">${c.fuels.map(fuelLbl).join(' / ')}</span><span class="tag">${C.clsLabel[c.cls]||c.cls}</span><span class="tag">${c.seats} ${c.vt==='boat'?'people':'seats'}</span><span class="tag">${esc(c.drive)}</span>${c.year===2025?'<span class="tag left">2025 leftover</span>':''}${c.year===2027?'<span class="tag new">2027 arrival</span>':''}${c.isNew?'<span class="tag new">New or updated</span>':''}</div>
     <p class="d-note">${esc(c.note)}</p>
     <div class="trim">
