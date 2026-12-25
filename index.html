@@ -20,7 +20,7 @@
 <meta property="og:description" content="5,700 new cars, motorcycles, boats and aircraft across 11 countries: list price, dealer price, and the drive-off price for your state with taxes and fees in. Free, open source, runs in your browser.">
 <meta property="og:image" content="https://destinjones.github.io/carfinder/brand/social/og-1200x630.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="CarFinder 2026: a phone showing the US car list with sticker and drive-off prices">
+<meta property="og:image:alt" content="The sticker the dealer never prints: a drawn car beside a receipt that runs from the dealer's price of a Toyota RAV4 to its drive-off price in Texas">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CarFinder 2026 · every new car, bike, boat and plane, what it really costs">
 <meta name="twitter:description" content="5,700 new cars, motorcycles, boats and aircraft across 11 countries with list, dealer and drive-off prices for your state. Free, open source, in your browser.">
@@ -203,15 +203,25 @@
 .clip-pair{display:grid;gap:32px}
 .clips figcaption{margin-top:12px;font-size:15px;line-height:22px;color:var(--muted);max-width:36em}
 .clips figcaption b{display:block;color:var(--ink);font-weight:600;font-size:16px;line-height:24px}
-.clip-phone .frame{max-width:300px}
+.clip-phone{max-width:300px}
 @media (min-width:860px){
   .clips{grid-template-columns:repeat(12,minmax(0,1fr))}
   .clip-main{grid-column:1/10}
   .clip-phone{grid-column:10/13;grid-row:1/3}
   .clip-pair{grid-column:1/10;grid-template-columns:1fr 1fr;gap:var(--gut)}
 }
-.frame video+img{display:none}
-@media (prefers-reduced-motion:reduce){.frame video{display:none}.frame video+img{display:block}}
+/* a clip is a still that plays (the script at the end of the page): its video lies over the picture, its button beside the caption */
+.clip{position:relative}
+.clip video{position:absolute;inset:0;height:100%;opacity:0;transition:opacity var(--t-move) var(--ease)}
+.clip.on video{opacity:1}
+.clip-at{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:0 0;transition:transform .3s linear}
+.clip-btn{float:right;display:grid;place-items:center;width:var(--tap);height:var(--tap);margin:12px 0 4px 12px;padding:0;border:1px solid var(--line-strong);border-radius:50%;background:var(--surface);color:var(--ink);cursor:pointer}
+.clip-btn:hover{border-color:var(--ink)}
+.clip-btn svg{width:16px;height:16px;fill:currentColor}
+.clip-btn .stop,.going .clip-btn .go{display:none}
+.going .clip-btn .stop{display:block}
+@media (prefers-reduced-motion:reduce){.clip video,.clip-at{transition:none}}
+@media print{.clip video,.clip-at,.clip-btn{display:none}}
 
 /* how to */
 .steps{list-style:none;margin:0;padding:0;counter-reset:s}
@@ -534,20 +544,20 @@ pre.code .c{color:var(--muted)}
     </div>
     <div class="span-wide clips">
       <figure class="clip-main">
-        <div class="frame"><div class="frame-bar">destinjones.github.io/carfinder</div><video autoplay muted loop playsinline poster="brand/video/hero-poster.jpg" width="1280" height="720" aria-label="CarFinder in use: picking a state, opening a car, then switching to motorcycles, boats and aircraft"><source src="brand/video/hero.webm" type="video/webm"><source src="brand/video/hero.mp4" type="video/mp4"></video><img src="brand/shots/desktop-us.webp" width="1280" height="800" alt="The CarFinder car list for the United States with sticker and drive-off prices on each card" loading="lazy"></div>
-        <figcaption><b>The whole tour</b>Pick a state, open a car, then switch to motorcycles, boats and aircraft.</figcaption>
+        <div class="frame"><div class="frame-bar">destinjones.github.io/carfinder</div><div class="clip" data-clip="hero"><img src="brand/video/hero-poster.webp" width="1280" height="720" alt="CarFinder in use: picking Texas, opening a car and its cost breakdown, comparing two cars side by side, then switching to motorcycles, boats and aircraft" loading="lazy"></div></div>
+        <figcaption><b>The whole tour</b>Pick a state, open a car, compare two, then switch to motorcycles, boats and aircraft.</figcaption>
       </figure>
       <figure class="clip-phone">
-        <div class="frame"><img src="brand/video/phone.gif" width="300" height="649" alt="On a phone: tapping a card opens the cost breakdown, the trim slider raises the total from base to top trim, then a price preset in the filter sheet narrows the list" loading="lazy"></div>
+        <div class="frame"><div class="clip" data-clip="phone"><img src="brand/video/phone-poster.webp" width="390" height="844" alt="On a phone: tapping a car opens its cost breakdown, the trim slider raises the total from base to top trim, a pull closes the sheet, and a price range in the filters narrows the list" loading="lazy"></div></div>
         <figcaption><b>On a phone</b>Tap a card for the breakdown, drag the trim slider, set a budget. 44&nbsp;px targets, one hand.</figcaption>
       </figure>
       <div class="clip-pair">
       <figure class="clip-a">
-        <div class="frame"><img src="brand/video/state.gif" width="640" height="360" alt="Changing the state from California to Texas to Oregon: the drive-off price on every card recomputes; then the SUV and Hybrid chips narrow the list" loading="lazy"></div>
+        <div class="frame"><div class="clip" data-clip="state"><img src="brand/video/state-poster.webp" width="1280" height="720" alt="Changing the state from Florida to Texas to Oregon: the drive-off price on every card recomputes; then the SUVs and Hybrid buttons narrow the list" loading="lazy"></div></div>
         <figcaption><b>Pick a state, every price moves</b>The sticker stays; the drive-off changes with sales tax and dealer fees.</figcaption>
       </figure>
       <figure class="clip-b">
-        <div class="frame"><img src="brand/video/verticals.gif" width="640" height="360" alt="Switching from Cars to Motorcycles to Boats to Aircraft: the body-type chips, filters and prices change to scooters and engine sizes, jet skis and boat lengths, then helicopters, knots and nautical miles" loading="lazy"></div>
+        <div class="frame"><div class="clip" data-clip="verticals"><img src="brand/video/verticals-poster.webp" width="1280" height="720" alt="Switching from cars to motorcycles to boats to aircraft: the drawing, the types and the prices change to scooters, then jet skis, then helicopters" loading="lazy"></div></div>
         <figcaption><b>Cars, bikes, boats, aircraft</b>Engine size for bikes, length and fuel burn for boats, range in nautical miles for aircraft.</figcaption>
       </figure>
       </div>
@@ -668,6 +678,49 @@ python3 -m http.server   <span class="c"># then open http://localhost:8000/</spa
       });
       k('totl').textContent = 'Drive-off in ' + d.n;
       var a = k('link'); a.href = 'tax/' + d.s + '/'; a.textContent = d.n + ' car sales tax';
+    });
+  });
+})();
+(function () {
+  // The clips: a still plays its clip while it is on screen, one clip at a time. When one ends the next in view takes over,
+  // and pointing at another gives it the turn. Pause stops them all. Where someone asked for less motion or less data,
+  // nothing starts by itself and a clip they start plays once.
+  if (!('IntersectionObserver' in window)) return;
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection || {}).saveData;
+  var auto = !calm, clips = [], now = null;
+  function play(c) {
+    if (now && now !== c) now.v.pause();
+    now = c; c.v.play().catch(function (e) {                // refused, or no file: its still stays, and the next one gets the turn
+      if (now === c && e.name !== 'AbortError') { c.off = true; pass(c); }
+    });
+  }
+  function pass(c) {
+    var i = clips.indexOf(c) + 1;
+    var next = clips.slice(i).concat(clips.slice(0, i)).filter(function (x) { return x.seen && !x.off; })[0];
+    now = null; if (auto && next) play(next);
+  }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var c = clips.filter(function (x) { return x.box === e.target; })[0]; c.seen = e.isIntersecting;
+      if (c.seen) { if (auto && !now && !c.off) play(c); } else if (now === c) { c.v.pause(); pass(c); }
+    });
+  }, { threshold: .5 });
+  document.querySelectorAll('[data-clip]').forEach(function (box) {
+    var fig = box.closest('figure'), name = fig.querySelector('figcaption b').textContent, src = 'brand/video/' + box.dataset.clip;
+    box.insertAdjacentHTML('beforeend', '<video muted playsinline preload="none" aria-hidden="true"><source src="' + src + '.webm" type="video/webm"><source src="' + src + '.mp4" type="video/mp4"></video><i class="clip-at"></i>');
+    fig.querySelector('figcaption').insertAdjacentHTML('beforebegin', '<button class="clip-btn" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="go" d="M4 1.8v12.4L14 8z"/><path class="stop" d="M3 2h3.6v12H3zM9.4 2H13v12H9.4z"/></svg></button>');
+    var v = box.querySelector('video'), at = box.querySelector('.clip-at'), b = fig.querySelector('.clip-btn'), c = { box: box, v: v, seen: false };
+    function going(on) { fig.classList.toggle('going', on); b.setAttribute('aria-label', (on ? 'Pause' : 'Play') + ' the clip: ' + name); }
+    v.muted = true; going(false); clips.push(c); io.observe(box);
+    v.addEventListener('playing', function () { box.classList.add('on'); going(true); });
+    v.addEventListener('pause', function () { going(false); });
+    v.addEventListener('ended', function () { box.classList.remove('on'); at.style.transform = ''; pass(c); });
+    v.addEventListener('timeupdate', function () { if (!v.ended) at.style.transform = 'scaleX(' + v.currentTime / v.duration + ')'; });
+    box.addEventListener('pointerenter', function (e) { if (auto && e.pointerType === 'mouse' && now !== c) play(c); });
+    [box, b].forEach(function (el) {
+      el.addEventListener('click', function () {
+        if (fig.classList.contains('going')) { auto = false; v.pause(); } else { auto = !calm; play(c); }
+      });
     });
   });
 })();

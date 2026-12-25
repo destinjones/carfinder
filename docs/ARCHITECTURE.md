@@ -157,13 +157,19 @@ chart also load `brand/site/graphics.js`, which draws a `[data-draw]` figure onc
 the map's tiles. The app carries its own copy of the drawing rules. All of them store the theme choice as `cf_theme`.
 
 ## Website
-`index.html` (showcase, the demo video and GIFs, how-to), `about.html` and `404.html` are static and hand-written, with
+`index.html` (showcase, the demo clips, how-to), `about.html` and `404.html` are static and hand-written, with
 one exception: the build fills in whatever is a figure or a drawing. `src/home.js` writes the text of the `data-k`
 elements in the landing page's window sticker and everything between `<!--build:NAME-->` and `<!--/build-->` (the state
 switch, the price steps, the state map, the table and the note under it, the drawings), all from the app's engine, and
 stamps `?v=` on the stylesheets. Edit around those regions; `--check` fails when one is stale. `src/graphics.js` holds the
-figures themselves (`driveOffs`, `stateMap`, `ruleMap`, `stateStrip`), shared with the generated pages. `brand/tools/shots.py` regenerates the screenshots and the social
-card from the built app; `brand/tools/record.py` records the hero video and the three GIFs (one walks cars → bikes → boats → aircraft) in
-headless Chromium (run
-by `.github/workflows/record.yml` on the `record-demo` branch, where the Wikimedia photos load).
+figures themselves (`driveOffs`, `stateMap`, `ruleMap`, `stateStrip`), shared with the generated pages.
+
+`brand/tools/shots.py` takes the screenshots from the built app and the social card from `brand/tools/og.html`, which reads
+its car and its receipt from the landing page. The site uses two of them: after a change to the example car's price or
+fees, run `python3 brand/tools/shots.py phone-detail-sticker og`. `brand/tools/record.py` films the four clips in
+`brand/video` and the README's GIF in headless Chromium, frame by frame. `.github/workflows/record.yml` runs it on every
+push to the `record-demo` branch, where the Wikimedia photos load. On the landing page a clip is a still with a
+`data-clip` name; the script at the end of the page puts the video over it, plays one at a time while it is in view, and
+starts none under reduced motion or data saving.
+
 `.github/workflows/pages.yml` deploys the repository (minus tests and tools) to GitHub Pages on every push to `main`.
