@@ -24,6 +24,8 @@
       if (!a) return key.classList.remove('on');
       key.style.setProperty('--x', a.dataset.x + '%');
       now.firstChild.data = a.dataset.t; now.lastChild.textContent = a.lastChild.textContent;
+      var half = now.offsetWidth / 2, room = key.offsetWidth;   // over its mark, but never past the ends of the scale
+      now.style.left = Math.max(half, Math.min(room - half, room * a.dataset.x / 100)) + 'px';
       key.classList.add('on');
     }
     m.addEventListener('pointerover', function (e) { if (e.pointerType === 'mouse') show(e); });

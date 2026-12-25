@@ -89,6 +89,12 @@ async def website(browser, base):
     await page.hover('.map a[href="tax/hawaii/"]'); await page.wait_for_timeout(100)
     said = await page.evaluate("() => [document.querySelector('.map-key').classList.contains('on'), document.querySelector('.map-now').textContent, document.querySelector('.map a[href=\"tax/hawaii/\"] span').textContent, document.querySelector('.statemap').className]")
     check('landing page: the map is drawn, and its scale reads out the state under the pointer', said[0] and said[1].startswith('Hawaii') and said[1].endswith(said[2]) and 'wait' not in said[3], said)
+    over = """() => { const box = e => e.getBoundingClientRect(), key = box(document.querySelector('.map-key')), now = document.querySelector('.map-now');
+      return [...document.querySelectorAll('.map a')].filter(a => { a.focus({preventScroll: true}); const r = box(now); return r.left < key.left - 1 || r.right > key.right + 1; }).map(a => a.textContent); }"""
+    past = await page.evaluate(over); check('landing page: no state is read out past the ends of the scale', not past, past)
+    await page.goto(base + 'index.html'); await page.emulate_media(media='print')
+    blank = await page.evaluate("() => [...document.querySelectorAll('.climb i, .term .bar')].filter(e => getComputedStyle(e).clipPath !== 'none').length")
+    check('landing page: a figure that has not been scrolled to still prints', not blank, blank)
     await page.context.close()
     page = await offline(browser, viewport={'width': 360, 'height': 740}, is_mobile=True, has_touch=True)
     for path in ('index.html', 'about.html', 'tax/', 'tax/texas/', 'tax/district-of-columbia/', 'trade-in-credit/', 'trade-in-credit/michigan/', 'methodology.html', 'data/'):
@@ -96,6 +102,7 @@ async def website(browser, base):
         wide = await page.evaluate("""() => { const w = document.documentElement.clientWidth, L = [...document.querySelectorAll('.map a, .climb-plot, .strip, .lineup, .receipt, .term')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > w + 1 || r.left < -1); });
           return [document.documentElement.scrollWidth <= w, L.map(e => e.className).slice(0, 3), [...document.querySelectorAll('.map a')].every(e => e.getBoundingClientRect().height >= 44)]; }""")
         check(f'{path} fits a 360 px phone', wide[0] and not wide[1] and wide[2], wide)
+        if path == 'index.html': past = await page.evaluate(over); check('nor on a 360 px phone', not past, past)
     await page.context.close()
 
 

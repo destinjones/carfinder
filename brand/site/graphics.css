@@ -50,7 +50,7 @@
 .map-ends,.map-now{display:flex;justify-content:space-between;gap:16px;margin:0;font:500 13.5px/18px var(--text);color:var(--muted);transition:opacity var(--t-fast) var(--ease)}
 .map-ends b,.map-now b{display:block;font:500 22px/26px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--ink)}
 .map-ends span:last-child{text-align:right}
-.map-now{position:absolute;top:0;left:clamp(74px,var(--x,50%),calc(100% - 74px));display:block;transform:translateX(-50%);white-space:nowrap;text-align:center;opacity:0}
+.map-now{position:absolute;top:0;left:50%;max-width:100%;display:block;overflow:hidden;text-overflow:ellipsis;transform:translateX(-50%);white-space:nowrap;text-align:center;opacity:0}
 .ramp{position:relative;display:flex;gap:2px;height:10px;margin:8px 0 4px}
 .ramp i{flex:var(--w) 0 0;background:var(--q)}
 .ramp i:first-child{border-radius:2px 0 0 2px} .ramp i:nth-last-of-type(2){border-radius:0 2px 2px 0}
@@ -67,7 +67,7 @@
   .map a{min-height:var(--tap);padding:0;align-items:center;justify-content:center}
   .map span{display:none} .map b{font-size:13px}
   .map-key{margin-left:calc(100% / 11 + 8px);width:calc(100% * 8 / 11 - 18px)}
-  .map-ends b,.map-now b{font-size:16px;line-height:20px} .map-ends{font-size:12px;line-height:15px}
+  .map-ends b,.map-now b{font-size:16px;line-height:20px} .map-ends,.map-now{font-size:12px;line-height:15px}
   .ramp{height:8px;margin:7px 0 2px} .map-ticks span:nth-child(even){display:none}
 }
 /* the trade-in rules: ink where the full price is taxed */
@@ -79,7 +79,9 @@
 @container (max-width:679px){.rule-key{font-size:13.5px;gap:8px 20px}}
 @container (max-width:559px){.rules .map .k-cap{padding-bottom:7px} .rule-key{grid-template-columns:max-content;gap:3px;font-size:13px;line-height:18px} .rule-key li{gap:8px} .rule-key i{width:14px;height:14px}}
 @media (forced-colors:active){.map a{border:1px solid} .ramp i,.rule-key i{forced-color-adjust:none}}
-/* waiting: paper tiles, then the ink arrives from the cheapest state to the dearest */
+/* waiting: blank at once while the figure is still below the screen. The map waits as paper tiles, then the ink arrives from
+   the cheapest state to the dearest */
+.wait,.wait *{transition:none!important}
 .wait .map a{background:var(--surface-2);color:var(--ink)}
 .statemap:not(.wait) .map a{transition-delay:calc(var(--i,0) * 9ms)}
 .statemap.done .map a{transition-delay:0s}

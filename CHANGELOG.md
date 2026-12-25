@@ -38,6 +38,7 @@ a schema change is a major).
   state pages.
 - Typical doc fee for Minnesota ($125 to $350), Illinois ($358 to $392) and Michigan ($290 to $280), matching the
   current legal limits.
+- A card tapped on Android is tinted in the page's own grey instead of the browser's blue.
 
 ### Changed
 - A new look for the app and the website, built on the same window-sticker design. Cards read like a receipt, the detail

@@ -62,8 +62,9 @@ the sliding block of a segmented control), with `--ease` for state changes and `
 - **What stays, stays.** Filtering and sorting keep a card's element and slide it to its new place. New cards fade up from
   30%, never from nothing, so the list does not blink.
 - **Arrivals happen once.** A car drives in and stops, the map takes its ink from the cheapest state to the dearest, a
-  chart draws its steps: 900 to 1,500 ms, the first time it scrolls into view. Nothing loops and nothing moves by itself
-  afterwards.
+  chart draws its steps: 900 to 1,500 ms, the first time it scrolls into view (a window tall enough to show the price
+  chart at once draws it as the page opens). On paper every figure is complete. Nothing loops and nothing moves by
+  itself afterwards.
 - **Nothing moves under `prefers-reduced-motion`**, in CSS or in script (`calm()` in the app), and every figure is
   complete without its script.
 
