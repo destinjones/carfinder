@@ -90,8 +90,8 @@
    "tax": "Title Ad Valorem Tax (TAVT)",
    "trade": "full",
    "src": [
-    "https://www.salestaxhandbook.com/georgia/sales-tax-vehicles",
-    "Sales Tax Handbook: Georgia sales tax on vehicles"
+    "https://dor.georgia.gov/title-ad-valorem-tax-tavt-faq",
+    "Georgia Department of Revenue: TAVT questions"
    ],
    "why": "For a dealer purchase the TAVT is charged on the selling price less the trade-in."
   },
@@ -281,8 +281,8 @@
    "tax": "Highway use tax",
    "trade": "full",
    "src": [
-    "https://www.salestaxhandbook.com/north-carolina/sales-tax-vehicles",
-    "Sales Tax Handbook: North Carolina sales tax on vehicles"
+    "https://www.ncdot.gov/dmv/title-registration/taxes/Pages/default.aspx",
+    "North Carolina DMV: highway use tax"
    ],
    "why": "The 3% highway use tax is charged on the price less the trade-in at a dealer."
   },
@@ -341,8 +341,8 @@
    "tax": "Infrastructure maintenance fee",
    "trade": "full",
    "src": [
-    "https://www.salestaxhandbook.com/south-carolina/sales-tax-vehicles",
-    "Sales Tax Handbook: South Carolina sales tax on vehicles"
+    "https://www.scstatehouse.gov/code/t56c003.php",
+    "South Carolina Code §56-3-627"
    ],
    "why": "The 5% fee is on the price less the trade-in, and is capped at $500, so a trade-in only helps when the difference is under $10,000."
   },

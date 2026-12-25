@@ -26,7 +26,7 @@ Thailand, Russia, Brazil and Canada, most with a photo. It runs in your browser
 - **Pick your state or city.** 50 US states, 20+ Indian states, 8 Chinese cities, Australian states, Mexican estados,
   Spanish regions, Russian regions, Brazilian states and Canadian provinces, each with its own sales tax, road tax,
   plates, insurance, levies and rebates. Everything recomputes when you change it. In California, New York, Florida,
-  Illinois, Ohio, Washington and seven more states you pick your city or county too (from the states' own rate tables), and the breakdown names each state's
+  Illinois, Ohio, Washington and ten more states you pick your city or county too (from the states' own rate tables), and the breakdown names each state's
   real tax: Georgia's TAVT, North Carolina's highway use tax, South Carolina's capped fee, DC's excise by weight and mpg.
 - **Check a dealer's quote.** In the US, type the dealer's price, tax and fees into a car's sheet and see which look
   high and which to ask about.

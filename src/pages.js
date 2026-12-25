@@ -22,7 +22,7 @@ const fmtDate = d => { const [y, m, day] = d.split('-').map(Number); return `${d
 function engine(assembledBody){
   const js = assembledBody.match(/<script>([\s\S]*)<\/script>/)[1];
   const cut = js.indexOf('/* ===== state ===== */');
-  return new Function(js.slice(0, cut) + '\nreturn {DATA, breakdown, usState, usRule, usTax, usLocal, usLocalTable, MONEY, STATES_US, US_TAX, US_LOCAL, SOURCES, BAND};')();
+  return new Function(js.slice(0, cut) + '\nreturn {DATA, breakdown, usState, usRule, usTax, usTaxedPrice, usLocal, usLocalTable, MONEY, STATES_US, US_TAX, US_LOCAL, SOURCES, BAND};')();
 }
 
 /* the places shown on a state page when it has a local table (all of them are in the app's picker) */
@@ -39,7 +39,10 @@ const FEATURED = {
   PA: ["Philadelphia", "Allegheny County", "Any other county"],
   NV: ["Clark County", "Washoe County", "Douglas County", "Elko County", "Lyon County", "Nye County", "Carson City"],
   KS: ["Wichita", "Overland Park", "Kansas City", "Olathe", "Topeka", "Lawrence", "Shawnee", "Manhattan (Riley County)", "Lenexa", "Salina"],
-  AR: ["Little Rock (Pulaski County)", "Fayetteville (Washington County)", "Fort Smith (Sebastian County)", "Springdale (Washington County)", "Jonesboro (Craighead County)", "Rogers (Benton County)", "Conway (Faulkner County)", "North Little Rock (Pulaski County)", "Bentonville (Benton County)"]
+  AR: ["Little Rock (Pulaski County)", "Fayetteville (Washington County)", "Fort Smith (Sebastian County)", "Springdale (Washington County)", "Jonesboro (Craighead County)", "Rogers (Benton County)", "Conway (Faulkner County)", "North Little Rock (Pulaski County)", "Bentonville (Benton County)"],
+  NE: ["Omaha", "Lincoln", "Bellevue", "Grand Island", "Kearney", "Fremont", "Hastings", "Norfolk", "North Platte", "Columbus"],
+  UT: ["Salt Lake City", "West Valley City", "West Jordan", "Provo", "Orem", "Sandy", "St. George", "Ogden", "Layton", "South Jordan"],
+  WY: ["Laramie County", "Natrona County", "Campbell County", "Sweetwater County", "Fremont County", "Albany County", "Sheridan County", "Park County", "Teton County", "Uinta County"]
 };
 
 /* the chrome every content page shares, methodology.html included (src/methodology.js requires these): head links,
@@ -157,8 +160,8 @@ function build(assembledBody){
   for (const s of ST){
     const {code, name, st, rule} = s; const T = E.usLocalTable(code);
     const o = E.breakdown('US', rav, rav.price, code, M), oT = E.breakdown('US', rav, rav.price, code, M, {trade:15000});
-    const taxLo = E.usTax(st, o.dlo, rav, 0), taxHi = E.usTax(st, o.dhi, rav, 0);
-    const saved = taxHi - E.usTax(st, o.dhi, rav, 15000);
+    const taxLo = E.usTax(st, E.usTaxedPrice(st, o.dlo), rav, 0), taxHi = E.usTax(st, E.usTaxedPrice(st, o.dhi), rav, 0);
+    const saved = taxHi - E.usTax(st, E.usTaxedPrice(st, o.dhi), rav, 15000);
     const noTax = rule.trade === 'notax';
     const taxName = rule.tax === 'Sales tax' ? 'sales tax' : rule.tax;
     const rates = T ? T.places.map(p => p[1]) : null;

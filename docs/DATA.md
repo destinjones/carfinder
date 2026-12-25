@@ -88,7 +88,7 @@ ARAI claimed mileage (km per kg for CNG); L/100 km for unit companions is 100 / 
   Michigan; `"notax"`), one sentence of why, and the source of the trade-in rule (`[url, label]`). Every state and DC
   has a row; `test/data.test.mjs` fails otherwise. Sales Tax Handbook is the compiled source except where a state
   document is cited (it was out of date for Maryland, Kentucky and Michigan when checked).
-- `us_local.json`: `state → {asof, src, basis, places, typ?, band?, where?}`. `places` is `[label, combined rate %]`, or
+- `us_local.json` (Georgia and North Carolina also tax the doc fee: `US_DOC_TAXED` in `src/script.html`): `state → {asof, src, basis, places, typ?, band?, where?}`. `places` is `[label, combined rate %]`, or
   `[label, rate %, price, rate % above it]` where the rate changes above a price (Florida's surtax stops at $5,000,
   Arkansas local tax at $2,500, some Arizona cities charge less above a set price). `typ` is the `[rate, price, above]`
   used until a place is picked, where the state average alone would be wrong (the local part is an estimate). `band` is

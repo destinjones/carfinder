@@ -13,6 +13,8 @@ a schema change is a major).
   Nevada, Kansas and Arkansas, following each state's vehicle rule (buyer's or dealer's location, and local tax on only
   part of the price in Florida and Arkansas). Tennessee's local cap and single-article tax. Illinois without a place is
   now 7.5% (was 8.8%).
+- Local car tax by city or county in Nebraska, Utah and Wyoming. Hawaii is now 4.712% (was 4.5%). Georgia and North
+  Carolina now charge their vehicle tax on the dealer doc fee too.
 - Dealer quote check (US cars): type a dealer's price, tax and fees into a car's detail sheet and see which look high
   and which to ask about. Doc fee limits for 13 states, with sources, in `data/us_doc.json`.
 - Monthly budget: enter the most you would pay a month and see only the vehicles whose loan payment on the drive-off

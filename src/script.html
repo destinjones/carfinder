@@ -288,6 +288,10 @@ function dcWeightClass(c){ const heavy = c.body==='Truck' || c.body==='Van' || c
 function dcRate(c){ const w = dcWeightClass(c); if (c.fuel==='EV' || c.fuel==='Hydrogen') return [1.0,2.0,3.0][w]; const mpg = Math.floor(c.city || c.mpg || 0); for (const [upto, r] of DC_EXCISE) if (mpg <= upto) return r[w]; return DC_EXCISE[4][1][w]; }
 /* `local` is a place from usLocal(). A rate can change above a price (Florida's surtax stops at $5,000, Arkansas local tax at $2,500, some Arizona cities
    charge less above a set price); Tennessee adds a band. Until a place is picked, a state with such a rule uses its typical figures (`typ`). */
+/* States checked to charge the vehicle tax on the dealer's documentation fee as well as the price (Georgia: DOR TAVT FAQ; North Carolina: NCDMV).
+   usTax takes the already-complete taxable price, so a quote that lists its own doc fee is not counted twice. */
+const US_DOC_TAXED = new Set(['GA','NC']);
+function usTaxedPrice(st, price, doc){ return US_DOC_TAXED.has(st.code) ? price + (doc === undefined ? st.doc : doc) : price; }
 function usTax(st, price, c, trade, local){
   const base = usTaxable(usRule(st.code), price, trade);
   if (st.code==='CT') return base*(price > 50000 ? 0.0775 : 0.0635);      // the 7.75% rate is set by the price, the tax is on the price less any trade-in
@@ -309,7 +313,7 @@ function bdUS(c, msrp, st, M, opt){
   const b = BAND.US[c.mkt]; const s = msrp + c.dest; const lo = s*b[0], hi = s*b[1];
   const rule = usRule(st.code); const trade = (opt && opt.trade > 0) ? opt.trade : 0;
   const local = usLocal(st.code, opt && opt.loc), T = usLocalTable(st.code), E = usLocalEntry(st.code);
-  const tx = (p, t) => usTax(st, p, c, t, local);
+  const tx = (p, t) => usTax(st, usTaxedPrice(st, p), c, t, local);
   const f = p => p + st.doc + tx(p, trade) + waLux(st, c, p) + 350;
   const L = [];
   L.push({k:'MSRP', sub:'manufacturer’s sticker price', v:M.money(msrp)});
@@ -653,7 +657,7 @@ function breakdown(cc, c, price, region, M, opt){
 }
 /* ---------- US dealer quote check ---------- */
 /* States where one state rate applies to a car wherever it is registered, so a tax figure above it can be called high. */
-const US_ONE_RATE = new Set(['CT','IA','ID','IN','KY','MA','MD','ME','MI','MN','NC','ND','NM','RI','SC','SD','TX','VA','VT','WV']);
+const US_ONE_RATE = new Set(['CT','GA','HI','IA','ID','IN','KY','MA','MD','ME','MI','MN','NC','ND','NM','OK','RI','SC','SD','TX','VA','VT','WV']);
 /* q: {price, sticker, tax, doc, title, addons, other, trade}; blank entries are 0 and are not judged.
    Returns {rows:[{id, label, status, quoted, why, src}], total, high, ask}. status: high (above a sticker, a legal limit or a
    single state rate) · ask (above this site's estimate, or optional) · ok · unknown. */
@@ -680,11 +684,12 @@ function usQuoteCheck(c, q, st, M, opt){
     else if (!price) add('tax', 'Sales tax', 'unknown', 'Enter the selling price to check the tax.');
     else {
       const rule = usRule(st.code), local = usLocal(st.code, opt && opt.loc), trade = n('trade'), t = n('tax');
-      const lo = usTax(st, price, c, trade, local), hi = usTax(st, price + extras, c, trade, local) + waLux(st, c, price);
+      const doc = n('doc') || st.doc, base = usTaxedPrice(st, price, doc), more = extras - (US_DOC_TAXED.has(st.code) ? n('doc') : 0);
+      const lo = usTax(st, base, c, trade, local), hi = usTax(st, base + more, c, trade, local) + waLux(st, c, price);
       const tol = Math.max(25, hi*0.005); const firm = !!local || US_ONE_RATE.has(st.code);
       const range = hi - lo > 1 ? `${M.money(lo)} to ${M.money(hi)}` : M.money(lo);
       const basis = local ? `the rate for ${placeShort(local.name)} (${usRateTxt(local.rate, local.upTo, local.above, M)})` : firm ? `the ${st.name} state rate` : `this site’s ${st.name} estimate`;
-      const noCredit = usTax(st, price, c, 0, local);
+      const noCredit = usTax(st, base, c, 0, local);
       const taxSrc = local ? local.src : rule.src;      // a picked place's rate is cited to the table it came from
       if (t > hi + tol){
         const missed = trade && noCredit - lo > tol && t >= noCredit - tol;

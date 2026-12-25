@@ -116,7 +116,7 @@ function core() {
   const RAW = { US: load('data/cars_us.json'), IN: load('data/cars_in.json') };
   for (const cc of ['CN', 'UK', 'AU', 'MX', 'ES', 'TH', 'RU', 'BR', 'CA']) RAW[cc] = load(`data/cars_${cc.toLowerCase()}.json`);
   const STATES_US = load('data/states_us.json'), STATES_IN = load('data/states_in.json'), SOURCES = load('data/sources.json');
-  const X = new Function('RAW', 'STATES_US', 'STATES_IN', 'SOURCES', 'US_TAX', 'US_LOCAL', coreSrc + '\nreturn {normalize, MONEY, breakdown, fuelCost, effShort, monthlyPay, REGIONS, EFF_UNIT, FX, usState, usTax, usLocal};')(RAW, STATES_US, STATES_IN, SOURCES, load('data/us_tax.json'), load('data/us_local.json'));
+  const X = new Function('RAW', 'STATES_US', 'STATES_IN', 'SOURCES', 'US_TAX', 'US_LOCAL', 'US_DOC', coreSrc + '\nreturn {normalize, MONEY, breakdown, fuelCost, effShort, monthlyPay, REGIONS, EFF_UNIT, FX, usState, usRule, usTax, usLocal, usQuoteCheck};')(RAW, STATES_US, STATES_IN, SOURCES, load('data/us_tax.json'), load('data/us_local.json'), load('data/us_doc.json'));
   const DATA = {}; for (const cc of Object.keys(RAW)) DATA[cc] = X.normalize(RAW[cc], cc);
   return { X, DATA, STATES_US, STATES_IN };
 }
@@ -189,7 +189,7 @@ test('US trade-in rule: credit where the state gives it, none in California, Vir
 test('US local tax: a picked city or county replaces the state average with the official combined rate', () => {
   const { X, DATA } = core();
   const L = load('data/us_local.json');
-  const floor = {CA:7.25, NY:4, FL:6, IL:6.25, OH:5.75, WA:7, AZ:5.6, TN:7, MO:4.225, WI:5, PA:6, NV:6.85, KS:6.5, AR:6.5};
+  const floor = {CA:7.25, NY:4, FL:6, IL:6.25, OH:5.75, WA:7, AZ:5.6, TN:7, MO:4.225, WI:5, PA:6, NV:6.85, KS:6.5, AR:6.5, NE:5.5, UT:6.35, WY:4};
   for (const [st, T] of Object.entries(L)) {
     if (st === '_') continue;
     assert.match(T.asof, /^\d{4}-\d{2}-\d{2}$/); assert.ok(/^https:\/\//.test(T.src[0]) && T.src[1], `${st} cites its table`);
@@ -216,6 +216,20 @@ test('US local tax caps: Florida, Arkansas, Tennessee and Arizona tax part of th
   near(tax('TN', 25000), 1750 + 44 + 40, 'Tennessee single-article tax');
   near(tax('AZ', 40000, 'Phoenix (Maricopa County)'), 14338*0.091 + (40000-14338)*0.083, 'Phoenix lower rate above $14,338');
   near(tax('IL', 40000, 'Chicago (Cook County), you live in Chicago'), 3500, 'Chicago resident');
+});
+
+test('US doc fee is taxed in Georgia and North Carolina, and a quoted one is not counted twice', () => {
+  const { X, DATA } = core();
+  const car = DATA.US.find(x => x.fuel === 'Gas' && x.body === 'SUV');
+  const money = v => X.MONEY.US.money(v);
+  for (const [code, rate] of [['GA', 0.07], ['NC', 0.03]]) {
+    const st = X.usState(code), o = X.breakdown('US', car, car.price, code, X.MONEY.US);
+    const line = o.lines.find(l => l.k === X.usRule(code).tax);
+    assert.equal(line.v, `${money((o.dlo + st.doc)*rate)} – ${money((o.dhi + st.doc)*rate)}`, code);
+    const q = X.usQuoteCheck(car, {price: 40000, doc: 900, tax: 40900*rate}, st, X.MONEY.US);
+    assert.equal(q.rows.find(r => r.id === 'tax').status, 'ok', code);
+  }
+  assert.equal(X.usTax(X.usState('SC'), 40000, car, 0), 500);
 });
 
 test('DC titling excise follows the 2025 weight-and-mpg table, and EVs are no longer exempt', () => {
