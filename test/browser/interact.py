@@ -62,6 +62,9 @@ async def moving_parts(browser, url):
         return await page.evaluate("() => document.getElementById('dlgDetail').open")
     check('a small pull on the detail sheet springs back', await pull(30))
     check('pulling the detail sheet down closes it', not await pull(420))
+    arriving = await page.evaluate("""async () => { document.querySelector('.card [data-cmp]').click(); const bar = document.getElementById('cmpbar'), taps = () => getComputedStyle(bar).pointerEvents, first = taps();
+      await Promise.all(bar.getAnimations().map(a => a.finished)); return [first, taps()]; }""")
+    check('the compare bar takes no taps meant for a card while it slides in', arriving == ['none', 'auto'], arriving)
     await page.context.close()
 
     page = await offline(browser, viewport={'width': 1280, 'height': 900}, reduced_motion='reduce')

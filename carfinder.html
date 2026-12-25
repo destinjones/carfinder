@@ -637,7 +637,7 @@ table.cmp-t{border-collapse:collapse;min-width:100%;font-size:14px}
 .cmpbar #cmpMsg{font:500 13px/1.2 var(--mono);white-space:nowrap;margin-right:auto;color:var(--ink)}
 .cmpbar .inner{display:flex;align-items:center;gap:8px;width:100%;max-width:var(--max)}
 .cmpbar:not([hidden]){animation:bar-in var(--t-sheet) var(--ease-out)}
-@keyframes bar-in{from{transform:translateY(100%)}}
+@keyframes bar-in{from{transform:translateY(100%)} 0%,99%{pointer-events:none}}   /* on its way in it lets a tap through to the card under it */
 .cmp-slots{display:none}
 @media (min-width:760px){
   .cmpbar #cmpMsg{margin-right:4px}
