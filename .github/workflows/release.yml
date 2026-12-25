@@ -1,0 +1,115 @@
+# Pushing a version tag (v1.5.0) checks the build, writes the GitHub release from CHANGELOG.md and publishes the dataset
+# to Kaggle and Hugging Face. "Run workflow" on a branch is a dry run: it builds everything and publishes nothing.
+# Each dataset upload is skipped until its repository variable is set. Setup: docs/RELEASING.md.
+name: Release
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The build is current and the tests pass
+        run: |
+          node src/build.js --check
+          node --test
+      - name: Tag, version numbers and changelog agree
+        if: github.ref_type == 'tag'
+        run: |
+          node tools/release.mjs check "$GITHUB_REF_NAME"
+          mkdir -p dist
+          node tools/release.mjs notes "$GITHUB_REF_NAME" > dist/notes.md
+      - name: Build the dataset
+        env:
+          KAGGLE_DATASET: ${{ vars.KAGGLE_DATASET }}
+        run: node tools/dataset.mjs dist/dataset
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+
+  github:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: dist
+      - name: Create the release, or attach the dataset to one made by hand
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          (cd dist/dataset && zip -qr "../carfinder-dataset-$GITHUB_REF_NAME.zip" . -x dataset-metadata.json)
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/carfinder-dataset-*.zip --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/carfinder-dataset-*.zip --verify-tag \
+              --title "$GITHUB_REF_NAME" --notes-file dist/notes.md
+          fi
+
+  kaggle:
+    if: github.ref_type == 'tag' && vars.KAGGLE_DATASET != ''
+    needs: [build, github]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: dist
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install kaggle==2.2.6
+      - name: Upload (the first time creates a private dataset)
+        shell: bash
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_DATASET: ${{ vars.KAGGLE_DATASET }}
+        run: |
+          if kaggle datasets files "$KAGGLE_DATASET" >/dev/null 2>&1; then
+            kaggle datasets version -p dist/dataset -m "Release $GITHUB_REF_NAME" 2>&1 | tee kaggle.log
+          else
+            kaggle datasets create -p dist/dataset 2>&1 | tee kaggle.log
+          fi
+          # a failed file upload can still exit 0, so read what it said
+          ! grep -qi 'creation error' kaggle.log
+
+  huggingface:
+    if: github.ref_type == 'tag' && vars.HF_DATASET != ''
+    needs: [build, github]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write   # Hugging Face "trusted publisher": a short-lived token, so no secret is stored
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: dist
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'huggingface_hub>=1.19,<2'
+      - name: Upload
+        env:
+          HF_DATASET: ${{ vars.HF_DATASET }}
+          HF_OIDC_RESOURCE: datasets/${{ vars.HF_DATASET }}
+        run: |
+          rm -f dist/dataset/dataset-metadata.json
+          hf upload "$HF_DATASET" dist/dataset . --repo-type dataset --delete '*.csv' --delete '*.json' \
+            --commit-message "Release $GITHUB_REF_NAME"
