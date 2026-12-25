@@ -1,4 +1,5 @@
-/* CarFinder site script: the theme toggle, and rollFigure() for a figure that changes. The stored choice is localStorage "cf_theme" holding a JSON string
+/* CarFinder site script, on every page but the app: the theme toggle, the menu's scroll position on a phone, and
+   rollFigure() for a figure that changes. The stored choice is localStorage "cf_theme" holding a JSON string
    ("light" or "dark"), the same key and encoding the app's save() helper uses. Pages also carry a two-line inline copy
    of the read in <head> so the stored theme applies before first paint. */
 (function () {
@@ -19,12 +20,16 @@
     var bg = getComputedStyle(root).getPropertyValue('--bg').trim();
     if (root.hasAttribute('data-theme')) for (var i = 0; i < meta.length; i++) meta[i].setAttribute('content', bg);
   }
-  var btns = document.querySelectorAll('.theme-toggle');
+  var btns = document.querySelectorAll('.theme-toggle, .theme');
   for (var i = 0; i < btns.length; i++) {
-    label(btns[i]);
+    btns[i].hidden = false; label(btns[i]);
     btns[i].addEventListener('click', function () { spread(this, turn); });
   }
   syncMeta();
+  if (mq && mq.addEventListener) mq.addEventListener('change', function () { for (var k = 0; k < btns.length; k++) label(btns[k]); });
+  // on a phone the menu scrolls sideways: start it at this page's entry
+  var here = document.querySelector('.site-nav [aria-current]'), box = here && (here.closest('.links') || here.closest('.site-nav'));
+  if (box && box.scrollWidth > box.clientWidth) box.scrollLeft = here.getBoundingClientRect().left - box.getBoundingClientRect().left - 16;
   function turn() {
     var next = current() === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);

@@ -35,9 +35,9 @@
 </script>
 <script>try{var t=JSON.parse(localStorage.getItem('cf_theme'));if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="stylesheet" href="brand/fonts/fonts.css">
-<link rel="stylesheet" href="brand/tokens.css?v=db5adc09f7">
-<link rel="stylesheet" href="brand/site/site.css?v=db5adc09f7">
-<link rel="stylesheet" href="brand/site/graphics.css?v=db5adc09f7">
+<link rel="stylesheet" href="brand/tokens.css?v=be2ccef1c9">
+<link rel="stylesheet" href="brand/site/site.css?v=be2ccef1c9">
+<link rel="stylesheet" href="brand/site/graphics.css?v=be2ccef1c9">
 <style>
 /* hero: the car and its sticker stand on one rule, which runs the width of the page */
 .hero-stage{padding-top:40px}
@@ -108,7 +108,7 @@
 .climb-axis span:first-child{transform:none} .climb-axis span:first-child::before{left:0} .climb-axis span:last-child{transform:translateX(-100%)} .climb-axis span:last-child::before{left:100%}
 @media (max-width:719px){.climb-axis span:nth-child(even){visibility:hidden}.step p{font-size:15px}.step p .fig{font-size:14px}}
 @media (prefers-reduced-motion:no-preference){
-  .climb i{transition:clip-path 380ms var(--ease)} .climb .s1 .dots{transition-delay:80ms} .climb .s2 .band{transition-delay:300ms} .climb .s3 .dots{transition-delay:600ms} .climb .s3 .band{transition-delay:900ms}
+  .climb i{clip-path:inset(0 0 0 0);transition:clip-path 380ms var(--ease)} .climb .s1 .dots{transition-delay:80ms} .climb .s2 .band{transition-delay:300ms} .climb .s3 .dots{transition-delay:600ms} .climb .s3 .band{transition-delay:900ms}
   .climb.wait i{clip-path:inset(0 100% 0 0)}
 }
 .prices{margin:0;display:grid;gap:20px var(--gut)}
@@ -129,7 +129,7 @@
 .term .bar{grid-column:1/-1;display:flex;gap:2px;height:10px}
 .term .bar i{flex:0 1 var(--w);background:var(--ink)} .term .bar i+i{background:var(--bad)}
 .term dl>div:last-child{border-top:2px solid var(--ink);padding-bottom:0} .term dl>div:last-child dd{color:var(--bad);font-weight:500}
-@media (prefers-reduced-motion:no-preference){.term .bar{transition:clip-path 560ms var(--ease)}.term div:nth-child(2) .bar{transition-delay:160ms}.term div:nth-child(3) .bar{transition-delay:320ms}.term.wait .bar{clip-path:inset(0 100% 0 0)}}
+@media (prefers-reduced-motion:no-preference){.term .bar{clip-path:inset(0 0 0 0);transition:clip-path 560ms var(--ease)}.term div:nth-child(2) .bar{transition-delay:160ms}.term div:nth-child(3) .bar{transition-delay:320ms}.term.wait .bar{clip-path:inset(0 100% 0 0)}}
 .punch{font:600 22px/32px var(--text);margin:40px 0 0;max-width:28em}
 
 /* verticals table */
@@ -151,7 +151,7 @@
 }
 .after-table{margin-top:24px}
 /* the four of them stand on the table's top rule, at about the same scale */
-.lineup{--v-shadow:transparent;display:flex;align-items:flex-end;justify-content:space-between;margin:0;padding:0 1%;border-bottom:1px solid var(--line-strong)}
+.lineup{--v-shadow:transparent;display:flex;align-items:flex-end;justify-content:space-between;margin:0;padding:0 1%;border-bottom:1px solid var(--line-strong);clip-path:inset(-60px 0 0 0)}   /* they drive in from behind the heading */
 .lineup a{display:block;flex:0 0 var(--w)}
 .lineup a:nth-child(3) .sil{overflow:hidden}            /* the wake stays above the rule */
 .lineup .sil{transition:transform var(--t-move) var(--ease-out),--spin var(--t-move) var(--ease-out)}
@@ -384,7 +384,7 @@ pre.code .c{color:var(--muted)}
       <p class="muted">Car sites show the sticker. Dealers steer you to the monthly payment. CarFinder puts all three numbers side by side, for your state.</p>
     </div>
     <div class="section-body">
-      <figure class="climb" data-draw aria-label="One 2027 Toyota RAV4, base trim, from list price to drive-off price">
+      <figure class="climb" data-draw aria-label="One Toyota RAV4, base trim, from list price to drive-off price">
         <!--build:climb--><div class="climb-plot" style="--list:4.29%;--dlo:27.07%;--dhi:51.28%;--lo:65.55%;--hi:91.27%">
 <div class="step s1"><p><b>List</b> <span class="fig">$32,300</span></p><i class="dots"></i><i class="pt"></i><small>+ $1,595 destination</small></div>
 <div class="step s2"><p><b>Dealer</b> <span class="fig">$33,895 to $35,590</span></p><i class="band"></i><small>at sticker, up to 5% over</small></div>

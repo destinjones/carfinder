@@ -21,9 +21,9 @@
 <meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme: dark)">
 <script>try{var t=JSON.parse(localStorage.getItem('cf_theme'));if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="stylesheet" href="brand/fonts/fonts.css">
-<link rel="stylesheet" href="brand/tokens.css?v=db5adc09f7">
-<link rel="stylesheet" href="brand/site/pages.css?v=db5adc09f7">
-<link rel="stylesheet" href="brand/site/graphics.css?v=db5adc09f7">
+<link rel="stylesheet" href="brand/tokens.css?v=be2ccef1c9">
+<link rel="stylesheet" href="brand/site/pages.css?v=be2ccef1c9">
+<link rel="stylesheet" href="brand/site/graphics.css?v=be2ccef1c9">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -702,7 +702,7 @@
     </div>
   </div>
 </footer>
-<script>(function(){var r=document.documentElement,b=document.querySelector('.theme');if(!b)return;var mq=matchMedia('(prefers-color-scheme: dark)');function dark(){var t=r.getAttribute('data-theme');return t?t==='dark':mq.matches}function lab(){b.setAttribute('aria-label',dark()?'Switch to the light theme':'Switch to the dark theme')}b.hidden=false;lab();b.addEventListener('click',function(){var t=dark()?'light':'dark';r.setAttribute('data-theme',t);try{localStorage.setItem('cf_theme',JSON.stringify(t))}catch(e){}lab()});if(mq.addEventListener)mq.addEventListener('change',lab)})();(function(){var c=document.querySelector('.site-nav .links [aria-current]');if(!c)return;var l=c.parentNode;if(l.scrollWidth>l.clientWidth)l.scrollLeft=c.getBoundingClientRect().left-l.getBoundingClientRect().left-16})()</script>
+<script src="brand/site/site.js" defer></script>
 <script>(function(){var d=document.getElementById('toc');if(!d)return;var mq=matchMedia('(min-width: 1100px)');function set(){if(mq.matches)d.open=true}set();if(mq.addEventListener)mq.addEventListener('change',set);
 d.addEventListener('click',function(e){if(e.target.closest('a')&&!mq.matches)d.open=false});
 if(!('IntersectionObserver' in window))return;var links={};d.querySelectorAll('a[href^="#"]').forEach(function(a){links[a.getAttribute('href').slice(1)]=a});

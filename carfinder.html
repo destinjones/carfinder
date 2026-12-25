@@ -475,7 +475,7 @@ details.assume[open] summary::after{content:"\2212"}
 /* the theme spreads from its toggle (inkTheme() in the script): the old page stays put under the new one */
 .inking::view-transition-old(root),.inking::view-transition-new(root){animation:none;mix-blend-mode:normal}
 .inking::view-transition-new(root){z-index:1}
-@media (prefers-reduced-motion:reduce){ *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important} }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important} dialog::backdrop{transition:none !important} }
 
 /* ---------- dialogs: the detail sheet, compare, the wizard, the glossary ---------- */
 dialog{border:1px solid var(--line-strong);border-radius:var(--r-card);padding:0;background:var(--surface);color:var(--ink);width:min(780px,calc(100vw - 48px));max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);box-shadow:var(--shadow-float);overflow:hidden}

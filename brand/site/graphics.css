@@ -1,5 +1,5 @@
-/* CarFinder drawn parts, shared by the landing page and the generated pages: the vehicle drawings, the state map and the
-   strip that places one state among the rest. Load after brand/tokens.css; docs/DESIGN.md has the rules. The markup comes
+/* CarFinder drawn parts and shared movement, for every page of the website: the vehicle drawings, the state map, the strip
+   that places one state among the rest, and how one page or theme gives way to the next. Load after brand/tokens.css; docs/DESIGN.md has the rules. The markup comes
    from src/drawings.svg and src/graphics.js at build time. The app is one self-contained file, so src/head.html carries
    its own copy of the drawing rules: change both.
    Vocabulary
@@ -96,6 +96,12 @@
 .strip-ends{display:flex;justify-content:space-between;gap:16px;margin:12px 0 0;font:400 13.5px/18px var(--text);color:var(--muted)}
 .strip-ends b{display:block;font:400 13.5px/18px var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)} .strip-ends span:last-child{text-align:right}
 .strip figcaption{margin-top:12px}
+
+/* ---- one page gives way to the next where the browser can do it, and the other theme spreads from its toggle, as in the app ---- */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:180ms}
+.inking::view-transition-old(root),.inking::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.inking::view-transition-new(root){z-index:1}
 
 @media (prefers-reduced-motion:reduce){.map a,.map-ends,.map-now,.ramp .at{transition:none!important}}
 @media print{.wait .map a{background:var(--q);color:var(--qi,var(--ink))}}

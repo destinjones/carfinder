@@ -14,7 +14,7 @@ const ROOT = path.resolve(__dirname, '..');
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 const G = require('./graphics.js');
-const {home, versioned} = require('./home.js');
+const {home, versioned, region} = require('./home.js');
 const SITE = 'https://destinjones.github.io/carfinder/';
 const slug = s => String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const $ = n => '$' + Math.round(n).toLocaleString('en-US');
@@ -54,7 +54,6 @@ const FEATURED = {
    their URLs carry a hash of the site's stylesheets, because the service worker serves CSS cache-first. */
 const cssVer = () => require('crypto').createHash('sha256').update(['brand/tokens.css', 'brand/site/pages.css', 'brand/site/site.css', 'brand/site/graphics.css'].map(read).join('')).digest('hex').slice(0, 10);
 const THEME_INIT = `<script>try{var t=JSON.parse(localStorage.getItem('cf_theme'));if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>`;
-const THEME_JS = `<script>(function(){var r=document.documentElement,b=document.querySelector('.theme');if(!b)return;var mq=matchMedia('(prefers-color-scheme: dark)');function dark(){var t=r.getAttribute('data-theme');return t?t==='dark':mq.matches}function lab(){b.setAttribute('aria-label',dark()?'Switch to the light theme':'Switch to the dark theme')}b.hidden=false;lab();b.addEventListener('click',function(){var t=dark()?'light':'dark';r.setAttribute('data-theme',t);try{localStorage.setItem('cf_theme',JSON.stringify(t))}catch(e){}lab()});if(mq.addEventListener)mq.addEventListener('change',lab)})();(function(){var c=document.querySelector('.site-nav .links [aria-current]');if(!c)return;var l=c.parentNode;if(l.scrollWidth>l.clientWidth)l.scrollLeft=c.getBoundingClientRect().left-l.getBoundingClientRect().left-16})()</script>`;
 function headLinks(up){
   const v = cssVer();
   return `<meta name="theme-color" content="#f3f0e8" media="(prefers-color-scheme: light)">
@@ -96,7 +95,7 @@ function siteFoot(up, disclaimer){
     </div>
   </div>
 </footer>
-${THEME_JS}`;
+<script src="${up}brand/site/site.js" defer></script>`;
 }
 
 /* a section: the heading sits in the left rail on wide screens, the body beside it */
@@ -284,7 +283,8 @@ ${sec('Source', `<ol class="sources">${rule.src ? `<li><span class="when">Trade-
   pages['data/index.html'] = dataPage(E);
   // the hand-written pages: the landing page's figures, and the stylesheet stamps
   pages['index.html'] = home(read('index.html'), {E, ST, car:rav, drawings, v:cssVer(), DOC});
-  for (const f of ['about.html', '404.html']) pages[f] = versioned(read(f), cssVer());
+  pages['about.html'] = versioned(read('about.html'), cssVer());
+  pages['404.html'] = region(versioned(read('404.html'), cssVer()), 'drawings', drawings(['suv']));
   // the sitemap: the hand-written pages, then every generated one, dated by the rules they print
   const d = E.US_TAX.asof;
   const fixed = [['', d, 'monthly', '1.0'], ['carfinder.html', d, 'monthly', '0.9'], ['methodology.html', d, 'monthly', '0.7'], ['tax/', d, 'monthly', '0.8'], ['trade-in-credit/', d, 'monthly', '0.8'], ['data/', d, 'monthly', '0.7'], ['about.html', '2026-10-05', 'yearly', '0.5']];

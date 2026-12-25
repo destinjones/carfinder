@@ -18,6 +18,7 @@
   }
   document.querySelectorAll('.statemap').forEach(function (m) {
     var key = m.querySelector('.map-key'), now = m.querySelector('.map-now');
+    if (!now) return;                                       // the trade-in map has a legend, not a scale
     function show(e) {
       var a = e.target.closest('.map a');
       if (!a) return key.classList.remove('on');

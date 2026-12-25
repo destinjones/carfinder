@@ -186,9 +186,6 @@ kbd{font:500 13px/1 var(--mono);border:1px solid var(--line-strong);border-radiu
 .roll .go::before{animation:roll-out 440ms var(--ease-out) forwards}
 @keyframes roll-in{from{transform:translateY(105%)}} @keyframes roll-out{to{transform:translateY(-105%)}}
 
-/* the other theme spreads from its toggle, as in the app */
-.inking::view-transition-old(root),.inking::view-transition-new(root){animation:none;mix-blend-mode:normal}
-.inking::view-transition-new(root){z-index:1}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}

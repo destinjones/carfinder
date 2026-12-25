@@ -12,7 +12,7 @@ const TITLE_FEES = 350;                                                         
 
 function region(html, name, content){
   const re = new RegExp(`(<!--build:${name}-->)[\\s\\S]*?(<!--/build-->)`);
-  if (!re.test(html)) throw new Error(`index.html: no <!--build:${name}--> region`);
+  if (!re.test(html)) throw new Error(`no <!--build:${name}--> region`);
   return html.replace(re, (m, a, b) => a + content + b);
 }
 function text(html, key, value){
@@ -72,4 +72,4 @@ function home(html, {E, ST, car, drawings, v, DOC}){
   return html;
 }
 
-module.exports = {home, versioned};
+module.exports = {home, versioned, region};
