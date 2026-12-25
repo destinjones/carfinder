@@ -41,7 +41,7 @@ function markdown(md, depth){
       flush(); const rows = []; while (i < lines.length && /^\s*\|/.test(lines[i])){ rows.push(lines[i]); i++; }
       const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
       const body = rows.filter(r => !/^\s*\|?\s*:?-{2,}/.test(r));
-      if (body.length){ const head = cells(body[0]); out.push('<div class="tbl"><table><thead><tr>' + head.map(c => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>' + body.slice(1).map(r => '<tr>' + cells(r).map(c => `<td>${inline(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>'); }
+      if (body.length){ const head = cells(body[0]); out.push('<div class="tbl" tabindex="0" role="region" aria-label="Table from the tax note"><table><thead><tr>' + head.map(c => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>' + body.slice(1).map(r => '<tr>' + cells(r).map(c => `<td>${inline(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>'); }
       continue;
     }
     const li = L.match(/^\s*[-*]\s+(.*)$/), ol = L.match(/^\s*\d+[.)]\s+(.*)$/);

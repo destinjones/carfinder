@@ -1,0 +1,5 @@
+{
+ "note": "When each thing that goes stale was last re-checked. The monthly refresh and the tax watch (docs/UPKEEP.md) move these dates; tools/health.mjs opens an issue when one is older than its limit. Change a date only after doing that check.",
+ "usCarPrices": "2026-12-23",
+ "taxRules": "2026-12-23"
+}
