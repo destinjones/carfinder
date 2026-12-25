@@ -52,17 +52,24 @@ function receipt(slug) {
 
 test('the home page shows the same RAV4 figures as the state pages', () => {
   const home = read('index.html');
-  const S = new Function(`return ${home.match(/var S = (\{[\s\S]*?\n {2}\});/)[1]}`)();
-  for (const d of Object.values(S)) {
+  const switches = [...home.matchAll(/<button type="button" data-st="[A-Z]{2}"([^>]*)>/g)].map(m => Object.fromEntries([...m[1].matchAll(/data-([a-z]+)="([^"]*)"/g)].map(x => [x[1], x[2]])));
+  assert.equal(switches.length, 5);
+  for (const d of switches) {
     const r = receipt(d.s);
     assert.deepEqual([d.tax, d.doc, d.total, d.high], [r.tax, r.fees, r.total, r.high], `the sticker's ${d.n} figures`);
   }
+  const shown = k => home.match(new RegExp(`data-k="${k}"[^>]*>([^<]*)<`))[1], tx = switches[0];
+  for (const k of ['taxl', 'tax', 'doc', 'total', 'high', 'trade']) assert.equal(shown(k), tx[k], `the sticker opens on Texas: ${k}`);
   const rows = [...home.matchAll(/<tr><td><a href="tax\/([a-z-]+)\/">[^<]+<\/a><\/td>.*?<td class="num">([^<]+)<\/td><td class="num total">([^<]+)<\/td><\/tr>/g)];
   assert.equal(rows.length, 8);
   for (const [, slug, fees, total] of rows) { const r = receipt(slug); assert.deepEqual([fees, total], [r.fees, r.total], `the table's ${slug} row`); }
   const n = rows.map(r => Number(r[3].replace(/[$,]/g, '')));
   assert.deepEqual(n, [...n].sort((a, b) => a - b), 'cheapest state first');
-  assert.ok(home.includes(`$${(n.at(-1) - n[0]).toLocaleString('en-US')} apart`), 'the heading gives the difference');
+  const tiles = [...home.matchAll(/<a class="q[0-6]"[^>]*href="tax\/([a-z-]+)\/"[^>]*><b>([A-Z]{2})<\/b><span>([^<]+)<\/span>/g)];
+  assert.equal(tiles.length, 51, 'a tile for every state and DC');
+  for (const [, slug, code, total] of tiles) assert.equal(total, receipt(slug).total, `the map's ${code} tile`);
+  const all = tiles.map(t => Number(t[3].replace(/[$,]/g, '')));
+  assert.ok(home.replace(/<!--.*?-->/g, '').includes(`$${(Math.max(...all) - Math.min(...all)).toLocaleString('en-US')} apart`), 'the heading gives the difference');
 });
 
 test('a state page says whether its dealer fee is a legal limit or an estimate, and cites it', () => {

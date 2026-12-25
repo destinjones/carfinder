@@ -44,7 +44,7 @@ Thailand, Russia, Brazil and Canada, most with a photo. It runs in your browser
   caps, duty, registration, plus insurance, hangar and annual costs as information). Deep links:
   `carfinder.html?v=moto&cc=IN`, `?v=air&cc=UK`.
 - **A photo of each.** 4,228 vehicles show their Wikipedia lead photo from Wikimedia Commons, credited to the
-  photographer with its licence; the rest show a silhouette of their body type until a photo is found.
+  photographer with its licence; the rest show a drawing of their body type until a photo is found.
 - **Filter like a buyer.** Body type, fuel, price range, size, brand tier, seats, drivetrain, minimum MPG, minimum
   electric range, brand, model year. Or answer four questions ("Help me choose") and let it set the filters for you.
 - **Open a window sticker.** Drag the trim slider from base to fully loaded and watch every line of the cost breakdown
@@ -80,6 +80,7 @@ Thailand, Russia, Brazil and Canada, most with a photo. It runs in your browser
 flowchart LR
   data["data/cars_*.json · moto_*.json · boat_*.json · air_*.json\n(one file per country and vertical)\ndata/states_*.json · vfees.json · images.json"] --> build["src/build.js"]
   head["src/head.html\nmarkup + CSS"] --> build
+  draw["src/drawings.svg\n31 vehicle drawings"] --> build
   script["src/script.html\nnormalise · money · tax rules per country\nfilters · cards · detail · compare · wizard"] --> build
   build --> page["carfinder.html\none self-contained page"]
   notes["docs/tax-notes/*.md\nthe research behind each country's rules"] -.-> script

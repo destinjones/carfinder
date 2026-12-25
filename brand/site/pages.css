@@ -43,8 +43,8 @@ p{margin:0 0 16px} p:last-child{margin-bottom:0}
 .site-nav .links a{display:inline-flex;align-items:center;min-height:var(--tap);white-space:nowrap;text-decoration:none;color:var(--muted);font:500 15px/1 var(--text);border-bottom:2px solid transparent;padding-top:2px}
 .site-nav .links a:hover{color:var(--ink)}
 .site-nav .links a[aria-current]{color:var(--ink);border-bottom-color:var(--accent)}
-.theme{display:inline-grid;place-items:center;width:var(--tap);height:var(--tap);border-radius:50%;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;padding:0;transition:color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
-.theme:hover{color:var(--ink);border-color:var(--line-strong)}
+.theme{display:inline-grid;place-items:center;width:var(--tap);height:var(--tap);border-radius:50%;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer;padding:0;transition:border-color var(--t-fast) var(--ease)}
+.theme:hover{border-color:var(--ink)}
 .theme svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .theme .sun{display:none}
 :root[data-theme="dark"] .theme .sun{display:block} :root[data-theme="dark"] .theme .moon{display:none}
@@ -55,10 +55,11 @@ p{margin:0 0 16px} p:last-child{margin-bottom:0}
 .btn.primary:hover{color:var(--accent-ink);filter:brightness(1.08)}
 .btn .arr{font-family:var(--mono);font-weight:400}
 .site-nav .btn{padding:0 12px}
+@media (max-width:1023px){.site-nav .page{padding-top:8px;row-gap:8px;column-gap:8px}}
 @media (min-width:1024px){
   .site-nav{position:sticky;top:0;z-index:20}
   .site-nav .page{grid-template-columns:auto 1fr auto auto;min-height:68px;gap:12px}
-  .site-nav .links{grid-column:auto;grid-row:auto;border:0;margin:0;padding:0 0 0 24px;justify-content:flex-end;gap:28px;overflow:visible}
+  .site-nav .links{grid-column:auto;grid-row:auto;border:0;margin:0;padding:0 12px 0 24px;justify-content:flex-end;gap:28px;overflow:visible}
   .site-nav .links a{min-height:68px}
 }
 

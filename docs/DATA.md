@@ -241,4 +241,4 @@ page titles containing the make were accepted, brand pages and photos dated befo
 That automatic match put wrong pictures on cars (earlier generations, interiors, once a machine gun for the MG3), so
 on 25 December 2026 the car photos were looked at and corrected from a Wikimedia Commons file search. When adding or
 changing a car photo, look at it: an article's lead image or a filename does not show which generation it is. A car
-with no usable photo keeps the silhouette; multi-model "Range" rows have none.
+with no usable photo shows the drawing; multi-model "Range" rows have none.

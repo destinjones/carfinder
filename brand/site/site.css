@@ -19,7 +19,8 @@
 *,*::before,*::after{box-sizing:border-box}
 :root{--hair:1px}
 @media (min-resolution:2dppx){:root{--hair:.5px}}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:120px;hanging-punctuation:first last}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:24px;hanging-punctuation:first last;-webkit-tap-highlight-color:rgba(128,118,100,.22)}
+@media (min-width:960px){html{scroll-padding-top:96px}}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/24px var(--text);-webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;overflow-x:clip}
 img,video{display:block;max-width:100%;height:auto}
@@ -72,8 +73,8 @@ kbd{font:500 13px/1 var(--mono);border:1px solid var(--line-strong);border-radiu
 .btn-secondary{background:transparent;color:var(--ink);border-color:var(--line-strong)}
 .btn-secondary:hover{background:var(--surface-2)}
 .theme-toggle{width:var(--tap);height:var(--tap);flex:0 0 auto;display:inline-grid;place-items:center;border-radius:50%;
-  border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;padding:0}
-.theme-toggle:hover{background:var(--surface-2)}
+  border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer;padding:0;transition:border-color var(--t-fast) var(--ease)}
+.theme-toggle:hover{border-color:var(--ink)}
 .theme-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 .theme-toggle .i-sun{display:none}
 :root[data-theme="dark"] .theme-toggle .i-sun{display:block}
@@ -82,13 +83,15 @@ kbd{font:500 13px/1 var(--mono);border:1px solid var(--line-strong);border-radiu
   :root:not([data-theme="light"]) .theme-toggle .i-sun{display:block}
   :root:not([data-theme="light"]) .theme-toggle .i-moon{display:none}
 }
-.seg{display:flex;border:1px solid var(--line-strong);border-radius:var(--r-ctl);overflow:hidden}
-.seg button{flex:1 1 0;min-width:0;min-height:var(--tap);border:0;border-left:1px solid var(--line-strong);background:transparent;
+.seg{position:relative;display:flex;border:1px solid var(--line-strong);border-radius:var(--r-ctl);overflow:hidden}
+.seg::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(100% / var(--n,5));background:var(--ink);transform:translateX(calc(var(--at,0) * 100%));transition:transform var(--t-sheet) var(--ease-out)}   /* the ink block slides to the pressed button */
+.seg button{position:relative;flex:1 1 0;min-width:0;min-height:var(--tap);border:0;border-left:1px solid var(--line-strong);background:transparent;
   color:var(--muted);font:500 13.5px/1 var(--mono);cursor:pointer;padding:0 6px;
   transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
 .seg button:first-child{border-left:0}
-.seg button:hover{background:var(--surface-2);color:var(--ink)}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{color:var(--bg)}
+@media (forced-colors:active){.seg button[aria-pressed="true"]{outline:2px solid;outline-offset:-4px}}
 .seg button:focus-visible{outline-offset:-3px;border-radius:0}
 
 /* header */
@@ -108,7 +111,8 @@ kbd{font:500 13px/1 var(--mono);border:1px solid var(--line-strong);border-radiu
   text-underline-offset:8px;text-decoration-thickness:2px}
 .site-header .btn{padding:10px 16px}
 @media (max-width:959px){
-  .site-header .wrap{flex-wrap:wrap;row-gap:0}
+  .site-header{position:static}
+  .site-header .wrap{flex-wrap:wrap;padding-top:8px;row-gap:8px}
   .site-nav{order:3;flex:1 0 100%;margin:0 calc(var(--gut) * -1);padding:0 calc(var(--gut) - 10px);overflow-x:auto;
     scrollbar-width:none;border-top:var(--hair) solid var(--line)}
   .site-nav::-webkit-scrollbar{display:none}
@@ -169,6 +173,19 @@ kbd{font:500 13px/1 var(--mono);border:1px solid var(--line-strong);border-radiu
   .footer-cols>*{grid-column:span 2}
   .footer-cols>.footer-about{grid-column:1/5;padding-right:32px}
 }
+
+/* a figure that changes rolls like an odometer (rollFigure() in site.js): a hidden copy over it draws the old characters
+   leaving and the new ones arriving */
+.rolling{position:relative;color:transparent!important}
+.roll{position:absolute;inset:0;display:block;overflow:hidden;white-space:nowrap;pointer-events:none}
+.roll i{position:relative;display:inline-block;overflow:hidden;vertical-align:top;font-style:normal;white-space:pre}
+.roll i::before{content:attr(data-b);display:block} .roll .ch::after,.roll .go::before{content:attr(data-a)}
+.roll .ch::after{position:absolute;left:0;top:0}
+.roll .ch::before{animation:roll-in 440ms var(--ease-out) backwards;animation-delay:calc(var(--i) * 18ms)}
+.roll .ch::after{animation:roll-out 440ms var(--ease-out) forwards;animation-delay:calc(var(--i) * 18ms)}
+.roll .go::before{animation:roll-out 440ms var(--ease-out) forwards}
+@keyframes roll-in{from{transform:translateY(105%)}} @keyframes roll-out{to{transform:translateY(-105%)}}
+
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}

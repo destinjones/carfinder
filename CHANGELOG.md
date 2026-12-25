@@ -18,6 +18,11 @@ a schema change is a major).
 - Dealer quote check (US cars): type a dealer's price, tax and fees into a car's detail sheet and see which look high
   and which to ask about. Doc fee limits for 18 states, and what 24 more require of the dealer, with sources, in
   `data/us_doc.json`.
+- Drawings of 31 vehicle types, from hatchbacks and pickups to jet skis, helicopters and gliders. They stand in wherever a
+  photo is missing, label the type filter and sit beside each tab's title.
+- A map of all 50 states and DC with the drive-off price of the same car in each, on the home page and on the sales-tax
+  page, and a map of the trade-in rules on the trade-in page. Every state page shows where it stands among the rest.
+- The active filters are listed above the results; tap one to take it off.
 - Monthly budget: enter the most you would pay a month and see only the vehicles whose loan payment on the drive-off
   price fits. Loans only, using the APR, term, down payment and trade-in in the cost assumptions.
 - A version tag now writes the release from this file and publishes the dataset as CSV to Kaggle and Hugging Face
@@ -33,8 +38,15 @@ a schema change is a major).
   state pages.
 - Typical doc fee for Minnesota ($125 to $350), Illinois ($358 to $392) and Michigan ($290 to $280), matching the
   current legal limits.
+- A card tapped on Android is tinted in the page's own grey instead of the browser's blue.
 
 ### Changed
+- A new look for the app and the website, built on the same window-sticker design. Cards read like a receipt, the detail
+  sheet puts the vehicle and its cost breakdown side by side on a desktop, and compare marks the lowest cost in a row.
+- Movement that explains a change: cards slide to their new place, prices roll to the new figure, the theme spreads from
+  its button, a sheet on a phone closes with a pull. All of it is off for people who ask their device for less motion.
+- The home page's figures (the sticker, the map, the table, the price steps) are written by the build from the app's own
+  engine, so they cannot fall behind the app.
 - Phones list vehicles as compact rows, so a drive-off price is on the first screen. A "Photos" button brings back
   the large cards. The lede line is hidden on phones.
 - The default price sort, now "Cheapest, 2025 last" where there are leftovers, lists discontinued 2025 models after

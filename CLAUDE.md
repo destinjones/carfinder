@@ -1,7 +1,8 @@
 # CarFinder 2026
 
-One self-contained HTML page (`carfinder.html`) built from `src/head.html` + `src/script.html` + `data/*.json` by
-`node src/build.js`; `index.html` and `about.html` are the website. No framework, no dependencies. Four verticals
+One self-contained HTML page (`carfinder.html`) built from `src/head.html` + `src/script.html` + `src/drawings.svg` +
+`data/*.json` by `node src/build.js`; `index.html` and `about.html` are the website (the build writes the figures
+between `<!--build:…-->` marks in `index.html`). No framework, no dependencies. Four verticals
 (cars, motorcycles, boats, aircraft) share the page: `data/cars_*.json`, `moto_*.json`, `boat_*.json`, `air_*.json`,
 fee rules for bikes, boats and aircraft in `data/vfees.json`, photos in `data/images.json`.
 
