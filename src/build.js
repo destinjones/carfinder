@@ -110,7 +110,7 @@ ${body}
 const mode = process.argv[2] || '';
 const body = assemble();
 const methodology = () => require('./methodology.js').build(body);
-const staticPages = () => require('./pages.js').build(body);       // tax/<state>/, trade-in-credit/<state>/, their hubs, data/ and sitemap.xml
+const staticPages = () => require('./pages.js').build(body, {drawings});       // tax/<state>/, trade-in-credit/<state>/, their hubs, data/ and sitemap.xml, and the figures in index.html
 const quality = () => { const Q = require('./quality.js'); const m = Q.measure(); const hist = exists('docs/data-quality-history.csv') ? read('docs/data-quality-history.csv') : ''; return {md:Q.markdown(m, JSON.parse(read('data/quality-floor.json'))), csv:Q.historyCsv(hist, m, VERSION)}; };
 const serviceWorker = pageHTML => read('src/sw.js').replace('/*__SW_VERSION__*/', VERSION + '-' + crypto.createHash('sha1').update(pageHTML).digest('hex').slice(0, 10));
 if (mode === '--artifact'){
@@ -150,5 +150,5 @@ if (mode === '--artifact'){
   console.log('wrote docs/DATA-QUALITY.md and docs/data-quality-history.csv');
   const P = staticPages();
   for (const [f, h] of Object.entries(P)){ fs.mkdirSync(path.dirname(path.join(ROOT, f)), {recursive: true}); fs.writeFileSync(path.join(ROOT, f), h); }
-  console.log('wrote', Object.keys(P).length, 'generated pages (tax/, trade-in-credit/, data/, sitemap.xml)');
+  console.log('wrote', Object.keys(P).length, 'pages (tax/, trade-in-credit/, data/, sitemap.xml, the figures in index.html)');
 }
