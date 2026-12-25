@@ -1178,6 +1178,84 @@ function activeCount(){
   return n;
 }
 
+/* the filters in force, each with how to drop it: the row of tokens over the results */
+function applied(){
+  const out = [], each = (set, name) => set.forEach(v => out.push([name(v), () => set.delete(v)]));
+  if (S.q) out.push([`“${S.q}”`, () => { S.q = ''; }]);
+  each(S.countries, v => CC_NAME[v]); each(S.body, v => C.bodyPlural[v] || v); each(S.fuel, fuelLbl); each(S.size, v => v); each(S.cls, v => C.clsLabel[v] || v); each(S.make, v => v);
+  if (S.pmin || S.pmax) out.push([S.pmin && S.pmax ? `${moneyK(S.pmin)} to ${moneyK(S.pmax)}` : S.pmax ? `Under ${moneyK(S.pmax)}` : `Over ${moneyK(S.pmin)}`, () => { S.pmin = S.pmax = 0; }]);
+  if (S.mmax) out.push([`Up to ${money(S.mmax)}/mo`, () => { S.mmax = 0; }]);
+  if (S.seats) out.push([($('seats').selectedOptions[0] || {}).text || `${S.seats}+`, () => { S.seats = 0; }]);
+  if (S.drive !== 'any') out.push([(C.driveOpts.find(([v]) => v === S.drive) || [])[1] || S.drive, () => { S.drive = 'any'; }]);
+  if (S.eff) out.push([`${C.eff.label}: ${effOut(S.eff)}`, () => { S.eff = 0; }]);
+  if (S.rng) out.push([`${C.rng.label || 'Minimum electric range'}: ${rngOut(S.rng)}`, () => { S.rng = 0; }]);
+  if (CC === 'US' && VT === 'car') [2025, 2026, 2027].filter(y => !S.years[y]).forEach(y => out.push([`No ${y} models`, () => { S.years[y] = true; }]));
+  if (S.onlyNew) out.push(['New or updated', () => { S.onlyNew = false; }]);
+  if (!S.est) out.push(['No estimated prices', () => { S.est = true; }]);
+  return out;
+}
+const TOKEN_X = '<svg class="i" aria-hidden="true"><use href="#ico-x"></use></svg>';
+function paintTokens(){
+  const a = applied(); $('tokens').hidden = !a.length;
+  $('tokens').innerHTML = a.map(([label], i) => `<button class="token" type="button" data-i="${i}" aria-label="Remove filter: ${esc(label)}">${esc(label)}${TOKEN_X}</button>`).join('') + (a.length > 1 ? '<button class="token all" type="button" data-i="all">Reset all</button>' : '');
+}
+
+/* ===== motion: short, never looping, and none of it under prefers-reduced-motion (calm()); the durations are the --t tokens ===== */
+const EASE_OUT = 'cubic-bezier(.16,1,.3,1)', MS_MOVE = 340;
+const mqCalm = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = () => mqCalm.matches || document.visibilityState === 'hidden';
+/* a figure that changes rolls like an odometer. The new text is in the page at once; for half a second a hidden copy on top draws the
+   old characters leaving and the new ones arriving (from attributes, so the copy adds no text of its own) */
+function roll(el, was){
+  if (calm() || !was || !el.textContent || el.scrollHeight > 1.6 * parseFloat(getComputedStyle(el).lineHeight)) return;   // not while the figure is wrapped over two lines
+  const now = [...el.textContent], old = [...was], n = Math.max(now.length, old.length); if (now.join('') === was) return;
+  const over = document.createElement('span'); over.className = 'roll'; over.setAttribute('aria-hidden', 'true');
+  for (let i = 0, k = 0; i < n; i++){ const d = document.createElement('i'), a = old[i] || '', b = now[i] || ''; d.dataset.a = a; d.dataset.b = b || a; if (!b) d.className = 'go'; else if (a !== b){ d.className = 'ch'; d.style.setProperty('--i', k++); } over.append(d); }
+  over.style.color = getComputedStyle(el).color; el.querySelector('.roll')?.remove(); el.classList.add('rolling'); el.append(over);
+  setTimeout(() => { if (over.isConnected) el.classList.remove('rolling'); over.remove(); }, 620);
+}
+/* a range input's track is filled up to its thumb */
+function fillRange(r){ r.style.setProperty('--p', (r.max > r.min ? (r.value - r.min) / (r.max - r.min) * 100 : 0) + '%'); }
+/* the ink block behind the open vehicle and the rule under the open country slide to the tab that opens */
+function placeTabs(){
+  for (const id of ['vertTabs', 'countryTabs']){ const box = $(id), t = box.querySelector('[aria-selected="true"]'); if (t){ box.style.setProperty('--ix', t.offsetLeft + 'px'); box.style.setProperty('--iw', t.offsetWidth + 'px'); } }
+}
+/* the drawing in the masthead: the picked body type or the vertical's plain one. A new one drives in as the old one leaves; its
+   wheels turn by the distance over their radius, a boat rocks to rest, an aircraft lands */
+const MAST = {car:'suv', moto:'moto', boat:'boat', air:'plane'}, WHEEL = {car:22, moto:36};      // what stands there with no type picked; wheel radius in the drawings' units
+function setArt(){
+  const box = $('mastArt'), key = S.body.size ? silKey(VT, [...S.body][0]) : MAST[VT]; if (box.dataset.key === key) return;
+  const old = box.querySelector('.sil:not(.off)'); box.dataset.key = key; box.insertAdjacentHTML('beforeend', silSVG(key));
+  if (calm() || !box.offsetWidth){ if (old) old.remove(); return; }
+  if (old){ old.classList.add('off'); old.animate([{transform:'none', opacity:1}, {transform:'translateX(60px)', opacity:0}], {duration:200, easing:'ease-in', fill:'forwards'}).finished.finally(() => old.remove()); }
+  const d = 170, turn = WHEEL[VT] ? -d / (WHEEL[VT] * box.offsetWidth / 320) * 180 / Math.PI : 0;
+  const path = VT === 'air' ? [{transform:'translate(-120px,-54px) rotate(-6deg)', opacity:0}, {opacity:1, offset:.3}, {transform:'none'}]
+    : VT === 'boat' ? [{transform:`translate(${-d}px,0)`, opacity:0}, {opacity:1, offset:.3}, {transform:'translate(-22px,-2px) rotate(-1.4deg)', offset:.55}, {transform:'translate(-5px,1px) rotate(.6deg)', offset:.8}, {transform:'none'}]
+    : [{transform:`translateX(${-d}px)`, '--spin':`${turn}deg`, opacity:0}, {opacity:1, offset:.3}, {transform:'none', '--spin':'0deg'}];
+  box.lastElementChild.animate(path, {duration:VT === 'boat' ? 1300 : 900, easing:VT === 'boat' ? 'ease-out' : EASE_OUT, fill:'backwards'});
+}
+/* phones: a sheet follows the finger that pulls its head down, and closes past a third of its height or on a flick */
+function dragToClose(d){
+  const head = d.querySelector('.dlg-head'); let y0 = null, t0 = 0, dy = 0;
+  head.addEventListener('pointerdown', e => { if (!matchMedia('(max-width:640px)').matches || e.button || e.target.closest('button')) return; y0 = e.clientY; t0 = e.timeStamp; dy = 0; head.setPointerCapture(e.pointerId); d.classList.add('drag'); });
+  head.addEventListener('pointermove', e => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); d.style.transform = `translateY(${dy}px)`; });
+  const drop = e => {
+    if (y0 === null) return; y0 = null; d.classList.remove('drag'); d.offsetWidth;                // the sheet goes on from where the finger left it
+    if (e.type === 'pointerup' && (dy > d.offsetHeight / 3 || dy > 48 && dy / (e.timeStamp - t0) > .55)) d.close();
+    d.style.transform = '';
+  };
+  head.addEventListener('pointerup', drop); head.addEventListener('pointercancel', drop);
+}
+/* the other theme spreads from the toggle where the browser can do it, and switches at once where it cannot */
+function inkTheme(t){
+  if (!document.startViewTransition || calm()){ applyTheme(t); return; }
+  const r = $('themeBtn').getBoundingClientRect(), x = r.left + r.width/2, y = r.top + r.height/2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const root = document.documentElement; root.classList.add('inking');
+  const v = document.startViewTransition(() => applyTheme(t));
+  v.ready.then(() => root.animate({clipPath:[`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`]}, {duration:420, easing:'cubic-bezier(.4,0,.2,1)', pseudoElement:'::view-transition-new(root)'})).catch(() => {});
+  v.finished.finally(() => root.classList.remove('inking'));
+}
+
 /* ===== rendering ===== */
 function lenTxt(c){ return c.len ? `${c.len} ft / ${Math.round(c.len*0.3048*10)/10} m` : ''; }
 function specsHTML(c){
@@ -1187,7 +1265,7 @@ function specsHTML(c){
   if (c.vt==='air') return `<span class="eff">${airSpeedTxt(c, CC)}</span><span>${airRangeTxt(c, CC, true)}</span>${c.hp ? hp : '<span><b>No</b> engine</span>'}<span><b>${c.seats}</b> seats</span><span>${esc(c.drive)}</span>${c.hp ? `<span>${effShort(c, CC)}</span>` : ''}`;
   return `<span class="eff">${effShort(c, CC)}</span>${hp}<span><b>${c.seats}</b> seats</span><span>${esc(c.drive)}</span>`;
 }
-/* photos: a Wikimedia Commons image per vehicle when one is known (data/images.json), otherwise a body-type silhouette */
+/* photos: a Wikimedia Commons image per vehicle when one is known (data/images.json), otherwise a drawing of the body type */
 /* Wikimedia only serves thumbnail widths it has already rendered; the 960 px rendition exists for every file here
    because the index was built through the API, and files smaller than that are served as the original */
 function thumbUrl(f){ const enc = s => encodeURIComponent(s).replace(/[!'()*]/g, ch => '%'+ch.charCodeAt(0).toString(16).toUpperCase()); const base = 'https://upload.wikimedia.org/wikipedia/'+(f[1]==='e' ? 'en' : 'commons'); if (f[5]==='o') return base+'/'+f[2][0]+'/'+f[2]+'/'+enc(f[0]); const ext = f[0].toLowerCase().split('.').pop(); const tail = '960px-'+f[0]+(ext==='svg' ? '.png' : (ext==='tif'||ext==='tiff') ? '.jpg' : ''); return base+'/thumb/'+f[2][0]+'/'+f[2]+'/'+enc(f[0])+'/'+enc(tail); }
@@ -1196,19 +1274,22 @@ function imgRec(c){
   const f = IMAGES.files[r[0]]; if (!f) return null;
   return {file:f[0], url:thumbUrl(f), artist:f[3], license:f[4], approx:r[1]};
 }
+/* the drawing (src/drawings.svg) for each body type; `_` covers the types that share the vertical's plain one */
+const SIL = {
+  car: {_:'sedan', SUV:'suv', Truck:'truck', Pickup:'truck', Van:'van', Minivan:'van', MPV:'van', Hatch:'hatch', Wagon:'wagon', Coupe:'coupe', Sports:'coupe', Conv:'conv'},
+  moto: {_:'moto', Scooter:'scooter', Sport:'sport', Cruiser:'cruiser', Touring:'cruiser', Adventure:'adv', 'Dual-sport':'adv', Trike:'trike'},
+  boat: {_:'boat', PWC:'pwc', Pontoon:'pontoon', Sail:'sail', Dinghy:'dinghy', RIB:'rib', Cabin:'cabin', 'Center console':'console', Wake:'wake', Fishing:'bass', 'Bass boat':'bass', 'Jon boat':'bass'},
+  air: {_:'plane', Turboprop:'turboprop', 'Light jet':'jet', 'Midsize jet':'jet', 'Large jet':'jet', Helicopter:'heli', eVTOL:'evtol', Gyroplane:'gyro', Glider:'glider'}
+};
+function silKey(vt, body){ return SIL[vt][body] || SIL[vt]._; }
+function silSVG(key, cls){ return `<svg class="sil${cls ? ' ' + cls : ''}" viewBox="0 0 320 180" aria-hidden="true" focusable="false"><use href="#sil-${key}"></use></svg>`; }
+/* the drawing holds the frame while the photo loads over it, and stays if there is no photo or Commons is unreachable */
 function photoHTML(c, where){
-  const r = imgRec(c); const big = where==='detail';
-  const sil = `<svg class="sil" viewBox="0 0 160 90" aria-hidden="true"><use href="#sil-${silKey(c)}"></use></svg>`;
-  if (!r) return `<div class="photo ph-none ${big?'big':''}">${sil}</div>`;
-  const onerr = "this.closest('.photo').classList.add('ph-none');this.remove()";   // back to the silhouette if Commons is unreachable
-  return `<div class="photo ${big?'big':''}"><img src="${esc(r.url)}" alt="${esc(c.make+' '+c.model)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="${onerr}">${sil}${big ? '' : `<span class="credit" title="${esc('Photo: '+(r.artist||'Wikimedia Commons')+(r.license?' · '+r.license:''))}">${esc(r.license||'CC')}</span>`}</div>`;
+  const r = imgRec(c), cls = 'photo' + (where === 'detail' ? ' big' : ''), sil = silSVG(silKey(c.vt, c.body));
+  if (!r) return `<div class="${cls} ph-none">${sil}<span class="credit">Drawing</span></div>`;
+  return `<div class="${cls}"><img src="${esc(r.url)}" alt="${esc(c.make+' '+c.model)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('in')" onerror="noPhoto(this)">${sil}<span class="credit" title="${esc('Photo: '+(r.artist||'Wikimedia Commons')+(r.license?' · '+r.license:''))}">${esc(r.license||'CC')}</span></div>`;
 }
-function silKey(c){
-  if (c.vt==='moto') return ({Scooter:'scooter',Commuter:'moto',Naked:'moto',Sport:'sport',Cruiser:'cruiser',Adventure:'adv',Touring:'cruiser','Dual-sport':'adv',Retro:'moto',Mini:'moto',Trike:'trike'})[c.body] || 'moto';
-  if (c.vt==='boat') return ({PWC:'pwc',Pontoon:'pontoon',Sail:'sail',Dinghy:'dinghy',RIB:'rib',Cabin:'cabin'})[c.body] || 'boat';
-  if (c.vt==='air') return ({'Light jet':'jet','Midsize jet':'jet','Large jet':'jet',Helicopter:'heli',eVTOL:'evtol',Gyroplane:'gyro',Glider:'glider'})[c.body] || 'plane';
-  return ({SUV:'suv',Truck:'truck',Pickup:'truck',Van:'van',Minivan:'van',MPV:'van',Hatch:'hatch',Wagon:'wagon',Coupe:'coupe',Conv:'conv',Sports:'coupe'})[c.body] || 'sedan';
-}
+function noPhoto(img){ const p = img.closest('.photo'), k = p.querySelector('.credit'); p.classList.add('ph-none'); k.textContent = 'Drawing'; k.removeAttribute('title'); img.remove(); const line = p.nextElementSibling; if (line && line.matches('.credit-line')) line.remove(); }
 const REPO = 'https://github.com/destinjones/carfinder';
 const APP_VERSION = '/*__APP_VERSION__*/';            // stamped by src/build.js from its VERSION constant
 function permalink(opts){ return location.origin.replace(/^null$/, 'file://') + location.pathname + location.search + '#' + viewHash(opts); }
@@ -1269,12 +1350,14 @@ function copyReport(c){
   else toast('Could not copy; select the text in the sheet instead.');
 }
 function creditHTML(c){ const r = imgRec(c); if (!r) return ''; return `<p class="fine credit-line">Photo: ${esc(r.artist||'unknown author')}${r.license ? ', '+esc(r.license) : ''}, via <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(r.file)}" target="_blank" rel="noopener">Wikimedia Commons</a>${r.approx ? ' · may show an earlier generation or another market’s version' : ''}</p>`; }
-/* the card is a window sticker: make, model and year, then the two prices, one line of specs and at most one status
-   (the price status when it is not a maker's list price, otherwise the market band); everything else is in the sheet */
+/* the card is a window sticker: make, model and year, then a two-line receipt (the sticker price, the drive-off figure), one
+   line of specs and at most one status (the price status when it is not a maker's list price, otherwise the market band);
+   everything else is in the sheet */
 const CMP_BOX = '<span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
 function cmpBtnHTML(c){ const on = compare.includes(c.id); return `<button class="cmp" type="button" data-cmp="${c.id}" aria-pressed="${on}" aria-label="Compare ${esc(c.make+' '+c.model)}">${CMP_BOX}Compare</button>`; }
-function otdSize(s){ const n = s.length; return n <= 9 ? '' : n <= 10 ? ' l1' : n <= 12 ? ' l2' : n <= 14 ? ' l3' : ' l4'; }   // the drive-off figure steps down a size as the range gets longer, so it stays on one line
-function cardHTML(c){
+function otdSize(s){ const n = s.length; return n <= 12 ? '' : n <= 14 ? ' l3' : ' l4'; }   // the drive-off figure steps down a size as the range gets longer, so it stays on one line
+function cardHTML(c){ return `<article class="card" data-id="${c.id}">${photoHTML(c, 'card')}${cardText(c)}</article>`; }
+function cardText(c){                         // everything but the photo: the part a new region, loan term or filter can change
   const o = CC==='ALL' ? {lo:c.wlo, hi:c.whi} : bd(c, c.price);
   const hcc = CC==='ALL' ? c.cc : CC;
   let status;
@@ -1285,9 +1368,7 @@ function cardHTML(c){
   const fuelCostV = annualFuel(c);
   const otd = M.range(o.lo, o.hi).replace(/ /g, '\u00a0');   // break only after the dash
   const kind = [C.bodyLabel[c.body]||c.body, c.size, c.fuels.map(fuelLbl).join(' / ')].filter(Boolean).map(esc).join(' · ');
-  return `<article class="card" data-id="${c.id}">
-    ${photoHTML(c, 'card')}
-    <div class="card-body">
+  return `<div class="card-body">
       <div class="mk"><span>${esc(c.make)}</span>${CC==='ALL' ? `<span aria-hidden="true">·</span><span class="cc">${CC_NAME[c.cc]}</span>` : ''}</div>
       <h3><button class="open" type="button" data-detail="${c.id}">${esc(c.model)}</button><span class="yr">${c.year}</span></h3>
       <div class="kind">${kind}</div>
@@ -1297,21 +1378,51 @@ function cardHTML(c){
       </div>
       <div class="specs"><div class="sp">${specsHTML(c)}${fuelCostV!=null?`<span class="fuelyr">~${moneyK(fuelCostV)}/yr fuel</span>`:''}</div></div>
     </div>
-    <div class="card-foot"><div class="status">${status}</div>${cmpBtnHTML(c)}</div>
-  </article>`;
+    <div class="card-foot"><div class="status">${status}</div>${cmpBtnHTML(c)}</div>`;
 }
 function updateMore(){
   const shown = Math.min(page*PAGE, lastList.length);
-  $('empty').hidden = lastList.length > 0;
+  $('empty').hidden = lastList.length > 0; if (!lastList.length) $('emptyArt').innerHTML = silSVG(S.body.size ? silKey(VT, [...S.body][0]) : MAST[VT]);
   $('moreRow').hidden = shown >= lastList.length;
   $('btnMore').textContent = `Show ${Math.min(PAGE, lastList.length - shown)} more (${(lastList.length - shown).toLocaleString('en-US')} left)`;
 }
+/* the grid keeps a card's node from one render to the next: a photo that has loaded stays put, a filter slides the cards that
+   remain to their new places, and a new region rolls only the digits that changed */
+const NODES = new Map();                                      // 'vt/cc/id' -> {el, text}, for the cards on the page
+let MOVE = '';                                                // how the next render may move: 'slide' after a filter or sort, 'enter' for a new tab, '' for none
+function cardNode(c, rolls){
+  const key = `${VT}/${CC}/${c.id}`, text = cardText(c); let n = NODES.get(key);
+  if (!n){ const t = document.createElement('template'); t.innerHTML = cardHTML(c); n = {el:t.content.firstElementChild, text}; }
+  else if (n.text !== text){
+    const was = n.el.querySelector('.otd .val').textContent, t = document.createElement('template'); t.innerHTML = text;
+    n.el.replaceChildren(n.el.firstElementChild, ...t.content.children); n.text = text;
+    const now = n.el.querySelector('.otd .val'); if (now.textContent !== was) rolls.push([now, was]);
+  }
+  return [key, n];
+}
+function paintGrid(list){
+  const grid = $('grid'), rolls = [], how = calm() ? '' : MOVE; MOVE = '';
+  const seen = r => r.bottom > 0 && r.top < innerHeight, from = new Map();
+  if (how === 'slide') for (const el of grid.children){ const r = el.getBoundingClientRect(); if (seen(r)) from.set(el, r); }
+  const next = list.map(c => cardNode(c, rolls)); NODES.clear(); next.forEach(([k, n]) => NODES.set(k, n));
+  if (next.length !== grid.children.length || next.some(([, n], i) => grid.children[i] !== n.el)) grid.replaceChildren(...next.map(([, n]) => n.el));
+  if (how){
+    let i = 0;
+    for (const el of grid.children){
+      const r = el.getBoundingClientRect(); if (r.top > innerHeight) break; if (!seen(r)) continue;
+      const f = from.get(el), at = Math.min(i++, 8) * 22;
+      if (!f) el.animate([{opacity:.3, transform:'translateY(14px)'}, {opacity:1, transform:'none'}], {duration:300, delay:at, easing:EASE_OUT, fill:'backwards'});   // never from nothing: the list must not blink empty
+      else if (f.left !== r.left || f.top !== r.top) el.animate([{transform:`translate(${f.left - r.left}px,${f.top - r.top}px)`}, {transform:'none'}], {duration:MS_MOVE, easing:EASE_OUT});
+    }
+  }
+  rolls.filter(([el]) => seen(el.getBoundingClientRect())).forEach(([el, was]) => roll(el, was));
+}
 function render(){
   lastList = sortList(CARS.filter(passes));
-  $('grid').innerHTML = lastList.slice(0, page*PAGE).map(cardHTML).join('');
-  updateMore();
+  paintGrid(lastList.slice(0, page*PAGE));
+  updateMore(); paintTokens(); setArt();
   $('resCount').textContent = `${lastList.length.toLocaleString('en-US')} of ${CARS.length.toLocaleString('en-US')} ${VERT[VT].noun} · ${regionName(CC, S.state)}${S.mmax ? ` · up to ${money(S.mmax)}/mo` : ''}`;
-  $('empty').textContent = S.mmax ? `Nothing fits ${money(S.mmax)} a month with these filters. Raise the budget, or change the down payment or loan term.` : 'Nothing matches those filters. Loosen the price range or clear a filter.';
+  $('emptyMsg').textContent = S.mmax ? `Nothing fits ${money(S.mmax)} a month with these filters. Raise the budget, or change the down payment or loan term.` : 'Nothing matches those filters. Loosen the price range or clear a filter.';
   syncBudget();
   const so = $('sort').selectedOptions[0]; $('sortedLbl').textContent = so ? 'Sorted by ' + so.text.charAt(0).toLowerCase() + so.text.slice(1) : '';
   const parts = [];
@@ -1324,27 +1435,32 @@ function render(){
 }
 function renderMore(){                       // append the next page instead of rebuilding the whole list
   const start = (page-1)*PAGE;
-  $('grid').insertAdjacentHTML('beforeend', lastList.slice(start, page*PAGE).map(cardHTML).join(''));
+  const more = lastList.slice(start, page*PAGE).map(c => cardNode(c, [])); more.forEach(([k, n]) => NODES.set(k, n));
+  $('grid').append(...more.map(([, n]) => n.el));
   updateMore();
   // tall screens: keep filling until the button is off-screen, up to 150 cards; after that it is a tap
   requestAnimationFrame(() => { const m = $('moreRow'); if (!m.hidden && page*PAGE < 150 && m.getBoundingClientRect().top < innerHeight + 600) { page++; renderMore(); } });
 }
+function refilter(){ page = 1; MOVE = 'slide'; render(); }      // a filter, a sort or a reset: the cards that remain slide to their new places
 let rafR = 0; function renderSoon(){ cancelAnimationFrame(rafR); rafR = requestAnimationFrame(() => { rafR = 0; render(); }); }
 function updateCmpBar(){
+  $('grid').querySelectorAll('[data-cmp]').forEach(b => b.setAttribute('aria-pressed', compare.includes(+b.dataset.cmp)));
   $('cmpbar').hidden = compare.length === 0;
   document.body.classList.toggle('has-cmp', compare.length > 0);
   $('cmpMsg').textContent = `${compare.length} of 4 selected`;
+  const slots = $('cmpSlots'), had = (slots.dataset.ids || '').split(','); slots.dataset.ids = compare.join(',');
+  slots.innerHTML = [0, 1, 2, 3].map(i => { const c = CARS[compare[i]]; return c ? `<div class="slot${had.includes(String(c.id)) ? '' : ' in'}">${silSVG(silKey(c.vt, c.body), 'sm')}<span>${esc(c.model)}</span></div>` : '<div class="slot none"></div>'; }).join('');
   $('btnCompare').disabled = compare.length < 2;
   $('btnCompare').textContent = compare.length < 2 ? 'Pick one more' : `Compare ${compare.length}`;
 }
 
 /* ===== detail ===== */
-let detailCar = null, detailT = 0;
+let detailCar = null, detailT = 0, printT = 0;
 function openDetail(id, fromHistory){
   detailCar = CARS[id]; if (!detailCar) return; detailT = 0;
   $('dMake').textContent = detailCar.make + (detailCar.est ? ' · ' + (rowStatus(detailCar, CC==='ALL' ? detailCar.cc : CC) === 'converted' ? 'converted list price' : 'estimated pricing') : '');
   $('dTitle').textContent = `${detailCar.model} ${detailCar.year}`;
-  renderDetail();
+  renderDetail(); $('dSticker').classList.add('print'); clearTimeout(printT); printT = setTimeout(() => $('dSticker')?.classList.remove('print'), 1400);
   $('dBody').scrollTop = 0;
   if (!$('dlgDetail').open) $('dlgDetail').showModal();
   sheetOpened('dlgDetail', fromHistory === true);
@@ -1353,8 +1469,8 @@ const wbr = s => s.replace(/ – /g, ' –<wbr> ');   // let long price ranges w
 function stickerHTML(o, totalLabel, ML){
   const lo = CC==='ALL' ? o.lo/FX[WCUR]*FX[CUR[detailCar.cc]] : o.lo, hi = CC==='ALL' ? o.hi/FX[WCUR]*FX[CUR[detailCar.cc]] : o.hi;
   return `<div class="sticker"><div class="st-head"><span>Cost breakdown</span><span>${esc(o.head)}</span></div><div class="st-rows">
-    ${o.lines.map(l => `<div class="st-row ${l.cls||''}"><span class="k"><span>${esc(l.k)}</span></span><span class="v">${wbr(esc(l.v))}</span>${l.sub?`<small class="s">${esc(l.sub)}</small>`:''}</div>`).join('')}
-    <div class="st-row total"><span class="k">${totalLabel}</span><span class="v">${ML.money(lo)} –<wbr> ${ML.money(hi)}</span></div>
+    ${o.lines.map((l, i) => `<div class="st-row ${l.cls||''}" style="--n:${i}"><span class="k"><span>${esc(l.k)}</span></span><span class="v">${wbr(esc(l.v))}</span>${l.sub?`<small class="s">${esc(l.sub)}</small>`:''}</div>`).join('')}
+    <div class="st-row total" style="--n:${o.lines.length}"><span class="k">${totalLabel}</span><span class="v">${ML.money(lo)} –<wbr> ${ML.money(hi)}</span></div>
   </div></div>`;
 }
 function effPanel(c){
@@ -1447,7 +1563,8 @@ function renderDetail(){
     CA: (c.fuel==='EV'||c.fuel==='PHEV') ? 'The federal EVAP rebate (C$5,000 BEV / C$2,500 PHEV) applies only under C$50,000 all-in and not to Chinese-built cars; Quebec adds C$2,000 to C$3,000 for an EV under C$50,000 and C$1,000 for a plug-in hybrid, PEI C$4,000. Ontario\u2019s ultra-low overnight rate charges an EV for about 3 cents a kWh.' : (c.body==='Pickup' ? 'Pickups are exempt from the green levy and most HD trucks from the luxury tax.' : (c.l100!=null && c.l100>=12.5 ? 'Rated at 13 L/100 km or worse, so the federal green levy of C$1,000 to C$4,000 applies.' : ''))
   }[HCC];
   const industry = c.vt==='air' ? 'GAMA\u2019s shipment reports show business-jet backlogs at two to three years of output and piston deliveries at a two-decade high in 2026, so discounts are rare on anything in production and the bargains are types being replaced.' : {US:'Industry-wide, incentives averaged about 6.6% of MSRP in August 2026 (about $3,100 per gas or hybrid vehicle, over $9,000 per EV).', IN:'Discounts peak at month-end, quarter-end and before Diwali; corporate, exchange and loyalty bonuses stack on top of the dealer’s own discount.', CN:'CPCA’s August 2026 data: retail down 24% year on year, NEV share a record 65%, pure-petrol sales down 40%, so petrol cars are being cleared and NEVs discounted less.', UK:'Carwow’s September 2026 sale headlined savings up to £7,700; pre-registered stock at quarter-end (March, June, September, December) is the cheapest route.', AU:'August 2026: EVs outsold petrol for the first time (24.9% share) after the fuel shock; Chinese brands hold 40% of the market and are cutting hardest.', MX:'El Buen Fin (mid-November) and the December remate de modelos are the two big discount windows; 0% interest for 12 to 36 months is the usual form.', ES:'Ganvam reports record average promotions of 12% to 14.5% in 2026; Plan Auto+ money for private buyers ran out in November.', TH:'Motor Show (March-April) and Motor Expo (December) bring the year’s best packages; the last week of a quarter is the next best time.', RU:'Dealer stocks sit at 2 to 3 months of sales, the key rate is 14% and the utilisation fee went up 10% in January 2027, so cars imported in 2026 are the ones to bargain for.', BR:'Fenabrave counts a 15% sales rise in 2026 and Chinese brands at 22% of the market; the price war shows up as bônus, taxa zero and CNPJ tabelas rather than list cuts.', CA:'August 2026 sales rose 5.4%; 0% over 84 months is common at GM, Ram, VW and Nissan while Toyota hybrids sell at sticker.'}[HCC];
-  $('dBody').innerHTML = `
+  const wasTotal = $('dTotal') && $('dBody').dataset.id === String(c.id) ? $('dTotal').querySelector('.v').textContent : ''; $('dBody').dataset.id = c.id;
+  $('dBody').innerHTML = `<div class="d-main">
     ${photoHTML(c, 'detail')}${creditHTML(c)}
     <div class="d-total" id="dTotal">${d.total}</div>
     <div class="tags">${CC==='ALL'?`<span class="tag cc">${CC_NAME[c.cc]}</span>`:''}<span class="tag">${C.bodyLabel[c.body]||c.body} · ${c.size}</span><span class="tag f-${c.fuel}">${c.fuels.map(fuelLbl).join(' / ')}</span><span class="tag">${C.clsLabel[c.cls]||c.cls}</span><span class="tag">${c.seats} ${c.vt==='boat'?'people':'seats'}</span><span class="tag">${esc(c.drive)}</span>${c.year===2025?'<span class="tag left">2025 leftover</span>':''}${c.year===2027?'<span class="tag new">2027 arrival</span>':''}${c.isNew?'<span class="tag new">New or updated</span>':''}</div>
@@ -1456,7 +1573,7 @@ function renderDetail(){
       <div class="trim-lbls"><span>Base ${HC.trimWord} ${ML.money(c.price)}</span><span>Top ${HC.trimWord} ${ML.money(c.top)}</span></div>
       <input type="range" id="trimRange" min="0" max="100" step="1" value="${Math.round(detailT*100)}" aria-label="Trim level" ${c.top===c.price?'disabled':''}>
       <div class="trim-val" id="dTrimVal">${d.trimVal}</div>
-    </div>
+    </div></div><div class="d-doc">
     <div id="dWorld" ${CC==='ALL'?'':'hidden'}>${d.world}</div>
     <div id="dSticker">${d.sticker}</div>
     ${quotePanelHTML(c)}
@@ -1467,13 +1584,14 @@ function renderDetail(){
     <div class="panel"><h4>${c.vt==='boat'?'Size, power and fuel burn':c.vt==='air'?'Speed, range and fuel burn':c.vt==='moto'?'Engine and economy':HCC==='US'?'EPA efficiency':'Efficiency'}</h4>${effPanel(c)}${c.vt==='car' && evNote?`<p class="fine">${evNote}</p>`:''}</div>
     <div class="panel"><h4>Why this price band</h4><p class="mkt m-${c.mkt}">${mktTxt(HCC, c)[0]}</p><p class="sm">${mktTxt(HCC, c)[1]}</p><p class="fine">${industry} Current offers are on ${esc(c.make)}’s website.</p></div>
     ${provHTML(c)}
-    <div class="dlg-actions"><button class="btn primary" type="button" id="dCmpBtn">Add to compare</button><button class="btn" type="button" id="dShareBtn">Share</button><button class="btn" type="button" data-close>Close</button></div>`;
-  updateDetailCmpBtn();
+    <div class="dlg-actions"><button class="btn primary" type="button" id="dCmpBtn">Add to compare</button><button class="btn" type="button" id="dShareBtn">Share</button><button class="btn" type="button" data-close>Close</button></div></div>`;
+  updateDetailCmpBtn(); roll($('dTotal').querySelector('.v'), wasTotal);
   wireQuote(c);
   $('dShareBtn').addEventListener('click', () => shareLink(`${c.make} ${c.model} · CarFinder 2026`, {detail:c}));
   $('dCopyBtn').addEventListener('click', () => copyReport(c));
   const tr = $('trimRange');
-  if (tr) tr.addEventListener('input', e => { detailT = +e.target.value/100; updateDetailPrice(); });
+  fillRange(tr);
+  if (tr) tr.addEventListener('input', e => { detailT = +e.target.value/100; fillRange(tr); updateDetailPrice(); });
   $('dCmpBtn').addEventListener('click', () => { toggleCompare(c.id); updateDetailCmpBtn(); });
 }
 
@@ -1517,32 +1635,33 @@ function toggleCompare(id){
   if (i>=0) compare.splice(i,1);
   else { if (compare.length>=4){ toast('Compare holds four at a time. Remove one first.'); return; } compare.push(id); }
   store(cmpKey(), compare);
-  document.querySelectorAll(`[data-cmp="${id}"]`).forEach(b => b.setAttribute('aria-pressed', compare.includes(id)));
   updateCmpBar(); syncHash();
 }
 function cmpKey(){ return VT==='car' ? 'cmp_'+CC : 'cmp_'+VT+'_'+CC; }
 function openCompare(fromHistory){
   const cs = compare.map(id=>CARS[id]);
   const row = (label, f, cls) => `<tr><td>${label}</td>${cs.map(c=>`<td class="${cls||''}">${f(c)}</td>`).join('')}</tr>`;
+  const cost = (label, f, val, cls) => { const v = cs.map(val).map(x => x == null ? Infinity : x), min = Math.min(...v), tag = v.some(x => x > min) ? ' <span class="best">lowest</span>' : ''; return row(label, c => f(c) + (tag && v[cs.indexOf(c)] === min ? tag : ''), 'num' + (cls || '')); };   // a cost row marks its lowest figure
+  const off = c => bd(c, c.price), mid = c => { const o = off(c); return (o.lo + o.hi)/2; }, dearest = Math.max(...cs.map(c => off(c).hi)), pct = x => (x / dearest * 100).toFixed(1) + '%';
   const one = VERT[VT].one;
   $('cTitle').textContent = `Compare ${cs.length}`;
-  $('cBody').innerHTML = `${cs.length>2 || innerWidth<400 ? `<p class="cmp-hint">Swipe the table sideways to see every ${one}</p>` : ''}<div class="cmp-wrap"><table class="cmp-t">
-    <thead><tr><th></th>${cs.map(c=>`<th><small>${esc(c.make)} · ${c.year}</small>${esc(c.model)}</th>`).join('')}</tr></thead>
+  $('cBody').innerHTML = `<p class="cmp-hint">Swipe the table sideways to see every ${one}</p><div class="cmp-wrap"><table class="cmp-t">
+    <thead><tr><th></th>${cs.map(c=>`<th>${photoHTML(c, 'card')}<small>${esc(c.make)} · ${c.year}</small>${esc(c.model)}</th>`).join('')}</tr></thead>
     <tbody>
     ${CC==='ALL' ? row('Country', c=>CC_NAME[c.cc]) : ''}
     ${row('Type', c=>`${C.bodyLabel[c.body]||c.body} · ${c.size}`)}
     ${row(VT==='boat' ? 'Power source' : 'Fuel', c=>c.fuels.map(fuelLbl).join(' / '))}
-    ${row(C.cardPriceLabel, c=>TOP(c)>P(c)?`${money(P(c))} – ${money(TOP(c))}`:money(P(c)), 'num')}
+    ${cost(C.cardPriceLabel, c=>TOP(c)>P(c)?`${money(P(c))} – ${money(TOP(c))}`:money(P(c)), P)}
     ${CC==='ALL' ? row('Home-market price', c=>c.top>c.price?`${MONEY[c.cc].money(c.price)} – ${MONEY[c.cc].money(c.top)}`:MONEY[c.cc].money(c.price), 'num') : ''}
     ${VT!=='car' ? (cs.some(c=>c.dest) ? row(VT==='air' ? 'Delivery' : 'Freight & setup', c=>c.dest?money(c.dest):'included', 'num') : '') : CC==='US' ? row('Destination', c=>money(c.dest), 'num') : CC==='IN' ? row('GST rate', c=>c.gst+'%', 'num') : ''}
-    ${row(`${C.otdLabel} (${esc(CC==='ALL'?'home region, '+WCUR:regionName(CC, S.state))})`, c=>{const o=bd(c,c.price); return `${money(o.lo)} – ${money(o.hi)}`;}, 'num otd')}
-    ${row('Est. monthly', c=>{const o=bd(c,c.price); return money(monthlyPay((o.lo+o.hi)/2, CC==='ALL'?DEFA(c.cc, VT):A))+'/mo';}, 'num')}
-    ${VT==='air' ? row('Base price per seat', c=>money(P(c)/(c.seats||1)), 'num') : row('Base price per hp (peak power)', c=>c.hp ? money(P(c)/c.hp) : 'n/a', 'num')}
+    ${cost(`${C.otdLabel} (${esc(CC==='ALL'?'home region, '+WCUR:regionName(CC, S.state))})`, c=>{const o=off(c); return `${money(o.lo)} – ${money(o.hi)}<span class="bar" aria-hidden="true" style="--lo:${pct(o.lo)};--hi:${pct(o.hi)}"><i></i><i></i></span>`;}, mid, ' otd')}
+    ${cost('Est. monthly', c=>money(monthlyPay(mid(c), CC==='ALL'?DEFA(c.cc, VT):A))+'/mo', c=>monthlyPay(mid(c), CC==='ALL'?DEFA(c.cc, VT):A))}
+    ${VT==='air' ? cost('Base price per seat', c=>money(P(c)/(c.seats||1)), c=>P(c)/(c.seats||1)) : cost('Base price per hp (peak power)', c=>c.hp ? money(P(c)/c.hp) : 'n/a', c=>c.hp ? P(c)/c.hp : null)}
     ${VT==='boat' ? row('Length', c=>lenTxt(c)) : ''}
     ${VT==='moto' ? row('Engine', c=>c.ccm ? c.ccm+' cc' : (c.kwh ? c.kwh+' kWh battery' : 'electric')) : ''}
     ${VT==='air' ? row('Cruise speed', c=>airSpeedTxt(c, CC)) + row('Range', c=>airRangeTxt(c, CC)) : ''}
     ${row(VT==='boat' || VT==='air' ? 'Fuel use' : 'Efficiency', c=>effShort(c, CC))}
-    ${row('Yearly fuel', c=>{const f=annualFuel(c); return f==null?'n/a':money(f);}, 'num')}
+    ${cost('Yearly fuel', c=>{const f=annualFuel(c); return f==null?'n/a':money(f);}, annualFuel)}
     ${VT==='air' ? row('Power or thrust', c=>c.hp ? c.hp.toLocaleString()+' '+powerLbl(c, 'hp') : 'none', 'num') : row(`Power (${C.powerUnit})`, c=>c.hp.toLocaleString(), 'num')}
     ${VT==='car' || VT==='air' ? row('Seats', c=>c.seats, 'num') : VT==='boat' ? row('Capacity', c=>c.seats+' people', 'num') : ''}
     ${row(C.driveLabel, c=>esc(c.drive))}
@@ -1554,6 +1673,7 @@ function openCompare(fromHistory){
   $('cBody').querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click', ()=>{ toggleCompare(+b.dataset.rm); if (compare.length<2){ $('dlgCompare').close(); } else openCompare(); render(); }));
   $('cBody').scrollTop = 0;
   if (!$('dlgCompare').open){ $('dlgCompare').showModal(); sheetOpened('dlgCompare', fromHistory === true); }
+  const wrap = $('cBody').querySelector('.cmp-wrap'); if (wrap.scrollWidth <= wrap.clientWidth + 1) $('cBody').querySelector('.cmp-hint').remove();      // only when a column is out of sight
 }
 
 /* ===== toast ===== */
@@ -1595,7 +1715,8 @@ function buildChrome(){
   document.querySelectorAll('.vtab').forEach(b => b.setAttribute('aria-selected', b.dataset.vt===VT));
   document.querySelectorAll('.ctab').forEach(b => b.setAttribute('aria-selected', b.dataset.country===CC));
   const tabs = $('countryTabs'), tab = tabs.querySelector(`.ctab[data-country="${CC}"]`);
-  if (tab) tabs.scrollLeft = Math.max(0, tab.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - tab.offsetWidth)/2);   // keep the active country visible on phones
+  if (tab) tabs.scrollLeft = Math.max(0, tab.offsetLeft - (tabs.clientWidth - tab.offsetWidth)/2);   // keep the active country visible on phones
+  placeTabs();
   $('pageTitle').innerHTML = `${esc(C.title)} <span class="what"><span class="wl">${V.name}</span><span class="ws" aria-hidden="true">${V.short}</span></span>`;   // phones show the short name
   document.title = `CarFinder 2026 · ${V.name} · ${CC==='ALL' ? 'World' : C.name}`;
   $('lede').textContent = C.lede;
@@ -1606,7 +1727,7 @@ function buildChrome(){
   $('optSeats').textContent = VT==='boat' ? 'Biggest capacity' : 'Most seats'; $('optSeats').hidden = VT==='moto';
   const bodies = C.bodyOrder.filter(b => CARS.some(c => c.body===b));
   const nBody = b => CARS.reduce((n, c) => n + (c.body===b), 0), nFuel = f => CARS.reduce((n, c) => n + c.fuels.includes(f), 0), nAll = CARS.length.toLocaleString('en-US');   // counts sit in data-n (drawn by CSS) so the label text stays the label
-  $('bodyChips').innerHTML = `<button class="chip" type="button" data-body="" data-n="${nAll}" aria-pressed="true">All types</button>` + bodies.map(b=>`<button class="chip" type="button" data-body="${b}" data-n="${nBody(b)}" aria-pressed="false">${C.bodyPlural[b]||b}</button>`).join('');
+  $('bodyChips').innerHTML = `<button class="chip" type="button" data-body="" data-n="${nAll}" aria-pressed="true">All types</button>` + bodies.map(b=>`<button class="chip pic" type="button" data-body="${b}" data-n="${nBody(b)}" aria-pressed="false">${silSVG(silKey(VT, b), 'sm')}${C.bodyPlural[b]||b}</button>`).join('');
   const fuels = C.fuelOrder.filter(f => CARS.some(c => c.fuels.includes(f)));
   $('fuelChips').innerHTML = `<button class="chip fuel" type="button" data-fuel="" data-n="${nAll}" aria-pressed="true">${VT==='boat' ? 'Any power' : 'Any fuel'}</button>` + fuels.map(f=>`<button class="chip fuel" type="button" data-fuel="${f}" data-n="${nFuel(f)}" aria-pressed="false">${fuelLbl(f)}</button>`).join('');
   $('fuelLbl').textContent = VT==='boat' ? 'Power' : 'Fuel';
@@ -1645,7 +1766,7 @@ function buildChrome(){
   // glossary + about
   $('gBody').innerHTML = `<dl class="gloss">${glossFor(CC, VT).map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>`;
   $('about').innerHTML = aboutFor(CC, VT);
-  $('applyNoun').textContent = V.noun; $('empty').textContent = `Nothing matches those filters. Loosen the price range or clear a filter.`;
+  $('applyNoun').textContent = V.noun;
   // wizard
   const UL = C.wizardUseLabels;
   $('wTitle').textContent = VT==='car' ? 'What do you need?' : VT==='moto' ? 'What kind of riding?' : VT==='air' ? 'What kind of flying?' : 'What kind of boating?';
@@ -1669,7 +1790,7 @@ function buildChrome(){
       else if (C.learnerBodies){ const keep = [...S.body].filter(b => C.learnerBodies.includes(b)); S.body.clear(); (keep.length ? keep : C.learnerBodies).forEach(x=>S.body.add(x)); }   // owner-flown types only
       else { S.size.clear(); C.learnerSizes.forEach(x=>S.size.add(x)); }
     }
-    $('sort').value = S.sort; syncChips(); page=1; render();
+    $('sort').value = S.sort; syncChips(); refilter();
     $('dlgWizard').close();
     toast(`${lastList.length} ${V.noun} fit your answers. Loosen any filter to see more.`);
     window.scrollTo({top: $('toolbar').offsetTop, behavior:'smooth'});
@@ -1684,7 +1805,7 @@ function syncChips(){
   $('mmax').value = S.mmax || '';
   $('seats').value = S.seats; $('drive').value = S.drive; $('sort').value = S.sort;
   $('mpg').value = S.eff; $('mpgOut').textContent = effOut(S.eff);
-  $('rng').value = S.rng; $('rngOut').textContent = rngOut(S.rng);
+  $('rng').value = S.rng; $('rngOut').textContent = rngOut(S.rng); fillRange($('mpg')); fillRange($('rng'));
   $('makes').querySelectorAll('input').forEach(i => i.checked = S.make.has(i.value));
   if (CC==='ALL') setPressed($('countryOpts'), b => S.countries.has(b.dataset.v));
   $('y2025').checked = S.years[2025]; $('y2026').checked = S.years[2026]; $('y2027').checked = S.years[2027]; $('onlyNew').checked = S.onlyNew; $('showEst').checked = S.est;
@@ -1798,14 +1919,14 @@ function applyTheme(t){
 function switchCountry(cc){
   setLive(cc, VT); store('country', cc);
   resetS(); $('q').value=''; page = 1; detailCar = null;
-  buildChrome(); syncChips(); render();
+  buildChrome(); syncChips(); MOVE = 'enter'; render();
 }
 function switchVertical(vt){
   if (!VERT[vt]) return;
   setLive(CC, vt); store('vt', vt);
   $('countryTabs').innerHTML = countryTabsHTML();
   resetS(); $('q').value=''; page = 1; detailCar = null;
-  buildChrome(); syncChips(); render();
+  buildChrome(); syncChips(); MOVE = 'enter'; render();
 }
 
 /* ===== wiring (once) ===== */
@@ -1813,7 +1934,7 @@ function init(){
   const savedVT = load('vt','car'); const savedCC = load('country','US');
   setLive(COUNTRIES[savedCC] ? savedCC : 'US', VERT[savedVT] ? savedVT : 'car');
   applyTheme(load('theme', null) === 'dark' ? 'dark' : load('theme', null) === 'light' ? 'light' : null);
-  $('themeBtn').addEventListener('click', () => { const t = effTheme() === 'dark' ? 'light' : 'dark'; store('theme', t); applyTheme(t); });
+  $('themeBtn').addEventListener('click', () => { const t = effTheme() === 'dark' ? 'light' : 'dark'; store('theme', t); inkTheme(t); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(document.documentElement.getAttribute('data-theme')));
   $('vertTabs').innerHTML = VERTS.map(vt => `<button class="vtab" type="button" role="tab" data-vt="${vt}" aria-selected="false" title="${VT_LABEL[vt]}"><svg class="i" aria-hidden="true"><use href="#ico-${vt}"></use></svg><span class="vl">${VERT[vt].short}</span></button>`).join('');
   $('vertTabs').addEventListener('click', e => { const b = e.target.closest('.vtab'); if (b && b.dataset.vt!==VT){ switchVertical(b.dataset.vt); window.scrollTo({top:0}); } });
@@ -1831,35 +1952,37 @@ function init(){
   const placeTypes = () => { if (mqWide.matches){ $('fBody').appendChild($('bodyChips')); $('fFuel').appendChild($('fuelChips')); } else { $('chipRow').append($('bodyChips'), $('fuelChips')); } };
   const placeActions = () => { (mqDesk.matches ? $('toolbar') : document.querySelector('.masthead')).appendChild($('mastActions')); };
   placeTypes(); mqWide.addEventListener('change', placeTypes); placeActions(); mqDesk.addEventListener('change', placeActions);
-  $('countryOpts').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; const v=b.dataset.v; if (S.countries.has(v)) S.countries.delete(v); else S.countries.add(v); syncChips(); page=1; render(); });
-  $('wunit').addEventListener('change', e => { WUNIT = e.target.value; store('wunit', WUNIT); applyWorldUnits(); applySliders(); S.eff = 0; S.rng = 0; syncChips(); page=1; render(); });
-  $('makes').addEventListener('change', e => { const v=e.target.value; if (e.target.checked) S.make.add(v); else S.make.delete(v); page=1; render(); });
-  $('clearMakes').addEventListener('click', () => { S.make.clear(); syncChips(); page=1; render(); });
+  $('countryOpts').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; const v=b.dataset.v; if (S.countries.has(v)) S.countries.delete(v); else S.countries.add(v); syncChips(); refilter(); });
+  $('wunit').addEventListener('change', e => { WUNIT = e.target.value; store('wunit', WUNIT); applyWorldUnits(); applySliders(); S.eff = 0; S.rng = 0; syncChips(); refilter(); });
+  $('makes').addEventListener('change', e => { const v=e.target.value; if (e.target.checked) S.make.add(v); else S.make.delete(v); refilter(); });
+  $('clearMakes').addEventListener('click', () => { S.make.clear(); syncChips(); refilter(); });
   let qt; $('q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(()=>{ S.q = e.target.value.trim().toLowerCase(); page=1; render(); }, 150); });
   $('q').addEventListener('keydown', e => { if (e.key==='Enter') e.target.blur(); });   // Enter dismisses the phone keyboard
   const setView = v => { $('grid').classList.toggle('rows', v!=='photos'); $('viewToggle').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view===(v==='photos'?'photos':'rows')))); };     // only the phone stylesheet reads .rows
   setView(load('view','rows'));
   $('viewToggle').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ store('view', b.dataset.view); setView(b.dataset.view); } });
-  $('sort').addEventListener('change', e => { S.sort = e.target.value; page=1; render(); });
-  $('bodyChips').addEventListener('click', e => { const b = e.target.closest('[data-body]'); if (!b) return; const v=b.dataset.body; if (v==='') S.body.clear(); else if (S.body.has(v)) S.body.delete(v); else S.body.add(v); syncChips(); page=1; render(); });
-  $('fuelChips').addEventListener('click', e => { const b = e.target.closest('[data-fuel]'); if (!b) return; const v=b.dataset.fuel; if (v==='') S.fuel.clear(); else if (S.fuel.has(v)) S.fuel.delete(v); else S.fuel.add(v); syncChips(); page=1; render(); });
-  $('sizeOpts').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; const v=b.dataset.v; if (S.size.has(v)) S.size.delete(v); else S.size.add(v); syncChips(); page=1; render(); });
-  $('clsOpts').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; const v=b.dataset.v; if (S.cls.has(v)) S.cls.delete(v); else S.cls.add(v); syncChips(); page=1; render(); });
-  const priceChange = () => { S.pmin = Math.max(0, (parseFloat($('pmin').value)||0)*C.priceUnit); S.pmax = Math.max(0, (parseFloat($('pmax').value)||0)*C.priceUnit); page=1; render(); };
+  $('sort').addEventListener('change', e => { S.sort = e.target.value; refilter(); });
+  $('bodyChips').addEventListener('click', e => { const b = e.target.closest('[data-body]'); if (!b) return; const v=b.dataset.body; if (v==='') S.body.clear(); else if (S.body.has(v)) S.body.delete(v); else S.body.add(v); syncChips(); refilter(); });
+  $('fuelChips').addEventListener('click', e => { const b = e.target.closest('[data-fuel]'); if (!b) return; const v=b.dataset.fuel; if (v==='') S.fuel.clear(); else if (S.fuel.has(v)) S.fuel.delete(v); else S.fuel.add(v); syncChips(); refilter(); });
+  $('sizeOpts').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; const v=b.dataset.v; if (S.size.has(v)) S.size.delete(v); else S.size.add(v); syncChips(); refilter(); });
+  $('clsOpts').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; const v=b.dataset.v; if (S.cls.has(v)) S.cls.delete(v); else S.cls.add(v); syncChips(); refilter(); });
+  const priceChange = () => { S.pmin = Math.max(0, (parseFloat($('pmin').value)||0)*C.priceUnit); S.pmax = Math.max(0, (parseFloat($('pmax').value)||0)*C.priceUnit); refilter(); };
   $('pmin').addEventListener('change', priceChange); $('pmax').addEventListener('change', priceChange);
-  $('mmax').addEventListener('change', () => { S.mmax = Math.max(0, parseFloat($('mmax').value)||0); page=1; render(); });
-  $('clearMonthly').addEventListener('click', () => { S.mmax=0; syncChips(); page=1; render(); });
+  $('mmax').addEventListener('change', () => { S.mmax = Math.max(0, parseFloat($('mmax').value)||0); refilter(); });
+  $('clearMonthly').addEventListener('click', () => { S.mmax=0; syncChips(); refilter(); });
   $('mmaxEdit').addEventListener('click', () => { $('assume').open = true; const f = $('a_apr'); if (f){ f.scrollIntoView({block:'center'}); f.focus({preventScroll:true}); } });
-  $('clearPrice').addEventListener('click', () => { S.pmin=0; S.pmax=0; syncChips(); page=1; render(); });
-  $('pricePresets').addEventListener('click', e => { const b = e.target.closest('[data-min]'); if (!b) return; S.pmin = +b.dataset.min; S.pmax = +b.dataset.max; syncChips(); page=1; render(); });
-  $('seats').addEventListener('change', e => { S.seats = +e.target.value; page=1; render(); });
-  $('drive').addEventListener('change', e => { S.drive = e.target.value; page=1; render(); });
-  $('mpg').addEventListener('input', e => { S.eff = +e.target.value; $('mpgOut').textContent = effOut(S.eff); page=1; renderSoon(); });
-  $('rng').addEventListener('input', e => { S.rng = +e.target.value; $('rngOut').textContent = rngOut(S.rng); page=1; renderSoon(); });
-  ['y2025','y2026','y2027'].forEach(id => $(id).addEventListener('change', e => { S.years[+id.slice(1)] = e.target.checked; page=1; render(); }));
-  $('onlyNew').addEventListener('change', e => { S.onlyNew = e.target.checked; page=1; render(); });
-  $('showEst').addEventListener('change', e => { S.est = e.target.checked; page=1; render(); });
-  $('resetAll').addEventListener('click', () => { resetS(); $('q').value=''; syncChips(); page=1; render(); });
+  $('clearPrice').addEventListener('click', () => { S.pmin=0; S.pmax=0; syncChips(); refilter(); });
+  $('pricePresets').addEventListener('click', e => { const b = e.target.closest('[data-min]'); if (!b) return; S.pmin = +b.dataset.min; S.pmax = +b.dataset.max; syncChips(); refilter(); });
+  $('seats').addEventListener('change', e => { S.seats = +e.target.value; refilter(); });
+  $('drive').addEventListener('change', e => { S.drive = e.target.value; refilter(); });
+  $('mpg').addEventListener('input', e => { S.eff = +e.target.value; fillRange(e.target); $('mpgOut').textContent = effOut(S.eff); page=1; renderSoon(); });
+  $('rng').addEventListener('input', e => { S.rng = +e.target.value; fillRange(e.target); $('rngOut').textContent = rngOut(S.rng); page=1; renderSoon(); });
+  ['y2025','y2026','y2027'].forEach(id => $(id).addEventListener('change', e => { S.years[+id.slice(1)] = e.target.checked; refilter(); }));
+  $('onlyNew').addEventListener('change', e => { S.onlyNew = e.target.checked; refilter(); });
+  $('showEst').addEventListener('change', e => { S.est = e.target.checked; refilter(); });
+  const resetAll = () => { resetS(); $('q').value=''; syncChips(); refilter(); };
+  $('resetAll').addEventListener('click', resetAll); $('emptyReset').addEventListener('click', resetAll);
+  $('tokens').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; if (b.dataset.i === 'all'){ resetAll(); return; } applied()[+b.dataset.i][1](); $('q').value = S.q; syncChips(); refilter(); });
   const openF = () => { $('filters').classList.add('open'); document.body.classList.add('no-scroll'); $('btnFilters').setAttribute('aria-expanded','true'); $('filters').scrollTop = 0; };
   const closeF = () => { $('filters').classList.remove('open'); document.body.classList.remove('no-scroll'); $('btnFilters').setAttribute('aria-expanded','false'); };
   $('btnFilters').addEventListener('click', openF);
@@ -1878,7 +2001,7 @@ function init(){
   $('toTop').addEventListener('click', () => scrollTo({top:0, behavior:'smooth'}));
   $('btnCompare').addEventListener('click', () => openCompare());
   $('btnClearCmp').addEventListener('click', () => { compare = []; store(cmpKey(), compare); render(); });
-  document.querySelectorAll('dialog').forEach(d => { d.addEventListener('click', e => { if (e.target.closest('[data-close]')) d.close(); else if (e.target === d) d.close(); }); });
+  document.querySelectorAll('dialog').forEach(d => { dragToClose(d); d.addEventListener('click', e => { if (e.target.closest('[data-close]')) d.close(); else if (e.target === d) d.close(); }); });
   $('btnGloss').addEventListener('click', () => $('dlgGloss').showModal());
   $('btnWizard').addEventListener('click', () => $('dlgWizard').showModal());
   $('btnShare').addEventListener('click', () => shareLink(document.title));
@@ -1897,6 +2020,10 @@ function init(){
   buildChrome(); syncChips(); render();
 }
 init();
+/* the tab markers are measured again when a font or the window changes the tabs; they start sliding only after the first paint */
+if ('ResizeObserver' in window){ const ro = new ResizeObserver(placeTabs); ro.observe($('vertTabs')); ro.observe($('countryTabs')); }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeTabs);
+requestAnimationFrame(() => requestAnimationFrame(() => ['vertTabs', 'countryTabs'].forEach(id => $(id).classList.add('slide'))));
 // installable and offline on the website (the page is self-contained, so the worker only has to keep it and the fonts); not from file://
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 </script>

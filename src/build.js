@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* Assemble the app from its three parts: src/head.html (markup + CSS), src/script.html (the code) and data/*.json.
+/* Assemble the app from its parts: src/head.html (markup + CSS), src/script.html (the code), src/drawings.svg (the vehicle
+   drawings) and data/*.json.
 
      node src/build.js               -> carfinder.html   (complete page for the website; self-hosted fonts)
      node src/build.js --artifact    -> dist/carfinder-artifact.html  (bare fragment for a claude.ai artifact,
@@ -21,6 +22,17 @@ const VERSION = '1.4.0';                 // bump with CHANGELOG.md and the git t
 const crypto = require('crypto');
 const CCS = ['US','IN','CN','UK','AU','MX','ES','TH','RU','BR','CA'];
 const exists = p => fs.existsSync(path.join(ROOT, p));
+
+/* the vehicle drawings as inline SVG: all of them for the app, or the named ones and the shared parts they use for a page */
+function drawings(keys){
+  const src = read('src/drawings.svg').replace(/<!--[\s\S]*?-->\s*/g, '').replace(/^\s*<svg[^>]*>\s*|<\/svg>\s*$/g, '');
+  if (!keys) return src;
+  const part = id => { const m = src.match(new RegExp(`<(g|symbol) id="${id}"[\\s\\S]*?\\n(?=<g id=|<symbol id=|$)`)); if (!m) throw new Error('no such drawing: ' + id); return m[0].trim(); };
+  const out = keys.map(k => part('sil-' + k)), shared = new Set();
+  const uses = s => { for (const m of s.matchAll(/href="#(dw-[a-z]+)"/g)) if (!shared.has(m[1])){ shared.add(m[1]); uses(part(m[1])); } };
+  out.forEach(uses);
+  return [...[...shared].map(part), ...out].join('\n');
+}
 
 function assemble(){
   let script = read('src/script.html');
@@ -45,7 +57,9 @@ function assemble(){
   obj('/*__SOURCES__*/{}', 'data/sources.json');
   if (!script.includes('/*__APP_VERSION__*/')) throw new Error('placeholder missing: /*__APP_VERSION__*/');
   script = script.replace('/*__APP_VERSION__*/', VERSION);
-  const body = read('src/head.html').replace('/*__VERSION__*/', 'v' + VERSION) + script;
+  const head = read('src/head.html');
+  if (!head.includes('<!--__DRAWINGS__-->')) throw new Error('placeholder missing: <!--__DRAWINGS__-->');
+  const body = head.replace('/*__VERSION__*/', 'v' + VERSION).replace('<!--__DRAWINGS__-->', () => drawings().trim()) + script;
   const js = body.match(/<script>([\s\S]*)<\/script>/)[1];
   new Function(js);                                   // syntax check; throws on a parse error
   return body;
