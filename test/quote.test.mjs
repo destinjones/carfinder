@@ -67,3 +67,11 @@ test('a picked place with a price-capped local rate is applied to the quote', ()
   assert.match(r.why, /Alachua County \(7\.5% on the first \$5,000 and 6% above it\)/);
   assert.equal(check({price: 30000, tax: 2250}, 'FL', {loc: 'Alachua County'}).tax.status, 'high');
 });
+
+test('a picked place is cited to its rate table, keeps the Chicago qualifier, and a limit in cents shows both digits', () => {
+  const loc = 'Addison (DuPage County), buyer lives in Chicago', T = load('data/us_local.json').IL;
+  const r = check({price: 30000, tax: 2550, doc: 999}, 'IL', {loc});
+  assert.match(r.tax.why, /the rate for Addison, buyer lives in Chicago \(8\.5%\)/);
+  assert.deepEqual(r.tax.src, T.src);
+  assert.match(r.doc.why, /limit of \$391\.60\./);
+});

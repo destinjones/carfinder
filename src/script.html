@@ -277,6 +277,8 @@ function usState(code){ const s = STATES_US[code] || STATES_US.US; return {code,
 function usLocalEntry(code){ return (typeof US_LOCAL !== 'undefined' && US_LOCAL[code]) || null; }
 function usLocalTable(code){ const T = usLocalEntry(code); return T && T.places.length ? T : null; }      // a state can have a rule and no table (Tennessee)
 function usLocal(code, loc){ const T = usLocalTable(code); if (!T || !loc) return null; const p = T.places.find(x => x[0]===loc); return p ? {name:p[0], rate:p[1], upTo:p[2]||null, above:p[2] ? p[3] : null, asof:T.asof, checked:!!T.checked, src:T.src, basis:T.basis, where:T.where||''} : null; }
+/* a place's label without its county in brackets; anything after it ("buyer lives in Chicago") changes the rate, so it stays */
+function placeShort(name){ return name.replace(/ \([^()]*\)/g, ''); }
 function usRule(code){ return ((US_TAX.states||{})[code]) || {tax:'Sales tax', trade:'full'}; }
 /* the amount the state taxes after a trade-in: the full price where there is no credit, the difference where there is, up to a cap in Michigan */
 function usTaxable(rule, p, trade){ if (!(trade > 0) || rule.trade==='none' || rule.trade==='notax') return p; const t = typeof rule.trade==='number' ? Math.min(trade, rule.trade) : trade; return Math.max(0, p - t); }
@@ -328,7 +330,7 @@ function bdUS(c, msrp, st, M, opt){
   }
   L.push({k:'Dealer doc fee', sub:`typical for ${st.name}; ask before you sign`, v:M.money(st.doc)});
   L.push({k:'Title, registration, plates', sub:'varies by state and vehicle', v:'~'+M.money(350)});
-  return {dlo:lo, dhi:hi, lo:f(lo), hi:f(hi), lines:L, head:local ? `${st.name} · ${local.name.replace(/ \(.*$/, '')}` : st.name};
+  return {dlo:lo, dhi:hi, lo:f(lo), hi:f(hi), lines:L, head:local ? `${st.name} · ${placeShort(local.name)}` : st.name};
 }
 /* ---------- India ---------- */
 function inState(code){ const s = STATES_IN[code] || STATES_IN.IN; return Object.assign({code}, s); }
@@ -681,21 +683,23 @@ function usQuoteCheck(c, q, st, M, opt){
       const lo = usTax(st, price, c, trade, local), hi = usTax(st, price + extras, c, trade, local) + waLux(st, c, price);
       const tol = Math.max(25, hi*0.005); const firm = !!local || US_ONE_RATE.has(st.code);
       const range = hi - lo > 1 ? `${M.money(lo)} to ${M.money(hi)}` : M.money(lo);
-      const basis = local ? `the rate for ${local.name.replace(/ \(.*$/, '')} (${usRateTxt(local.rate, local.upTo, local.above, M)})` : firm ? `the ${st.name} state rate` : `this site’s ${st.name} estimate`;
+      const basis = local ? `the rate for ${placeShort(local.name)} (${usRateTxt(local.rate, local.upTo, local.above, M)})` : firm ? `the ${st.name} state rate` : `this site’s ${st.name} estimate`;
       const noCredit = usTax(st, price, c, 0, local);
+      const taxSrc = local ? local.src : rule.src;      // a picked place's rate is cited to the table it came from
       if (t > hi + tol){
         const missed = trade && noCredit - lo > tol && t >= noCredit - tol;
-        add('tax', rule.tax, firm ? 'high' : 'ask', `We expect about ${range} from ${basis}.` + (missed ? ` It looks like your trade-in was not taken off the taxed price; ${st.name} allows that.` : '') + (firm ? '' : ' Local rates vary, so ask which rate they used.' + (usLocalTable(st.code) ? ` Picking ${usLocalTable(st.code).where==='buy' ? 'the dealer’s' : 'your'} city or county gives its listed rate.` : '')), rule.src);
-      } else if (t < lo - tol) add('tax', rule.tax, 'ask', `Lower than the ${range} we expect from ${basis}. Ask whether more is due at registration.`, rule.src);
-      else add('tax', rule.tax, 'ok', `In line with ${basis} (${range}).`, rule.src);
+        add('tax', rule.tax, firm ? 'high' : 'ask', `We expect about ${range} from ${basis}.` + (missed ? ` It looks like your trade-in was not taken off the taxed price; ${st.name} allows that.` : '') + (firm ? '' : ' Local rates vary, so ask which rate they used.' + (usLocalTable(st.code) ? ` Picking ${usLocalTable(st.code).where==='buy' ? 'the dealer’s' : 'your'} city or county gives its listed rate.` : '')), taxSrc);
+      } else if (t < lo - tol) add('tax', rule.tax, 'ask', `Lower than the ${range} we expect from ${basis}. Ask whether more is due at registration.`, taxSrc);
+      else add('tax', rule.tax, 'ok', `In line with ${basis} (${range}).`, taxSrc);
     }
   }
   if (n('doc')){
     const d = n('doc'), L = picked && (US_DOC.states||{})[st.code];
+    const cap = L ? '$' + (Number.isInteger(L.cap) ? L.cap : L.cap.toFixed(2)) : '';
     if (!picked) add('doc', 'Doc fee', 'unknown', 'Pick your state to check the doc fee.');
-    else if (L && d > (L.soft || L.cap) + 0.5) add('doc', 'Doc fee', 'high', `Above the ${st.name} limit of $${L.cap}. ${L.note}`, L.src);
-    else if (L && d > L.cap + 0.5) add('doc', 'Doc fee', 'ask', `Above $${L.cap}, the last ${st.name} limit we have. ${L.note}`, L.src);
-    else if (L) add('doc', 'Doc fee', 'ok', `Within the ${st.name} limit of $${L.cap}. ${L.note}`, L.src);
+    else if (L && d > (L.soft || L.cap) + 0.5) add('doc', 'Doc fee', 'high', `Above the ${st.name} limit of ${cap}. ${L.note}`, L.src);
+    else if (L && d > L.cap + 0.5) add('doc', 'Doc fee', 'ask', `Above ${cap}, the last ${st.name} limit we have. ${L.note}`, L.src);
+    else if (L) add('doc', 'Doc fee', 'ok', `Within the ${st.name} limit of ${cap}. ${L.note}`, L.src);
     else if (d > st.doc*1.25) add('doc', 'Doc fee', 'ask', `Above the ${M.money(st.doc)} we treat as typical for ${st.name}. That figure is an estimate and we have no checked legal limit for this state.`);
     else add('doc', 'Doc fee', 'ok', `Near the ${M.money(st.doc)} we treat as typical for ${st.name} (an estimate).`);
   }
