@@ -47,6 +47,9 @@ a schema change is a major).
   its button, a sheet on a phone closes with a pull. All of it is off for people who ask their device for less motion.
 - The home page's figures (the sticker, the map, the table, the price steps) are written by the build from the app's own
   engine, so they cannot fall behind the app.
+- The home page's demo clips are filmed again in the new look, as small videos in place of looping GIFs. One plays at a
+  time, each can be paused, and none starts by itself for people who ask for less motion or less data.
+- The picture shown when the site is shared takes its car and its prices from the home page.
 - Phones list vehicles as compact rows, so a drive-off price is on the first screen. A "Photos" button brings back
   the large cards. The lede line is hidden on phones.
 - The default price sort, now "Cheapest, 2025 last" where there are leftovers, lists discontinued 2025 models after

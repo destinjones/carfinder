@@ -138,7 +138,7 @@ provenance of each row (source, compile date, state and why) is in its detail sh
 | `tools/` | `air.py` (regenerates the aircraft rows from the dollar master list at the recorded rates), `fx.mjs` (pulls an ECB and Bank of Russia rate table for a compile date), `dataset.mjs` (the CSV dataset published to Kaggle and Hugging Face), `release.mjs` (version bump, tag check and release notes: [docs/RELEASING.md](docs/RELEASING.md)) |
 | `docs/` | [data schema](docs/DATA.md), [architecture](docs/ARCHITECTURE.md), [testing](docs/TESTING.md), [data quality](docs/DATA-QUALITY.md) and its [history](docs/data-quality-history.csv) (both generated), [tax research notes](docs/tax-notes/) per country, for US bikes and boats, and for aircraft |
 | `test/` | Node tests (`*.test.mjs`) and the Playwright browser checks (`browser/`) |
-| `brand/` | emblem, screenshots, social card, fonts, the portrait, the demo video and GIFs (`video/`), and `tools/` to regenerate them (`shots.py`, `record.py`) |
+| `brand/` | emblem, screenshots, social card, fonts, the portrait, the demo clips (`video/`), and `tools/` to regenerate them (`shots.py`, `record.py`) |
 
 ## Contributing
 Found a wrong price, a missing model or an out-of-date tax rule? Open an issue with a source, or edit the JSON row (the

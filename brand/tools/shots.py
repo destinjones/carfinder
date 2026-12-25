@@ -1,16 +1,18 @@
 """Screenshots for the website and the social card, taken from the built app with headless Chromium.
 
-    python3 brand/tools/shots.py          (needs: pip install playwright pillow && playwright install chromium)
+    python3 brand/tools/shots.py [name ...]     (needs: pip install playwright pillow && playwright install chromium)
 
-Writes brand/shots/*.webp and brand/social/og-1200x630.png. Serves the repository on a local port so the
-self-hosted fonts load exactly as they do on the website."""
-import asyncio, http.server, pathlib, socketserver, threading, io
+Writes brand/shots/*.webp and brand/social/og-1200x630.png, or only the ones named: `shots.py phone-detail-sticker og`
+is all the website uses, and neither shows a photo. Serves the repository on a local port so the self-hosted fonts load
+exactly as they do on the website."""
+import asyncio, http.server, pathlib, socketserver, sys, threading, io
 from playwright.async_api import async_playwright
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SHOTS = ROOT / 'brand/shots'; SHOTS.mkdir(exist_ok=True)
 PORT = 8791
+ONLY = sys.argv[1:]
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -25,6 +27,7 @@ def serve():
 
 
 def webp(png_bytes, name, quality=84):
+    if ONLY and name not in ONLY: return
     im = Image.open(io.BytesIO(png_bytes)).convert('RGB')
     im.save(SHOTS / f'{name}.webp', 'WEBP', quality=quality, method=6)
     return im
@@ -75,7 +78,8 @@ async def main():
             if scheme == 'light':
                 await p.fill('#q', 'rav4'); await p.wait_for_timeout(300); await p.click('.card [data-detail]'); await p.wait_for_timeout(400)
                 webp(await p.screenshot(), 'phone-detail')
-                await p.evaluate("document.getElementById('dBody').scrollTop = 420"); await p.wait_for_timeout(100)
+                # from the trim slider down to the total
+                await p.evaluate("() => { const b = document.getElementById('dBody'), t = document.getElementById('trimRange'); b.scrollTop += t.getBoundingClientRect().top - b.getBoundingClientRect().top - 36; }"); await p.wait_for_timeout(100)
                 webp(await p.screenshot(), 'phone-detail-sticker')
                 await p.keyboard.press('Escape'); await p.fill('#q', ''); await p.wait_for_timeout(300)
                 await p.click('#btnFilters'); await p.wait_for_timeout(450)
@@ -93,12 +97,11 @@ async def main():
         webp(await p.screenshot(), 'phone-india-dark')
         await c.close()
 
-        # social card 1200x630: rendered from a small template that uses the site fonts and a phone screenshot
-        c = await browser.new_context(viewport={'width': 1200, 'height': 630}, device_scale_factor=1)
-        p = await c.new_page()
-        await p.goto(f'http://127.0.0.1:{PORT}/brand/tools/og.html'); await p.evaluate('document.fonts.ready'); await p.wait_for_timeout(300)
-        await p.screenshot(path=str(ROOT / 'brand/social/og-1200x630.png'))
-        await c.close()
+        # social card 1200x630: the landing page's car and receipt, laid out by a small template
+        if not ONLY or 'og' in ONLY:
+            p = await (await browser.new_context(viewport={'width': 1200, 'height': 630}, device_scale_factor=1)).new_page()
+            await p.goto(f'http://127.0.0.1:{PORT}/brand/tools/og.html'); await p.wait_for_selector('html[data-ready]')
+            await p.screenshot(path=str(ROOT / 'brand/social/og-1200x630.png'))
         await browser.close()
     httpd.shutdown()
     for f in sorted(SHOTS.glob('*.webp')): print(f.name, f.stat().st_size // 1024, 'KB')

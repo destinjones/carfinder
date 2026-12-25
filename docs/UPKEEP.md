@@ -29,7 +29,9 @@ the health check trusts it.
    the script, read the same two sources with a web fetch tool (the addresses are at the top of `tools/fx.mjs`) and add
    the `fx.perEur` and `fx.rubPerUsd` entries and `fx.date` by hand. Do not move `fx.compiledAt`: it records the rates
    of the price compile.
-4. Set `usCarPrices`, build, test, open the pull request. If no price changed, the pull request still carries the new
+4. If the landing page's receipt changed (the Toyota RAV4 in Texas), run
+   `python3 brand/tools/shots.py phone-detail-sticker og`: two pictures show the same figures.
+5. Set `usCarPrices`, build, test, open the pull request. If no price changed, the pull request still carries the new
    rates and date, and says that no price changed.
 
 ## Tax watch (March, June, September)

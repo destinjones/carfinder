@@ -75,6 +75,8 @@ async def moving_parts(browser, url):
     check('nothing in the app moves under prefers-reduced-motion', not any(still.values()), still)
     await page.goto(url.replace('carfinder.html', 'index.html')); await page.wait_for_timeout(200)
     check('nor on the landing page, where every figure is already drawn', await page.evaluate("() => (%s)() === 0 && !document.querySelector('.wait')" % MOVING))
+    await page.evaluate("() => document.querySelector('[data-clip]').scrollIntoView({block: 'center', behavior: 'instant'})"); await page.wait_for_timeout(500)
+    check('nor does a demo clip start by itself', await page.evaluate("() => [...document.querySelectorAll('[data-clip] video')].every(v => v.paused)"))
     await page.context.close()
 
 
@@ -92,6 +94,15 @@ async def website(browser, base):
     over = """() => { const box = e => e.getBoundingClientRect(), key = box(document.querySelector('.map-key')), now = document.querySelector('.map-now');
       return [...document.querySelectorAll('.map a')].filter(a => { a.focus({preventScroll: true}); const r = box(now); return r.left < key.left - 1 || r.right > key.right + 1; }).map(a => a.textContent); }"""
     past = await page.evaluate(over); check('landing page: no state is read out past the ends of the scale', not past, past)
+    # the demo clips: stills that play while they are in view, one at a time, until someone pauses them
+    going = "() => [...document.querySelectorAll('.going [data-clip]')].map(e => e.dataset.clip)"
+    await page.evaluate("() => document.querySelector('[data-clip=hero]').scrollIntoView({block: 'center', behavior: 'instant'})")
+    await page.wait_for_function("() => document.querySelector('.going')"); one = await page.evaluate(going)
+    await page.hover('[data-clip=phone]'); await page.wait_for_function("() => document.querySelector('.clip-phone.going')"); two = await page.evaluate(going)
+    check('landing page: one demo clip plays at a time, and the one pointed at gets the turn', one == ['hero'] and two == ['phone'], [one, two])
+    said = await page.get_attribute('.clip-phone .clip-btn', 'aria-label'); await page.click('.clip-phone .clip-btn')
+    await page.hover('[data-clip=hero]'); await page.wait_for_timeout(400); now = await page.evaluate(going)
+    check('landing page: the pause button stops the clips', said == 'Pause the clip: On a phone' and not now, [said, now])
     await page.goto(base + 'index.html'); await page.emulate_media(media='print')
     blank = await page.evaluate("() => [...document.querySelectorAll('.climb i, .term .bar')].filter(e => getComputedStyle(e).clipPath !== 'none').length")
     check('landing page: a figure that has not been scrolled to still prints', not blank, blank)
