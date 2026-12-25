@@ -84,17 +84,18 @@ function stateTable(){
 
 function localTable(){
   const local = json('data/us_local.json');
-  const cols = fields('state place combined_rate_pct as_of source_url');
+  const cols = fields('state place combined_rate_pct applies_up_to_price rate_pct_above as_of source_url rate_set_by');
   const rows = [];
   for (const [state, d] of Object.entries(local)){
     if (!d || !Array.isArray(d.places)) continue;
     const url = Array.isArray(d.src) ? d.src[0] : d.src;
-    for (const [place, rate] of d.places) rows.push({state, place, combined_rate_pct:rate, as_of:d.asof, source_url:url});
+    // a rate can change above a price (Florida, Arkansas, some Arizona cities): [label, rate, price, rate above it]
+    for (const [place, rate, upTo, above] of d.places) rows.push({state, place, combined_rate_pct:rate, applies_up_to_price:upTo, rate_pct_above:above, as_of:d.asof, source_url:url, rate_set_by:d.where === 'buy' ? 'dealer location' : 'buyer location'});
   }
   return {cols, rows};
 }
 
-function card(counts){
+function card(counts, localStates){
   const s = json('data/sources.json');
   const total = Object.keys(FILES).reduce((a, k) => a + counts[k], 0);
   const estimated = Object.keys(FILES).reduce((a, k) => a + counts.estimated[k], 0);
@@ -119,7 +120,7 @@ try it at [${SITE.replace('https://', '')}](${SITE}).
 | boats.csv | ${n(counts.boats)} | boats and jet skis |
 | aircraft.csv | ${n(counts.aircraft)} | planes, jets, helicopters, eVTOLs |
 | us_states.csv | ${n(counts.us_states)} | state (and DC, nationwide average) rate, typical doc fee, trade-in rule, sources |
-| us_local_rates.csv | ${n(counts.us_local_rates)} | combined local rates, California and New York only |
+| us_local_rates.csv | ${n(counts.us_local_rates)} | combined state and local rates by city or county in ${localStates} states. Where \`applies_up_to_price\` is set, \`rate_pct_above\` applies to the price above it |
 | states_in.json, vfees.json | | Indian road-tax slabs; motorcycle, boat and aircraft fee rules |
 | sources.json | | compile dates, price basis per country, price sources, exchange rates |
 | PRICES.md | | US car rows re-priced after the compile date, with their sources |
@@ -159,7 +160,7 @@ export function build(outDir, kaggleId){
   }
   for (const f of ['data/states_in.json', 'data/vfees.json', 'data/sources.json', 'docs/PRICES.md', 'LICENSE'])
     write(path.basename(f), read(f));
-  const readme = card(counts);
+  const readme = card(counts, new Set(localTable().rows.map(r => r.state)).size);
   write('README.md', readme);
   if (kaggleId){
     write('dataset-metadata.json', JSON.stringify({
