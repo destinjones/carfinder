@@ -19,7 +19,8 @@ price is approximate.
 
 ## Browser checks
 `pip install playwright pillow && playwright install chromium`, then `python3 test/browser/audit.py` and
-`python3 test/browser/interact.py`. Screenshots for the website are regenerated with `python3 brand/tools/shots.py`.
+`python3 test/browser/interact.py`. The website's phone screenshot and the picture shown when it is shared are regenerated
+with `python3 brand/tools/shots.py phone-detail-sticker og`.
 
 ## Style
 Plain JavaScript, no dependencies, one file. Keep the pricing core (between `//<<core` and `//core>>`) free of DOM
