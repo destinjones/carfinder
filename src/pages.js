@@ -5,7 +5,8 @@
      tax/ and trade-in-credit/ the hubs that link every state
      data/                     the dataset itself: files, schema, licence, DOI, Dataset JSON-LD
    Each page answers its question in the first paragraph, then shows the numbers behind it. Everything on a page comes
-   from data/states_us.json, data/us_tax.json, data/us_local.json and the price rows, so a page cannot drift from the app. */
+   from data/states_us.json, data/us_tax.json, data/us_local.json, data/us_doc.json and the price rows, so a page cannot
+   drift from the app. */
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
@@ -154,11 +155,28 @@ function build(assembledBody){
   const rav = E.DATA.car.US.find(c => c.make === 'Toyota' && c.model === 'RAV4');
   const M = E.MONEY.US;
   const pages = {};
+  /* what a state's pages say about dealer fees. st.docOnly: the figure is the doc fee, because the state limits it, sets a filing threshold or
+     publishes the filings. Elsewhere it is every fee the dealer keeps, an estimate, and the page has to say so. */
+  const DOC = JSON.parse(read('data/us_doc.json'));
+  const feesOf = ({code, name, st}) => {
+    const L = DOC.states[code], R = DOC.rules[code] || {}, checked = `checked ${fmtDate(DOC.asof)}`;
+    const limit = L && (Number.isInteger(L.cap) ? $(L.cap) : '$' + L.cap.toFixed(2)), own = R.src && /caredge\.com/.test(R.src[0]);   // own: DC, whose estimate has a page to itself
+    return {
+      label: st.docOnly ? 'dealer doc fee' : 'dealer fees',
+      line: st.docOnly ? `a dealer doc fee (typically ${$(st.doc)}${L ? ', capped by law' : ''})` : `dealer fees (typically ${$(st.doc)} with the doc fee, an estimate)`,
+      row: st.docOnly ? 'Dealer doc fee (typical)' : 'Dealer fees (estimate)',
+      faq: L ? `${name} limits them to ${limit}. ${L.note ? L.note + ' ' : ''}A typical dealer charges ${Math.abs(st.doc - L.cap) < 1 ? 'the full amount' : 'about ' + $(st.doc)}.`
+        : R.ask ? `Typically about ${$(st.doc)}. ${R.note}`
+        : R.typ ? `About ${$(st.doc)}, which is what ${R.typ}. ${R.note}`
+        : `A typical ${name} dealer charges about ${$(st.doc)} in doc and other fees together, an estimate from buyers’ quotes. We found no law that limits the doc fee.${R.note ? ' ' + R.note : ''}`,
+      srcs: [L && [...L.src, `Doc fee limit · ${checked}`], (L ? L.cap - st.doc >= 1 : !st.docOnly) && [...(own ? R.src : DOC.typical.src), `Dealer fees (estimate) · ${checked}`], R.src && !own && [...R.src, `${R.typ ? 'Doc fee filings' : 'Doc fee rule'} · ${checked}`]].filter(Boolean)
+    };
+  };
   const tradeWord = r => r.trade === 'none' ? 'No' : r.trade === 'notax' ? 'No tax to reduce' : typeof r.trade === 'number' ? 'Capped at ' + $(r.trade) : 'Yes';
   const saveAt = (s, price, trade) => E.usTax(s.st, price, rav, 0) - E.usTax(s.st, price, rav, trade);
 
   for (const s of ST){
-    const {code, name, st, rule} = s; const T = E.usLocalTable(code);
+    const {code, name, st, rule} = s; const T = E.usLocalTable(code), fees = feesOf(s);
     const o = E.breakdown('US', rav, rav.price, code, M), oT = E.breakdown('US', rav, rav.price, code, M, {trade:15000});
     const taxLo = E.usTax(st, E.usTaxedPrice(st, o.dlo), rav, 0), taxHi = E.usTax(st, E.usTaxedPrice(st, o.dhi), rav, 0);
     const saved = taxHi - E.usTax(st, E.usTaxedPrice(st, o.dhi), rav, 15000);
@@ -185,8 +203,8 @@ function build(assembledBody){
     const tradeLine = noTax ? '' : rule.trade === 'none' ? ` <b>Trade-in credit: none.</b> ${esc(rule.why)}`
       : typeof rule.trade === 'number' ? ` <b>Trade-in credit: up to ${$(rule.trade)}.</b> ${esc(rule.why)}`
       : ` <b>Trade-in credit: yes.</b> ${esc(rule.why || name + ' taxes the price less your trade-in.')}`;
-    const answer = `<p class="answer">${rateLine}${tradeLine} Add a dealer doc fee (typically ${$(st.doc)}${/doc fee capped/i.test(st.note) ? ', capped by law' : ''}) and about $350 for title, registration and plates.</p>`;
-    const facts = sticker([[esc(rule.tax) + (T ? ' by city or county' : ''), noTax ? '0%' : code === 'DC' ? '1–11%' : capped ? pct(code === 'FL' ? 6 : code === 'AR' ? 6.5 : 7) + ' + local' : T ? pct(Math.min(...rates)) + '–' + pct(Math.max(...rates)) : pct(st.rate)], ['Trade-in credit', tradeWord(rule), /^(Yes|No)$/.test(tradeWord(rule)) ? '' : 'txt'], ['Typical dealer doc fee', $(st.doc)], [`Drive-off, Toyota RAV4`, `${$(o.lo)}–${$(o.hi).slice(1)}`, true]]);
+    const answer = `<p class="answer">${rateLine}${tradeLine} Add ${esc(fees.line)} and about $350 for title, registration and plates.</p>`;
+    const facts = sticker([[esc(rule.tax) + (T ? ' by city or county' : ''), noTax ? '0%' : code === 'DC' ? '1–11%' : capped ? pct(code === 'FL' ? 6 : code === 'AR' ? 6.5 : 7) + ' + local' : T ? pct(Math.min(...rates)) + '–' + pct(Math.max(...rates)) : pct(st.rate)], ['Trade-in credit', tradeWord(rule), /^(Yes|No)$/.test(tradeWord(rule)) ? '' : 'txt'], ['Typical ' + fees.label, $(st.doc)], [`Drive-off, Toyota RAV4`, `${$(o.lo)}–${$(o.hi).slice(1)}`, true]]);
     let local = '';
     if (T){
       const rows = FEATURED[code].map(l => T.places.find(p => p[0] === l)).filter(Boolean);
@@ -201,7 +219,7 @@ function build(assembledBody){
 <div class="receipt"><header><span>${rav.year} Toyota RAV4, base trim</span><span>${esc(name)}</span></header><dl>
 <div><dt>Dealer price, base trim</dt><dd>${$(o.dlo)} – ${$(o.dhi)}</dd></div>
 <div><dt>${esc(rule.tax)}${code === 'DC' ? ' (rate for this car: see the app)' : ''}</dt><dd>${$(taxLo)} – ${$(taxHi)}</dd></div>
-<div><dt>Dealer doc fee (typical)</dt><dd>${$(st.doc)}</dd></div>
+<div><dt>${fees.row}</dt><dd>${$(st.doc)}</dd></div>
 <div><dt>Title, registration, plates (estimate)</dt><dd>${$(350)}</dd></div>
 <div class="total"><dt>Drive-off price</dt><dd>${$(o.lo)} – ${$(o.hi)}</dd></div>
 <div class="after"><dt>Same car with a ${$(15000)} trade-in</dt><dd${noTax || !(saved > 0.5) ? ' class="word"' : ''}>${noTax ? 'no tax to reduce' : saved > 0.5 ? `${$(oT.lo)} – ${$(oT.hi)}<small>saves ${$(saved)} in tax</small>` : 'no tax saving'}</dd></div>
@@ -209,9 +227,9 @@ function build(assembledBody){
     const faq = [
       [`What is the car sales tax in ${name}?`, rateLine.replace(/<[^>]+>/g, '')],
       [`Does ${name} give a trade-in tax credit?`, noTax ? `There is no state tax on the purchase to reduce.` : (tradeLine.replace(/<[^>]+>/g, '').trim() + (saved > 0.5 ? ` On a Toyota RAV4 a $15,000 trade-in saves about ${$(saved)}.` : ''))],
-      [`How much are dealer doc fees in ${name}?`, `Typically about ${$(st.doc)}${/doc fee capped/i.test(st.note) ? '; the state caps them' : '; it is a dealer charge, so ask for it before you sign'}.`]
+      [`How much are dealer doc fees in ${name}?`, fees.faq]
     ];
-    const srcs = [[st.src, st.srcName || st.src, `State rate · as of ${fmtDate(ratesAsOf)}`], rule.src && [rule.src[0], rule.src[1], `Trade-in rule · checked ${fmtDate(ruleAsOf)}`]].concat(T ? [[T.src[0], T.src[1], `Local rates · ${T.checked ? 'checked' : 'effective'} ${fmtDate(T.asof)}`]] : []).filter(x => x && x[0]);
+    const srcs = [[st.src, st.srcName || st.src, `State rate · as of ${fmtDate(ratesAsOf)}`], rule.src && [rule.src[0], rule.src[1], `Trade-in rule · checked ${fmtDate(ruleAsOf)}`]].concat(T ? [[T.src[0], T.src[1], `Local rates · ${T.checked ? 'checked' : 'effective'} ${fmtDate(T.asof)}`]] : [], fees.srcs).filter(x => x && x[0]);
     const body = `${ex}${local}
 ${sec('Common questions', `<dl class="faq">${faq.map(([q, a]) => `<div><dt>${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join('')}</dl>`)}
 ${sec('Sources', `<ol class="sources">${srcs.map(([u, t, w]) => `<li><span class="when">${w}</span>${link(u, t)}</li>`).join('')}</ol><p>See also: <a href="{{UP}}trade-in-credit/${s.slug}/">Does ${esc(name)} give a trade-in tax credit?</a> · <a href="{{UP}}tax/">Car sales tax in every state</a> · <a href="{{UP}}methodology.html#us">How we calculate</a>. Spot something wrong? <a href="https://github.com/destinjones/carfinder/issues/new?template=wrong-price.yml">Tell us</a>.</p>`)}`;
@@ -250,8 +268,8 @@ ${sec('Source', `<ol class="sources">${rule.src ? `<li><span class="when">Trade-
   }
 
   // hubs
-  const hubTax = sec('Every state', `<div class="tbl pin" tabindex="0" role="region" aria-label="Car sales tax in every state"><table><thead><tr><th>State</th><th>Tax on a car</th><th class="num">Rate used</th><th>Trade-in credit</th><th class="num">Typical doc fee</th></tr></thead><tbody>${ST.map(s => `<tr><td><a href="${s.slug}/"><b>${esc(s.name)}</b></a> <small class="code">${s.code}</small></td><td>${esc(s.rule.tax)}${E.usLocalTable(s.code) ? ' <small>(by city or county)</small>' : ''}</td><td class="num">${s.code === 'DC' ? '1–11%' : pct(s.st.rate)}</td><td><a href="../trade-in-credit/${s.slug}/">${esc(tradeWord(s.rule))}</a></td><td class="num">${$(s.st.doc)}</td></tr>`).join('')}</tbody></table></div><p class="fine">Rates as of ${fmtDate(ratesAsOf)}; where a state also has county and city taxes the rate shown is a typical combined rate, and states marked “by city or county” have their local rates in the app. Every state page cites its sources. Generated from <a href="https://github.com/destinjones/carfinder/blob/main/data/states_us.json">data/states_us.json</a> and <a href="https://github.com/destinjones/carfinder/blob/main/data/us_tax.json">data/us_tax.json</a>.</p>`);
-  pages['tax/index.html'] = shell({title:'Car sales tax by state (2026): rates, trade-in rules, fees | CarFinder', desc:'What every US state and DC charges on a car purchase: the tax and its name (sales tax, TAVT, highway use tax, excise), the rate, whether a trade-in reduces it, and typical doc fees, with sources.', canonical:'tax/', depth:1, kicker:'Car sales tax', code:'US', current:'tax/', crumbs:[['CarFinder', ''], ['Car sales tax by state', 'tax/']], h1:'Car sales tax by state', lede:`<p class="answer">Every state and DC taxes a car purchase differently: most charge sales tax, but Georgia charges a one-time TAVT, North Carolina a 3% highway use tax and South Carolina a fee capped at $500, while Alaska, Montana and New Hampshire charge nothing. ${ST.filter(s => s.rule.trade === 'none').length} states tax the full price even when you trade a car in. Pick a state for its rate, its trade-in rule, a worked example and the sources.</p>` + sticker([['States and DC', String(ST.length)], ['Credit the trade-in', String(ST.filter(s => s.rule.trade === 'full').length)], ['Tax the full price', String(ST.filter(s => s.rule.trade === 'none').length)], ['Rates as of', fmtDate(ratesAsOf), 'txt']]), body:hubTax});
+  const hubTax = sec('Every state', `<div class="tbl pin" tabindex="0" role="region" aria-label="Car sales tax in every state"><table><thead><tr><th>State</th><th>Tax on a car</th><th class="num">Rate used</th><th>Trade-in credit</th><th class="num">Typical dealer fees</th></tr></thead><tbody>${ST.map(s => `<tr><td><a href="${s.slug}/"><b>${esc(s.name)}</b></a> <small class="code">${s.code}</small></td><td>${esc(s.rule.tax)}${E.usLocalTable(s.code) ? ' <small>(by city or county)</small>' : ''}</td><td class="num">${s.code === 'DC' ? '1–11%' : pct(s.st.rate)}</td><td><a href="../trade-in-credit/${s.slug}/">${esc(tradeWord(s.rule))}</a></td><td class="num">${$(s.st.doc)}</td></tr>`).join('')}</tbody></table></div><p class="fine">Rates as of ${fmtDate(ratesAsOf)}; where a state also has county and city taxes the rate shown is a typical combined rate, and states marked “by city or county” have their local rates in the app. Dealer fees are the doc fee where the state limits it, sets a filing threshold (Texas) or publishes the filings (South Carolina); elsewhere they are the median of all the fees a dealer keeps, an estimate. Every state page cites its sources. Generated from <a href="https://github.com/destinjones/carfinder/blob/main/data/states_us.json">data/states_us.json</a>, <a href="https://github.com/destinjones/carfinder/blob/main/data/us_tax.json">data/us_tax.json</a> and <a href="https://github.com/destinjones/carfinder/blob/main/data/us_doc.json">data/us_doc.json</a>.</p>`);
+  pages['tax/index.html'] = shell({title:'Car sales tax by state (2026): rates, trade-in rules, fees | CarFinder', desc:'What every US state and DC charges on a car purchase: the tax and its name (sales tax, TAVT, highway use tax, excise), the rate, whether a trade-in reduces it, and typical dealer fees, with sources.', canonical:'tax/', depth:1, kicker:'Car sales tax', code:'US', current:'tax/', crumbs:[['CarFinder', ''], ['Car sales tax by state', 'tax/']], h1:'Car sales tax by state', lede:`<p class="answer">Every state and DC taxes a car purchase differently: most charge sales tax, but Georgia charges a one-time TAVT, North Carolina a 3% highway use tax and South Carolina a fee capped at $500, while Alaska, Montana and New Hampshire charge nothing. ${ST.filter(s => s.rule.trade === 'none').length} states tax the full price even when you trade a car in. Pick a state for its rate, its trade-in rule, a worked example and the sources.</p>` + sticker([['States and DC', String(ST.length)], ['Credit the trade-in', String(ST.filter(s => s.rule.trade === 'full').length)], ['Tax the full price', String(ST.filter(s => s.rule.trade === 'none').length)], ['Rates as of', fmtDate(ratesAsOf), 'txt']]), body:hubTax});
   const group = (f, h) => { const L = ST.filter(f); return `<div class="group"><h3>${h}<span class="n">${L.length}</span></h3><ul class="cols">${L.map(s => `<li><a href="${s.slug}/">${esc(s.name)}</a></li>`).join('')}</ul></div>`; };
   pages['trade-in-credit/index.html'] = shell({title:'Trade-in tax credit by state (2026): which states tax the full price | CarFinder', desc:'Which US states let you subtract your trade-in before tax, which tax the full price (California, Virginia, Hawaii, Oregon, DC) and Michigan’s cap, with what a trade-in saves in each state.', canonical:'trade-in-credit/', depth:1, kicker:'Trade-in tax credit', code:'US', current:'trade-in-credit/', crumbs:[['CarFinder', ''], ['Trade-in tax credit by state', 'trade-in-credit/']], h1:'Trade-in tax credit by state', lede:`<p class="answer">${ST.filter(s => s.rule.trade === 'full').length} states tax the price of a car less your trade-in. ${ST.filter(s => s.rule.trade === 'none').map(s => s.name).join(', ').replace(/, ([^,]*)$/, ' and $1')} tax the full price, Michigan caps the credit at ${$(E.usRule('MI').trade)} in 2026, and Alaska, Montana and New Hampshire have no tax to reduce. On a $40,000 car with a $15,000 trade-in the difference is $900 to $1,500 in tax.</p>` + sticker([['Credit the trade-in', String(ST.filter(s => s.rule.trade === 'full').length)], ['Tax the full price', String(ST.filter(s => s.rule.trade === 'none').length)], ['Credit capped', String(ST.filter(s => typeof s.rule.trade === 'number').length)], ['No tax to reduce', String(ST.filter(s => s.rule.trade === 'notax').length)]]), body:sec('Every state, by rule', `${group(s => s.rule.trade === 'full', 'Tax the price less the trade-in')}${group(s => s.rule.trade === 'none', 'Tax the full price (no credit)')}${group(s => typeof s.rule.trade === 'number', 'Credit capped')}${group(s => s.rule.trade === 'notax', 'No tax to reduce')}<p class="fine">Rules checked ${fmtDate(ruleAsOf)}; each state page cites the state document or the compiled source it comes from. They cover a new car bought from a dealer; private sales and leases can differ.</p>`)});
 
@@ -273,7 +291,7 @@ function dataPage(E){
     const f = `${VT[vt]}_${cc.toLowerCase()}.json`; if (!fs.existsSync(path.join(ROOT, 'data', f))) continue;
     const n = JSON.parse(read('data/' + f)).length; rows += n; files.push([f, vt, cc, n]);
   }
-  const rules = [['states_us.json', 'US state purchase-tax rates, typical doc fees, notes and a citation per state'], ['us_tax.json', 'US tax names and trade-in credit rules per state, with sources'], ['us_local.json', 'local vehicle tax rates by city and county, state by state, from the states\u2019 own tables'], ['states_in.json', 'Indian state road-tax slabs by fuel, with a citation per state'], ['vfees.json', 'Motorcycle, boat and aircraft fee rules per country'], ['sources.json', 'Compile dates, price sources, maker links and the dated ECB exchange-rate tables']];
+  const rules = [['states_us.json', 'US state purchase-tax rates, typical dealer fees, notes and a citation per state'], ['us_tax.json', 'US tax names and trade-in credit rules per state, with sources'], ['us_local.json', 'local vehicle tax rates by city and county, state by state, from the states\u2019 own tables'], ['us_doc.json', 'US dealer doc fee limits and rules per state, with sources'], ['states_in.json', 'Indian state road-tax slabs by fuel, with a citation per state'], ['vfees.json', 'Motorcycle, boat and aircraft fee rules per country'], ['sources.json', 'Compile dates, price sources, maker links and the dated ECB exchange-rate tables']];
   const doi = '10.5281/zenodo.23382016';
   const ld = {'@context':'https://schema.org', '@type':'Dataset', name:'CarFinder 2026: new-vehicle list prices and purchase taxes in 11 countries',
     description:`List prices, dealer price bands and the purchase-tax and fee rules behind an estimated on-road price for ${rows.toLocaleString('en-US')} new cars, motorcycles, boats and aircraft in the USA, India, China, the UK, Australia, Mexico, Spain, Thailand, Russia, Brazil and Canada, with a cited source for every US and Indian state rule and the trade-in tax credit rule for every US state.`,

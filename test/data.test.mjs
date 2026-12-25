@@ -228,6 +228,10 @@ test('US doc fee is taxed in Georgia and North Carolina, and a quoted one is not
     assert.equal(line.v, `${money((o.dlo + st.doc)*rate)} – ${money((o.dhi + st.doc)*rate)}`, code);
     const q = X.usQuoteCheck(car, {price: 40000, doc: 900, tax: 40900*rate}, st, X.MONEY.US);
     assert.equal(q.rows.find(r => r.id === 'tax').status, 'ok', code);
+    for (const taxed of [40000, 40000 + st.doc]) {      // no doc fee typed: the quote may have none, or the buyer left it out
+      const r = X.usQuoteCheck(car, {price: 40000, tax: taxed*rate}, st, X.MONEY.US).rows.find(r => r.id === 'tax');
+      assert.equal(r.status, 'ok', `${code}, no doc fee typed: ${r.why}`);
+    }
   }
   assert.equal(X.usTax(X.usState('SC'), 40000, car, 0), 500);
 });

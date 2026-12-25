@@ -27,8 +27,8 @@
 "skipZero": true
 },
 {
-"k": "Dealer doc fee",
-"sub": "paperwork fee; capped by law in CA ($85), NY ($175), MN ($125), IA ($180), AR ($129); $199 to $599 elsewhere",
+"k": "Dealer fees",
+"sub": "the car figure for your state, at most $599: the doc fee limit where there is one, otherwise an estimate",
 "hook": "usDoc",
 "max": 599,
 "approx": true

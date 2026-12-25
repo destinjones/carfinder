@@ -56,5 +56,9 @@ test('the dataset holds every row, quoted properly, with no photos', () => {
     assert.ok(meta.title.length >= 6 && meta.title.length <= 50);
     assert.ok(meta.subtitle.length >= 20 && meta.subtitle.length <= 80);
     assert.ok(fs.readFileSync(path.join(out, 'us_local_rates.csv'), 'utf8').split('\n').length > 500);
+    const us = fs.readFileSync(path.join(out, 'us_states.csv'), 'utf8').split('\n');
+    assert.match(us[0], /typical_dealer_fees,dealer_fees_cover,dealer_fees_source_url,doc_fee_limit,/);
+    assert.match(us.find(l => l.startsWith('CA,')), /,85,doc fee,https:[^,]+,85,/);
+    assert.match(us.find(l => l.startsWith('FL,')), /,1299,all dealer fees \(estimate\),https:[^,]*caredge[^,]*,,/);
   } finally { fs.rmSync(out, {recursive:true, force:true}); }
 });

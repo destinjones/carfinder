@@ -34,15 +34,19 @@ the health check trusts it.
 
 ## Tax watch (March, June, September)
 1. Look for changes since `taxRules` to: US state vehicle tax rates, trade-in credit rules, title and registration
-   fees and doc-fee caps (`data/states_us.json`, `data/us_tax.json`); local rate tables (`data/us_local.json`; CDTFA
+   fees and doc-fee limits (`data/states_us.json`, `data/us_tax.json`, `data/us_doc.json`); local rate tables (`data/us_local.json`; CDTFA
    and New York Publication 718 change on quarter starts); and any change already announced for another country in
    `docs/tax-notes/`.
 2. Change the data or the `bd<CC>()` function together with the country's note, set `taxRules` and `rulesAsOf` in
    `data/sources.json`, build, test, open the pull request.
+3. Doc fee limits that follow inflation: Illinois, Louisiana, Michigan (every second year, next in 2027), Ohio and
+   Pennsylvania change in January, Missouri on 1 February, Indiana and West Virginia on 1 July. Change `cap`, `soft` and
+   the note in `data/us_doc.json` together with the figure and the note in `data/states_us.json`.
 
 ## December full check
 Everything above, plus every country in `docs/tax-notes/` for rules that take effect on 1 January, the fee rows in
-`data/vfees.json` for motorcycles, boats and aircraft, and India's state tables (`data/states_in.json`).
+`data/vfees.json` for motorcycles, boats and aircraft, India's state tables (`data/states_in.json`), and the typical US
+dealer fees, all from one report (`typical` in `data/us_doc.json`).
 
 ## When the health check opens an issue
 The issue lists what is old, which links are dead and which pages of the site fail. It updates itself each week and

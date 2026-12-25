@@ -10,7 +10,7 @@ const STATES_US = /*__STATES_US__*/{};
 const STATES_IN = /*__STATES_IN__*/{};
 const US_TAX = /*__US_TAX__*/{};
 const US_LOCAL = /*__US_LOCAL__*/{};      // combined state + local rates by city or county, for states where a vehicle's rate depends on where it is registered (data/us_local.json)          // US purchase-tax rules per state: the tax's name, how a trade-in reduces it, and why (data/us_tax.json)
-const US_DOC = /*__US_DOC__*/{};          // legal limits on dealer doc fees, only for states where the figure was checked against a source (data/us_doc.json)
+const US_DOC = /*__US_DOC__*/{};          // dealer doc fees: legal limits, state rules and where the typical figures come from (data/us_doc.json)
 const VFEES = /*__VFEES__*/{};          // motorcycle, boat and aircraft fee rules per country (data/vfees.json)
 const IMAGES = /*__IMAGES__*/{};        // Wikipedia lead photos: {files:[[name, host, md5 prefix, author, licence]], map:{'vt/cc':{'make|model':[fileIndex, approx]}}} (data/images.json)
 const SOURCES = /*__SOURCES__*/{};      // provenance: compile dates, exchange-rate date, per-dataset price sources, makers' sites (data/sources.json)
@@ -273,7 +273,10 @@ const REGIONS = {
 };
 const REGION_DEFAULT = {CN:'XX', UK:'GB', AU:'NSW', MX:'CDMX', ES:'PEN', TH:'TH', RU:'MOW', BR:'SP', CA:'ON', ALL:'USD'};
 /* ---------- US ---------- */
-function usState(code){ const s = STATES_US[code] || STATES_US.US; return {code, name:s[0], rate:s[1], doc:s[2], note:s[3], src:s[4]||null, srcName:s[5]||''}; }
+function usDocRule(code){ const D = typeof US_DOC !== 'undefined' ? US_DOC : {}; return {limit:(D.states||{})[code] || null, rule:(D.rules||{})[code] || {}, typical:D.typical || {}}; }
+/* docOnly: the fee figure is the doc fee alone (the state limits it, sets a filing threshold or publishes the filings). Elsewhere it is
+   every fee the dealer keeps, doc fee included: an estimate, and the only figure there is a source for. */
+function usState(code){ const s = STATES_US[code] || STATES_US.US, {limit, rule} = usDocRule(code); return {code, name:s[0], rate:s[1], doc:s[2], docOnly:!!(limit || rule.ask || rule.typ), note:s[3], src:s[4]||null, srcName:s[5]||''}; }
 function usLocalEntry(code){ return (typeof US_LOCAL !== 'undefined' && US_LOCAL[code]) || null; }
 function usLocalTable(code){ const T = usLocalEntry(code); return T && T.places.length ? T : null; }      // a state can have a rule and no table (Tennessee)
 function usLocal(code, loc){ const T = usLocalTable(code); if (!T || !loc) return null; const p = T.places.find(x => x[0]===loc); return p ? {name:p[0], rate:p[1], upTo:p[2]||null, above:p[2] ? p[3] : null, asof:T.asof, checked:!!T.checked, src:T.src, basis:T.basis, where:T.where||''} : null; }
@@ -332,7 +335,8 @@ function bdUS(c, msrp, st, M, opt){
   } else if (rule.trade!=='notax'){
     L.push({k:'Trading in a car?', sub: rule.trade==='none' ? (rule.why || '') + ' A trade-in saves no tax here.' : `${st.name} taxes the price less your trade-in${typeof rule.trade==='number' ? ', up to ' + M.money(rule.trade) : ''}: on this car a $15,000 trade saves about ${M.money(tx(hi, 0) - tx(hi, 15000))}. Enter yours under “Cost assumptions”.`, v: rule.trade==='none' ? 'no credit' : 'credit', cls:'info'});
   }
-  L.push({k:'Dealer doc fee', sub:`typical for ${st.name}; ask before you sign`, v:M.money(st.doc)});
+  L.push(st.docOnly ? {k:'Dealer doc fee', sub:`typical for ${st.name}; ask before you sign`, v:M.money(st.doc)}
+    : {k:'Dealer fees', sub:'the doc fee and others the dealer keeps; an estimate, so ask before you sign', v:M.money(st.doc)});
   L.push({k:'Title, registration, plates', sub:'varies by state and vehicle', v:'~'+M.money(350)});
   return {dlo:lo, dhi:hi, lo:f(lo), hi:f(hi), lines:L, head:local ? `${st.name} · ${placeShort(local.name)}` : st.name};
 }
@@ -663,7 +667,7 @@ const US_ONE_RATE = new Set(['CT','GA','HI','IA','ID','IN','KY','MA','MD','ME','
    single state rate) · ask (above this site's estimate, or optional) · ok · unknown. */
 function usQuoteCheck(c, q, st, M, opt){
   const n = k => q[k] > 0 ? q[k] : 0; const price = n('price'); const rows = [];
-  const add = (id, label, status, why, src) => rows.push({id, label, status, quoted:n(id), why, src:src||null});
+  const add = (id, label, status, why, src, src2) => rows.push({id, label, status, quoted:n(id), why, src:src||null, src2:src2||null});   // src2: a second citation, when a line rests on two
   const picked = st.code !== 'US';
   if (price){
     const b = BAND.US[c.mkt], sticker = n('sticker');
@@ -684,7 +688,8 @@ function usQuoteCheck(c, q, st, M, opt){
     else if (!price) add('tax', 'Sales tax', 'unknown', 'Enter the selling price to check the tax.');
     else {
       const rule = usRule(st.code), local = usLocal(st.code, opt && opt.loc), trade = n('trade'), t = n('tax');
-      const doc = n('doc') || st.doc, base = usTaxedPrice(st, price, doc), more = extras - (US_DOC_TAXED.has(st.code) ? n('doc') : 0);
+      // where the doc fee is taxed: the one typed, or, with none typed, anything from no fee to the typical one
+      const base = usTaxedPrice(st, price, n('doc')), more = extras - (US_DOC_TAXED.has(st.code) ? n('doc') : 0) + (n('doc') ? 0 : usTaxedPrice(st, 0));
       const lo = usTax(st, base, c, trade, local), hi = usTax(st, base + more, c, trade, local) + waLux(st, c, price);
       const tol = Math.max(25, hi*0.005); const firm = !!local || US_ONE_RATE.has(st.code);
       const range = hi - lo > 1 ? `${M.money(lo)} to ${M.money(hi)}` : M.money(lo);
@@ -699,18 +704,22 @@ function usQuoteCheck(c, q, st, M, opt){
     }
   }
   if (n('doc')){
-    const d = n('doc'), L = picked && (US_DOC.states||{})[st.code];
+    const d = n('doc'), {limit, rule, typical} = usDocRule(st.code), L = picked && limit;
     const cap = L ? '$' + (Number.isInteger(L.cap) ? L.cap : L.cap.toFixed(2)) : '';
     if (!picked) add('doc', 'Doc fee', 'unknown', 'Pick your state to check the doc fee.');
     else if (L && d > (L.soft || L.cap) + 0.5) add('doc', 'Doc fee', 'high', `Above the ${st.name} limit of ${cap}. ${L.note}`, L.src);
     else if (L && d > L.cap + 0.5) add('doc', 'Doc fee', 'ask', `Above ${cap}, the last ${st.name} limit we have. ${L.note}`, L.src);
     else if (L) add('doc', 'Doc fee', 'ok', `Within the ${st.name} limit of ${cap}. ${L.note}`, L.src);
-    else if (d > st.doc*1.25) add('doc', 'Doc fee', 'ask', `Above the ${M.money(st.doc)} we treat as typical for ${st.name}. That figure is an estimate and we have no checked legal limit for this state.`);
-    else add('doc', 'Doc fee', 'ok', `Near the ${M.money(st.doc)} we treat as typical for ${st.name} (an estimate).`);
+    else if (rule.ask) add('doc', 'Doc fee', d > rule.ask + 0.5 ? 'ask' : 'ok', `${d > rule.ask + 0.5 ? 'Above' : 'Within'} ${M.money(rule.ask)}. ${rule.note}`, rule.src);
+    else {
+      const over = d > st.doc + 0.5, than = `${over ? 'Above' : 'No more than'} the ${M.money(st.doc)}`;
+      if (st.docOnly) add('doc', 'Doc fee', over ? 'ask' : 'ok', `${than} ${rule.typ}. ${rule.note}`, rule.src);
+      else add('doc', 'Doc fee', over ? 'ask' : 'ok', `${than} a typical ${st.name} dealer charges in doc and other fees together (an estimate). We found no law that limits the doc fee.${rule.note ? ' ' + rule.note : ''}`, typical.src, rule.src);
+    }
   }
   if (n('title')) add('title', 'Title and registration', n('title') > 800 ? 'ask' : 'unknown', (n('title') > 800 ? 'Well above' : 'Compare with') + ' the rough $350 this site assumes. Real fees vary a lot by state and vehicle, so ask for the itemised state charges.');
   if (n('addons')) add('addons', 'Dealer add-ons', 'ask', 'Protection packages, etching, coatings and the like are optional. Ask to have them removed or taken off the price.');
-  if (n('other')) add('other', 'Other dealer fees', 'ask', `Ask what each one is for. Destination (${M.money(c.dest)} here) belongs in the sticker once, and preparing a new car is normally not billed again.`);
+  if (n('other')) add('other', 'Other dealer fees', 'ask', `Ask what each one is for. Destination (${M.money(c.dest)} here) belongs in the sticker once, and preparing a new car is normally not billed again.` + (picked && !st.docOnly && n('doc') ? ` With the doc fee they come to ${M.money(n('doc') + n('other'))}; a typical ${st.name} dealer charges ${M.money(st.doc)} for both (an estimate).` : ''));
   return {rows, total: price + n('tax') + n('doc') + n('title') + n('addons') + n('other'), high: rows.filter(r => r.status==='high').length, ask: rows.filter(r => r.status==='ask').length};
 }
 //core>>
@@ -1062,7 +1071,7 @@ const GLOSS = {
   TH: [['ราคาป้าย (list price)','The brand’s published retail price; already includes excise, interior tax and VAT.'],['ภาษีสรรพสามิต (excise tax)','The big hidden tax, 2% to 50% of the pre-VAT price by CO2 and technology: 2% for locally built EV3.5 electric cars, 35% for imported EVs from 1 January 2027 (10% before), 13% to 34% for petrol cars, 25% for PPVs.'],['CBU / CKD','Fully imported (duty up to 80% from Japan and Europe, 0% from China) versus assembled in Thailand. That is why a Forester costs ฿2.6 m.'],['Eco Sticker','The government fuel-economy label (km/L, CO2) every new car carries; source of the efficiency figures.'],['PPV','Pickup passenger vehicle: a 7-seat SUV on a pickup chassis (Fortuner, MU-X, Everest, Pajero Sport). Taxed at 18% to 25%.'],['EV3.5','The 2024-27 government EV package: 2% excise plus a ฿25,000 to ฿50,000 subsidy already deducted from participating brands’ stickers. Expires end of 2027.'],['ป้ายแดง (red plate)','Temporary dealer plate used for up to 30 days until your white plate arrives.'],['ภาษีรถประจำปี (annual tax)','The yearly road-tax sticker, ฿900 to ฿7,000 by engine size (weight for pickups and EVs).'],['พ.ร.บ. (por-ror-bor)','Compulsory third-party injury insurance, ฿645 for a car, sold with the annual tax. Separate from voluntary insurance.'],['ประกันชั้น 1 / 2+ / 3+','First-class (comprehensive), 2+ and 3+ voluntary insurance. Finance companies require first class while you owe money.'],['ดาวน์ / ฟรีดาวน์','Down payment / zero-down deal. Thai loans are hire-purchase: the finance company owns the car until the last instalment.'],['ดอกเบี้ยคงที่ (flat rate)','Adverts quote a flat rate; the true effective rate is about 1.8 to 1.9 times higher (2.99% flat ≈ 5.5%).'],['ของแถม (freebies)','Dealer extras that replace cash discounts: film, insurance, mats, wall-box. Always ask for their cash value.'],['Motor Show / Motor Expo','The Bangkok shows (March-April and December) where launch prices and the year’s best finance deals appear.']]
 };
 const ABOUT = {
-  US: `<h2>How these numbers work</h2><p><b>Sticker (MSRP)</b> is the manufacturer’s base price for each model’s cheapest trim through its most expensive, before the mandatory destination charge. Prices are 2026 and 2027 model year list prices as labeled on each row, compiled September 29, 2026, with some models re-priced on December 23 and 2025 leftovers included. Sales-tax rules are those in force on January 1, 2027. Models marked <i>Estimate</i> use announced or expected pricing that can still change; <i>Listed</i> rows are the maker\u2019s published list price on the compile date.</p><p><b>Estimated drive-off</b> starts from the sticker plus destination, applies a typical dealer discount or markup for that model’s demand level (in August 2026 incentives averaged about 6.6% of MSRP industry-wide, with far larger EV incentives), then adds your state’s sales tax, a typical dealer documentation fee, and roughly $350 for title and plates. Local tax rates, dealer add-ons and negotiation change the real number, so treat it as a range to bargain within.</p><p><b>Fuel economy</b> is the EPA combined rating for the most efficient common configuration; electric range is the EPA figure for the longest-range trim. The federal $7,500 EV tax credit ended September 30, 2025; some states and utilities still offer EV rebates.</p>`,
+  US: `<h2>How these numbers work</h2><p><b>Sticker (MSRP)</b> is the manufacturer’s base price for each model’s cheapest trim through its most expensive, before the mandatory destination charge. Prices are 2026 and 2027 model year list prices as labeled on each row, compiled September 29, 2026, with some models re-priced on December 23 and 2025 leftovers included. Sales-tax rules are those in force on January 1, 2027. Models marked <i>Estimate</i> use announced or expected pricing that can still change; <i>Listed</i> rows are the maker\u2019s published list price on the compile date.</p><p><b>Estimated drive-off</b> starts from the sticker plus destination, applies a typical dealer discount or markup for that model’s demand level (in August 2026 incentives averaged about 6.6% of MSRP industry-wide, with far larger EV incentives), then adds your state’s sales tax, typical dealer fees (the doc fee where a state limits it, elsewhere an estimate of all the fees a dealer keeps), and roughly $350 for title and plates. Local tax rates, dealer add-ons and negotiation change the real number, so treat it as a range to bargain within.</p><p><b>Fuel economy</b> is the EPA combined rating for the most efficient common configuration; electric range is the EPA figure for the longest-range trim. The federal $7,500 EV tax credit ended September 30, 2025; some states and utilities still offer EV rebates.</p>`,
   IN: `<h2>How these numbers work</h2><p><b>Ex-showroom</b> is the manufacturer’s published price, GST included, for each model’s cheapest variant through its most expensive, as listed on September 29, 2026 after the September 2025 GST cut (18% on small cars, 40% on larger ones, 5% on EVs). Models marked <i>Estimate</i> use announced, expected or imported-model pricing that can still change; <i>Listed</i> rows are the maker\u2019s published ex-showroom price on the compile date.</p><p><b>Estimated on-road</b> applies a typical dealer discount for that model’s demand, then adds your state’s RTO road tax by price slab and fuel type, about ₹3,000 for registration, HSRP plates and FASTag, a first-year comprehensive insurance estimate, and 1% TCS on cars above ₹10 lakh. Accessories, extended warranty and any “handling charges” are extra and negotiable.</p><p><b>Mileage</b> is the ARAI-claimed figure for the most efficient common variant; EV range is the manufacturer’s claimed figure for the biggest battery. Road-tax slabs change with state budgets and several EV waivers have expiry dates, so confirm the on-road quote with two or three dealers.</p>`,
   CN: `<h2>How these numbers work</h2><p><b>Guide price (厂商指导价)</b> is the manufacturer’s list price including 13% VAT and consumption tax, for each model’s cheapest trim through its most expensive, as listed on Autohome in late September 2026. CLTC range is quoted; expect 65% to 80% of it in real use.</p><p><b>Estimated 落地价</b> applies the discount typical for that model (the price war has joint-venture petrol cars and German luxury 15% to 35% below list, while hot NEVs sell at list), then adds purchase tax (10% of the ex-VAT price; 5% for NEVs in 2026-27 with the reduction capped at ¥15,000), compulsory and commercial insurance, registration and, for your city, a plate: Shanghai auctions ICE and PHEV plates (about ¥94,000 in September 2026) and gives BEVs a free green plate; Beijing allocates plates by lottery and points; Guangzhou, Shenzhen, Hangzhou and Tianjin auction petrol plates for ¥1,500 to ¥12,000 and give NEVs free ones; every other city charges only the ¥150 registration.</p><p>The national trade-in subsidy (in 2026, 6% to 12% of the price, capped at ¥13,000 to ¥20,000; 2027 terms not yet published) is paid to you afterwards and is shown but not subtracted.</p>`,
   UK: `<h2>How these numbers work</h2><p><b>OTR price</b> is the manufacturer’s on-the-road price (VAT, delivery, plates, £55 registration and first-year road tax included) for each model’s cheapest trim through its most expensive, as published on brand sites, Carwow and What Car? in September 2026, before the Electric Car Grant. Pickups are shown VAT-inclusive.</p><p><b>Estimated drive-away</b> applies the discount brokers and dealers typically achieve for that model (0% to 2% on waiting-list cars, 5% to 8% on most, 12% to 25% on EVs over £37k, Stellantis brands and pre-registered stock), then takes off the Electric Car Grant (£1,500 or £3,750) where the maker is on the scheme and the trim lists under £37,000. Taxes are identical across England, Scotland, Wales and Northern Ireland; the only regional variable is insurance.</p><p>Road tax from year two is £200, plus £440 a year in years two to six for cars listed over £40,000 (£50,000 for EVs). mpg, CO2 and range are WLTP figures.</p>`,
@@ -1489,7 +1498,7 @@ function quoteResultHTML(c){
   const r = usQuoteCheck(c, q, usState(S.state), M, {loc:S.loc});
   if (!r.rows.length) return '';
   const head = [r.high ? `${r.high} ${r.high>1?'items look':'item looks'} high` : '', r.ask ? `${r.ask} to ask about` : ''].filter(Boolean).join(', ') || 'Nothing stands out';
-  return `<p class="q-head">${head}</p><ul class="q-rows">${r.rows.map(x => `<li class="q-${x.status}"><div><b>${esc(x.label)}</b> <span class="mono">${M.money(x.quoted)}</span><span class="tag">${QUOTE_TAG[x.status]}</span></div><p class="sm">${esc(x.why)}${x.src ? ` <a href="${esc(x.src[0])}" target="_blank" rel="noopener">${esc(x.src[1])}</a>` : ''}</p></li>`).join('')}</ul>
+  return `<p class="q-head">${head}</p><ul class="q-rows">${r.rows.map(x => `<li class="q-${x.status}"><div><b>${esc(x.label)}</b> <span class="mono">${M.money(x.quoted)}</span><span class="tag">${QUOTE_TAG[x.status]}</span></div><p class="sm">${esc(x.why)}${[x.src, x.src2].filter(Boolean).map(s => ` <a href="${esc(s[0])}" target="_blank" rel="noopener">${esc(s[1])}</a>`).join(' ·')}</p></li>`).join('')}</ul>
     <p class="fine">Quote total before any trade-in: <b>${M.money(r.total)}</b>. This compares your numbers with public rules and this site’s estimates. It is not legal or tax advice.</p>`;
 }
 function wireQuote(c){

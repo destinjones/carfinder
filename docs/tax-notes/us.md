@@ -1,6 +1,6 @@
 # United States (us): car taxes and fees for 2027
 
-Encoded in `bdUS`, `data/states_us.json`, `data/us_local.json` and `data/us_tax.json`. Checked 23 December 2026.
+Encoded in `bdUS`, `data/states_us.json`, `data/us_local.json`, `data/us_tax.json` and `data/us_doc.json`. Checked 23 December 2026.
 
 - **California local rates**, table of 1 January 2027: Bell 10.25% to 11.25%, Lomita 11% to 11.25%.
   https://cdtfa.ca.gov/formspubs/l1048.pdf and https://cdtfa.ca.gov/taxes-and-fees/explanationoftaxratechanges.htm
@@ -39,8 +39,22 @@ Encoded in `bdUS`, `data/states_us.json`, `data/us_local.json` and `data/us_tax.
   https://dor.wa.gov/taxes-rates/other-taxes/motor-vehicle-salesuse-tax ,
   https://dor.wa.gov/taxes-rates/other-taxes/luxury-motor-vehicle-tax ,
   https://dor.wa.gov/sites/default/files/2026-11/Q127_LSU-flyer-by-county.pdf
-- **Ohio doc fee** typical $412 (was $250). **Secondary sources only**; the state page they quote would not open:
-  https://www.donwood.com/documentary-fee and https://github.com/jclekkas/Odigos/pull/106 . Verify before relying on it.
+- **Doc fee limits** (checked 25 December 2026; `data/us_doc.json`): 18 states limit the fee and each row cites its
+  rule. Three figures are not from a state page. Illinois and West Virginia are from the dealers' associations (West
+  Virginia Code 17A-6-18a gives the authority to set the limit but no amount). Ohio's $412 for 2027 is worked out from
+  ORC 4517.261: $250 × CPI-W 328.481 / 199.2, rounded; the same sum gives $398 for 2026. The state's own page
+  (autodealers.ohio.gov, documentary service charge) would not open; a dealer who read it in November 2026 has the same
+  two figures: https://www.donwood.com/documentary-fee . Indiana's law says $200 and adds inflation (Ind. Code
+  9-32-13-7); $261.72 is the Secretary of State's figure. `docs/UPKEEP.md` says when each limit changes.
+- **No limit**: Texas wants a notice and a cost analysis above $225. South Carolina publishes the closing fee each dealer
+  files: $589 is the median of the 274 filings, out of 1,246, whose dealer name has a new-car brand in it (all dealers:
+  $225). 22 more states say how the fee must be advertised or posted. We found no such rule for Alabama, Kansas,
+  Montana, Nebraska, New Hampshire, North Dakota, South Dakota and Wyoming.
+- **Without a limit the figure is an estimate of all dealer fees**, not of the doc fee: the median dealer in CarEdge's
+  buyers' quotes (https://caredge.com/reports/state-of-dealer-fees). The drive-off price has to cover all of it, and the
+  figure holds up where it can be checked: it equals the limit to the dollar in 14 of the 19 states with a limit or
+  threshold (Ohio's of 2026), and it is $599 in South Carolina against $589 in the filings. CarEdge's "average doc fee"
+  column was not used: it shows $386 in Maryland, where the median dealer charges the $800 limit. Thin samples: DC
+  (1 dealer, https://caredge.com/reports/states/washington-dc), Alaska (36), Rhode Island and South Dakota (53).
 - **Florida** county surtax note (up to 2%): https://edr.state.fl.us/Content/local-government/data/county-municipal/2027LDSSrates.pdf
-- **Not done**: state average rates for January 2027 are not published yet; several other doc-fee caps look out of date
-  (a later task); Washington's luxury taxes on boats and aircraft were not checked.
+- **Not done**: state average rates for January 2027 are not published yet; Washington's luxury taxes on boats and aircraft were not checked.

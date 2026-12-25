@@ -40,7 +40,7 @@
      "https://www.coxautoinc.com"
     ]
    ],
-   "rules": "State and average local sales-tax rate, typical dealer documentation fee, title and plates per state (data/states_us.json)"
+   "rules": "State and average local sales-tax rate, typical dealer fees, title and plates per state (data/states_us.json, data/us_doc.json)"
   },
   "car/IN": {
    "basis": "Ex-showroom price by variant, GST included",

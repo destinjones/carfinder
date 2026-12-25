@@ -17,7 +17,7 @@ EV incentives, glossary terms and the sources used. When a rule changes, update 
 | Brazil | [br.md](br.md) | `bdBR`, `BR_ST`, `BR_CN` |
 | Canada | [ca.md](ca.md) | `bdCA`, `caTax`, `CA_PROV`, `CA_FREIGHT` |
 
-The US and India rules are smaller and live in the data files: `data/states_us.json` (sales tax and typical doc fee by
+The US and India rules are smaller and live in the data files: `data/states_us.json` (sales tax and typical dealer fees by
 state) and `data/states_in.json` (RTO slabs by state and fuel), applied by `bdUS` and `bdIN`.
 
 India: the Telangana EV road-tax waiver ends on 31 December 2026 and no extension had been announced on 23 December

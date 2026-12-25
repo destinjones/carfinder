@@ -16,7 +16,8 @@ Tick things off as they ship; add what you learn.
 - [ ] Used-car reference values (Tabela FIPE, Parkers, KBB) next to the new price
 - [ ] More countries: Germany, France, Italy, Japan, South Korea, Indonesia, South Africa, Turkey, Saudi Arabia
 - [x] A citation per state row: US sales-tax rows cite the state revenue department or DMV page, Indian rows the transport department or the Act (`data/states_us.json`, `data/states_in.json`)
-- [ ] Dealer doc-fee and registration tables for every US state from state sources rather than typical values (doc fees are the least certain number in each row)
+- [x] Dealer doc-fee limits and rules for every US state, from state sources where there is one (`data/us_doc.json`); where no law limits the fee the figure is an estimate
+- [ ] Title and registration fees for every US state from state sources (the app uses about $350 everywhere)
 - [ ] Per-row verification: a `checked` date on rows a person has compared to the maker's page (the *checked* state exists and is empty)
 - [ ] Boats: confirm the estimated prices against maker price lists and find photos (11% listed, 4% with a photo: the weakest vertical)
 
